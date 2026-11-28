@@ -37,6 +37,10 @@ en la [revisión de módulos](docs/REVISION_MODULOS_2026-10-07.md) y la
 corepack pnpm install
 ```
 
+Para preparar el dashboard en un servidor local de la LAN, consulta
+[Nodo local](docs/NODO_LOCAL.md). La guía cubre HTTPS interno, PostgreSQL,
+bootstrap desde un dump y respaldos.
+
 ## Scripts principales
 
 ```bash

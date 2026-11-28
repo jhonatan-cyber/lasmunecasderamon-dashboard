@@ -54,6 +54,7 @@ function solicitud(body: Record<string, unknown>) {
 const BASE = {
   codigo: 'SERV0001',
   habitacion_id: 'h1',
+  usuarios: ['u7'],
   anfitrionas_ids: ['u7'],
   precio_servicio: 20000,
   precio_habitacion: 50000,
@@ -82,6 +83,15 @@ describe('POST /api/service-requests', () => {
     const body = await response.json();
     expect(body.success).toBe(false);
     expect(body.message).toMatch(/necesita la foto del baucher/);
+    expect(operacion.ServiceRequestService.create).not.toHaveBeenCalled();
+    expect(sse.sendNotificationToAll).not.toHaveBeenCalled();
+  });
+
+  it('rechaza solicitudes incompletas antes de llamar al módulo', async () => {
+    const { habitacion_id: _habitacion, ...payload } = BASE;
+    const response = await (POST as Handler)(solicitud(payload));
+
+    expect(response.status).toBe(400);
     expect(operacion.ServiceRequestService.create).not.toHaveBeenCalled();
     expect(sse.sendNotificationToAll).not.toHaveBeenCalled();
   });
@@ -153,6 +163,7 @@ describe('POST /api/service-requests', () => {
     expect(sse.sendNotificationToAll).toHaveBeenCalledWith(
       'new_service_request',
       expect.objectContaining({
+        servicioId: 'sol-1',
         id: 'sol-1',
         id_solicitud: 'sol-1',
         solicitado_por: 'user-1',

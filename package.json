@@ -34,6 +34,7 @@
     "seed:productos": "node seed/seed-productos.mjs",
     "db:migrate": "node scripts/run-migrations.mjs",
     "db:plan": "node scripts/run-migrations.mjs --plan",
+    "sync:configure-ids": "node scripts/sync/configure-id-sequences.mjs",
     "db:dev": "node scripts/db-dev.js",
     "redis:start": "node scripts/redis-dev.js",
     "redis:check": "node scripts/redis-dev.js --check",

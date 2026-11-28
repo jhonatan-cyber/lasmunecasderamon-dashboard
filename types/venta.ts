@@ -1,6 +1,7 @@
 export interface Venta {
   id: string | number;
   codigo: string;
+  caja_id?: string | null;
   cliente_id: string | number | null;
   pedido_id?: string | number | null;
   servicio_id?: string | number | null;
@@ -162,4 +163,5 @@ export interface VentaFiltros {
   metodo_pago?: string;
   usuario_id?: string;
   cliente_id?: string;
+  caja_id?: string;
 }

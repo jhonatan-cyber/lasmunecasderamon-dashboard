@@ -181,7 +181,7 @@ export default function EntradasPage() {
   const [formExpanded, setFormExpanded] = useState(true);
   const operacionEntrada = useRef<{ signature: string; key: string } | null>(null);
   const { hasOpenCaja } = useCashRegisterStatus();
-  const { hasPermission } = useUserPermissions();
+  const { hasPermission, isAdministrator } = useUserPermissions();
   const canCreate = hasPermission('entradas', 'create');
   const canDeliver = hasPermission('entradas', 'deliver');
   const costoEntradaPredeterminado = Number(useConfigValue('comisiones', 'costo_entrada', 10000));
@@ -365,7 +365,7 @@ export default function EntradasPage() {
       return;
     }
     setAnulandoGrupoId(grupo.id);
-    let solicitadas = 0;
+    let anuladas = 0;
     try {
       for (const pendiente of grupo.pendientes) {
         const response = await fetch(`/api/tickets/${pendiente.id}/anular`, {
@@ -375,20 +375,35 @@ export default function EntradasPage() {
         });
         const result = await response.json();
         if (!response.ok || !result.success)
-          throw new Error(result.message || 'No se pudo solicitar la anulación');
-        solicitadas += 1;
+          throw new Error(
+            result.message ||
+              (isAdministrator
+                ? 'No se pudo anular la entrada'
+                : 'No se pudo solicitar la anulación')
+          );
+        anuladas += 1;
       }
       toast.success(
-        solicitadas === 1
-          ? 'Solicitud enviada al administrador'
-          : `${solicitadas} solicitudes enviadas al administrador`
+        isAdministrator
+          ? anuladas === 1
+            ? '1 entrada anulada directamente'
+            : `${anuladas} entradas anuladas directamente`
+          : anuladas === 1
+            ? 'Solicitud enviada al administrador'
+            : `${anuladas} solicitudes enviadas al administrador`
       );
       setGrupoAAnular(null);
       setMotivoAnulacion('');
       await cargar();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Error al solicitar la anulación');
-      if (solicitadas > 0) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : isAdministrator
+            ? 'Error al anular la entrada'
+            : 'Error al solicitar la anulación'
+      );
+      if (anuladas > 0) {
         setGrupoAAnular(null);
         setMotivoAnulacion('');
         await cargar();
@@ -709,7 +724,11 @@ export default function EntradasPage() {
                                     type='button'
                                     variant='outline'
                                     size='icon'
-                                    aria-label={`Solicitar anulación de las pendientes (${grupo.pendientes.length})`}
+                                    aria-label={
+                                      isAdministrator
+                                        ? `Anular directamente las pendientes (${grupo.pendientes.length})`
+                                        : `Solicitar anulación de las pendientes (${grupo.pendientes.length})`
+                                    }
                                     disabled={anulandoGrupoId === grupo.id}
                                     onClick={() => anularPendientes(grupo)}
                                     className='rounded-full border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800 dark:border-red-900/40 dark:hover:bg-red-950/20'
@@ -718,7 +737,8 @@ export default function EntradasPage() {
                                   </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  Solicitar anulación de las pendientes ({grupo.pendientes.length})
+                                  {isAdministrator ? 'Anular directamente' : 'Solicitar anulación'}{' '}
+                                  de las pendientes ({grupo.pendientes.length})
                                 </TooltipContent>
                               </Tooltip>
                             )}
@@ -823,7 +843,11 @@ export default function EntradasPage() {
                                       type='button'
                                       variant='outline'
                                       size='icon'
-                                      aria-label={`Solicitar anulación de las pendientes (${grupo.pendientes.length})`}
+                                      aria-label={
+                                        isAdministrator
+                                          ? `Anular directamente las pendientes (${grupo.pendientes.length})`
+                                          : `Solicitar anulación de las pendientes (${grupo.pendientes.length})`
+                                      }
                                       disabled={anulandoGrupoId === grupo.id}
                                       onClick={() => anularPendientes(grupo)}
                                       className='rounded-full border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800 dark:border-red-900/40 dark:hover:bg-red-950/20'
@@ -832,8 +856,10 @@ export default function EntradasPage() {
                                     </Button>
                                   </TooltipTrigger>
                                   <TooltipContent>
-                                    Solicitar anulación de las pendientes ({grupo.pendientes.length}
-                                    )
+                                    {isAdministrator
+                                      ? 'Anular directamente'
+                                      : 'Solicitar anulación'}
+                                    de las pendientes ({grupo.pendientes.length})
                                   </TooltipContent>
                                 </Tooltip>
                               )}
@@ -1014,10 +1040,13 @@ export default function EntradasPage() {
       >
         <DialogContent className='sm:max-w-md'>
           <DialogHeader>
-            <DialogTitle>Solicitar anulación de entradas</DialogTitle>
+            <DialogTitle>
+              {isAdministrator ? 'Anular entradas directamente' : 'Solicitar anulación de entradas'}
+            </DialogTitle>
             <DialogDescription>
-              Se enviará una solicitud al administrador para que apruebe la devolución. La entrada
-              permanece pendiente hasta que sea aprobada.
+              {isAdministrator
+                ? 'La anulación se aplicará de inmediato, sin solicitar aprobación por WhatsApp.'
+                : 'Se enviará una solicitud al administrador para que apruebe la devolución. La entrada permanece pendiente hasta que sea aprobada.'}
             </DialogDescription>
           </DialogHeader>
           {grupoAAnular && (
@@ -1081,8 +1110,10 @@ export default function EntradasPage() {
               {anulandoGrupoId ? (
                 <>
                   <LoaderCircle className='mr-2 h-4 w-4 animate-spin' />
-                  Enviando…
+                  {isAdministrator ? 'Anulando…' : 'Enviando…'}
                 </>
+              ) : isAdministrator ? (
+                'Anular directamente'
               ) : (
                 'Solicitar anulación'
               )}

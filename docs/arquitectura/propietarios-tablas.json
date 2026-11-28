@@ -84,6 +84,15 @@
   ],
   "mcp-oauth": ["oauth_state"],
   "quinchos": ["reservas_quincho"],
+  "sincronizacion": [
+    "sync_nodes",
+    "sync_node_sequence_allocations",
+    "sync_node_sequence_state",
+    "sync_outbox",
+    "sync_inbox",
+    "sync_conflicts",
+    "sync_peer_cursors"
+  ],
   "ventas": [
     "ventas",
     "detalle_ventas",

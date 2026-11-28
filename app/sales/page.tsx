@@ -50,7 +50,7 @@ const SalesDetailModal = dynamic(
 );
 
 export default function Sales() {
-  const { ventas, loading, error, getVentas, getResumen } = useSales();
+  const { ventas, loading, error, getVentas, getResumen, clearVentas } = useSales();
   const { setRefreshCallback } = useAnulacionContext();
   const { setRefreshCallback: setTimerRefreshCallback } = useTimer();
   const { getHabitaciones } = useHabitaciones();
@@ -66,11 +66,28 @@ export default function Sales() {
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [salesTab, setSalesTab] = useState('all');
 
-  const { hasOpenCaja, loading: cajaLoading } = useCashRegisterStatus();
+  const { hasOpenCaja, cajaInfo, loading: cajaLoading } = useCashRegisterStatus();
 
   const handleRefresh = useCallback(async () => {
-    await Promise.all([getVentas(), getResumen(), getHabitaciones()]);
-  }, [getHabitaciones, getResumen, getVentas]);
+    if (cajaLoading) return;
+    const cajaId = hasOpenCaja ? cajaInfo?.id_caja : null;
+    if (!cajaId) {
+      clearVentas();
+      await getHabitaciones();
+      return;
+    }
+
+    const filtros = { caja_id: String(cajaId) };
+    await Promise.all([getVentas(filtros), getResumen(filtros), getHabitaciones()]);
+  }, [
+    cajaInfo?.id_caja,
+    cajaLoading,
+    clearVentas,
+    getHabitaciones,
+    getResumen,
+    getVentas,
+    hasOpenCaja
+  ]);
 
   useEffect(() => {
     handleRefresh();

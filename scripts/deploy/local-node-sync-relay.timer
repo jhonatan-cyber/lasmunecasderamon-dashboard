@@ -1,0 +1,11 @@
+[Unit]
+Description=Retry pending synchronization events every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+Persistent=true
+RandomizedDelaySec=10s
+Unit=lasmunecasderamon-local-sync-relay.service
+
+[Install]
+WantedBy=timers.target

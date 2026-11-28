@@ -40,7 +40,10 @@ export const useSales = () => {
   const [mutationLoading, setMutationLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [currentFilters, setCurrentFilters] = useState<VentaFiltros | undefined>(undefined);
+  const [salesEnabled, setSalesEnabled] = useState(false);
   const salesRequestRef = useRef(0);
+  const summaryRequestRef = useRef(0);
+  const saleIntentRef = useRef<{ signature: string; key: string } | null>(null);
 
   const endpoint = useMemo(() => salesEndpoint(currentFilters), [currentFilters]);
 
@@ -60,6 +63,7 @@ export const useSales = () => {
   const getVentas = useCallback(
     async (filtros?: VentaFiltros) => {
       const requestId = ++salesRequestRef.current;
+      setSalesEnabled(true);
       setCurrentFilters(filtros);
       setError(null);
       try {
@@ -92,13 +96,19 @@ export const useSales = () => {
 
   const createVenta = useCallback(
     async (ventaData: VentaCreate): Promise<any> => {
+      const signature = JSON.stringify(ventaData);
+      if (saleIntentRef.current?.signature !== signature) {
+        saleIntentRef.current = { signature, key: crypto.randomUUID() };
+      }
+      const intent = saleIntentRef.current;
       setMutationLoading(true);
       setError(null);
       try {
         const response = await fetch('/api/sales', {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'x-idempotency-key': intent.key
           },
           body: JSON.stringify(ventaData)
         });
@@ -117,6 +127,7 @@ export const useSales = () => {
         ) {
           setVentas((prev: VentaWithDetails[] | undefined) => [nuevaVenta.data, ...(prev || [])]);
         }
+        if (saleIntentRef.current === intent) saleIntentRef.current = null;
         return nuevaVenta;
       } catch (err) {
         const errorMessage = err instanceof Error ? err.message : 'Error desconocido';
@@ -197,6 +208,7 @@ export const useSales = () => {
   );
 
   const getResumen = useCallback(async (filtros?: VentaFiltros) => {
+    const requestId = ++summaryRequestRef.current;
     setMutationLoading(true);
     setError(null);
     try {
@@ -216,9 +228,11 @@ export const useSales = () => {
         throw new Error('Error al cargar resumen de ventas');
       }
       const data = await response.json();
-      setResumen(data.data);
+      if (requestId === summaryRequestRef.current) setResumen(data.data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error desconocido');
+      if (requestId === summaryRequestRef.current) {
+        setError(err instanceof Error ? err.message : 'Error desconocido');
+      }
     } finally {
       setMutationLoading(false);
     }
@@ -228,8 +242,18 @@ export const useSales = () => {
     setError(null);
   }, []);
 
+  const clearVentas = useCallback(() => {
+    setSalesEnabled(false);
+    salesRequestRef.current += 1;
+    summaryRequestRef.current += 1;
+    setVentas([]);
+    setResumen(null);
+    setError(null);
+  }, [setVentas]);
+
   useEffect(() => {
     const handleUpdateSales = () => {
+      if (!salesEnabled) return;
       getVentas(currentFilters);
     };
 
@@ -238,10 +262,10 @@ export const useSales = () => {
     return () => {
       window.removeEventListener('updateSales', handleUpdateSales);
     };
-  }, [getVentas, currentFilters]);
+  }, [getVentas, currentFilters, salesEnabled]);
 
   return {
-    ventas,
+    ventas: salesEnabled ? ventas : [],
     resumen,
     loading,
     error: error || fetchError,
@@ -251,6 +275,7 @@ export const useSales = () => {
     updateVenta,
     deleteVenta,
     getResumen,
+    clearVentas,
     cancelarVenta: undefined,
     devolverVenta: undefined,
     clearError

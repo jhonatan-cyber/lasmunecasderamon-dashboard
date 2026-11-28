@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { withRoute } from '@/lib/api/withRoute';
 import { ApiResponse } from '@/lib/api/api-response';
-import { existeSolicitudAnulacionEntrada, listarEntradas } from '@/modules/entradas';
+import { isAdministrator } from '@/lib/middleware/auth';
+import { anularEntrada, existeSolicitudAnulacionEntrada, listarEntradas } from '@/modules/entradas';
 import { enviarMensajeSolicitudAnulacionEntrada } from '@/modules/comunicaciones';
 import { obtenerCajaActiva } from '@/modules/caja';
 import { solicitarAnulacionEntrada } from '@/workflows/anulaciones-entrada';
@@ -10,11 +11,11 @@ import { notificarEntradaActualizada } from '@/lib/notifications/entradaNotifica
 import logger from '@/lib/utils/logger';
 
 /**
- * Solicita la anulación de una entrada pendiente.
+ * Anula una entrada de inmediato para el administrador o solicita su aprobación
+ * por WhatsApp para el resto del personal autorizado.
  *
- * Crea una solicitud que debe ser aprobada por un administrador. Se envía
- * un mensaje de WhatsApp con los datos de la entrada y el estado de la caja.
- * La entrada no cambia de estado hasta que el administrador apruebe.
+ * La ruta registra la anulación directa con la operación del módulo de entradas;
+ * las solicitudes del personal no administrador quedan pendientes de aprobación.
  */
 export const POST = withRoute(
   { auth: true, audit: true, module: 'entradas', action: 'deliver' },
@@ -26,11 +27,6 @@ export const POST = withRoute(
     if (!body.motivo || !String(body.motivo).trim())
       throw new ValidationError('Debes ingresar el motivo de la anulacion');
 
-    // Verificar que no haya una solicitud pendiente ya
-    const yaSolicitada = await existeSolicitudAnulacionEntrada(id);
-    if (yaSolicitada)
-      throw new ValidationError('Esta entrada ya tiene una solicitud de anulacion registrada');
-
     // Obtener datos de la entrada
     const entradas = await listarEntradas(new Date().toISOString().slice(0, 10));
     const entrada = entradas.find(e => e.id === id);
@@ -40,7 +36,34 @@ export const POST = withRoute(
     const clienteNombre = entrada.cliente_nombre || 'Sin nombre';
     const metodoPago = entrada.metodo_pago;
 
-    // Obtener datos de la caja activa
+    if (isAdministrator(user)) {
+      try {
+        const resultado = await anularEntrada({ entradaId: id, usuarioId: user.id });
+        notificarEntradaActualizada({
+          entradaId: id,
+          accion: 'anulada',
+          clienteNombre,
+          entregadaPorNombre: `${user.name} ${user.lastName}`.trim()
+        });
+
+        return NextResponse.json({
+          success: true,
+          message: 'Entrada anulada directamente',
+          data: resultado
+        });
+      } catch (error) {
+        if (error instanceof AppError) return ApiResponse.error(error);
+        logger.error('[AnulacionEntrada] Error anulando directamente:', { error });
+        return ApiResponse.error(error);
+      }
+    }
+
+    // Verificar que no haya una solicitud pendiente ya
+    const yaSolicitada = await existeSolicitudAnulacionEntrada(id);
+    if (yaSolicitada)
+      throw new ValidationError('Esta entrada ya tiene una solicitud de anulacion registrada');
+
+    // Obtener datos de la caja activa para incluirlos en la solicitud de WhatsApp.
     let cajaApertura = 0;
     let cajaEfectivo = 0;
     let cajaTarjeta = 0;

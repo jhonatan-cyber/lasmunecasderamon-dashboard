@@ -2,13 +2,13 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import EntradasPage from '@/app/tickets/page';
 
-const mocks = vi.hoisted(() => ({ fetch: vi.fn() }));
+const mocks = vi.hoisted(() => ({ fetch: vi.fn(), isAdministrator: false }));
 
 vi.mock('@/hooks/cash-register/useCashRegisterStatus', () => ({
   useCashRegisterStatus: () => ({ hasOpenCaja: true })
 }));
 vi.mock('@/hooks/auth/useUserPermissions', () => ({
-  useUserPermissions: () => ({ hasPermission: () => true })
+  useUserPermissions: () => ({ hasPermission: () => true, isAdministrator: mocks.isAdministrator })
 }));
 vi.mock('@/hooks/realtime/useRealtimeRefresh', () => ({ useRealtimeRefresh: vi.fn() }));
 vi.mock('@/hooks/shared/useConfigValue', () => ({
@@ -31,6 +31,7 @@ vi.mock('@/components/bar/EntregaCoversDialog', () => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.isAdministrator = false;
   mocks.fetch.mockResolvedValue({
     ok: true,
     json: async () => ({
@@ -130,4 +131,18 @@ it('muestra el detalle de las entradas sin permitir acciones', async () => {
   expect(
     within(detalle).queryByRole('button', { name: 'Entregar bebida' })
   ).not.toBeInTheDocument();
+});
+
+it('presenta la anulación inmediata sin WhatsApp para el administrador', async () => {
+  mocks.isAdministrator = true;
+  render(<EntradasPage />);
+
+  const [accion] = await screen.findAllByRole('button', {
+    name: /Anular directamente las pendientes/i
+  });
+  fireEvent.click(accion);
+
+  const dialogo = await screen.findByRole('dialog', { name: 'Anular entradas directamente' });
+  expect(dialogo).toHaveTextContent('sin solicitar aprobación por WhatsApp');
+  expect(within(dialogo).getByRole('button', { name: 'Anular directamente' })).toBeInTheDocument();
 });

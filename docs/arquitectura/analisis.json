@@ -1,18 +1,54 @@
 {
   "resumen": {
-    "commit": "5f4ff9d21eb7818523850bf7b64939563c97f1c4",
-    "generado": "2026-11-28T04:08:56.684Z",
-    "archivos": 2365,
-    "rutas": 247,
+    "commit": "93a67d6c237d9b78488344f47c5903e993485486",
+    "generado": "2026-11-28T19:30:07.416Z",
+    "archivos": 2387,
+    "rutas": 251,
     "sqlFueraDeRepositorio": 0,
     "tablasConEscritoresMultiples": 0,
     "ciclos": 0,
     "procesosPeriodicos": 21,
     "caches": 32,
     "rutasApiConSqlDirecto": 0,
-    "rutasSinWrapper": 23
+    "rutasSinWrapper": 27
   },
   "rutas": [
+    {
+      "ruta": "/api/sync/v1/ack",
+      "archivo": "app/api/sync/v1/ack/route.ts",
+      "metodos": ["POST"],
+      "nivel": "SIN_WRAPPER",
+      "audit": false,
+      "moduloDominio": null,
+      "usaDriver": false
+    },
+    {
+      "ruta": "/api/sync/v1/events",
+      "archivo": "app/api/sync/v1/events/route.ts",
+      "metodos": ["POST"],
+      "nivel": "SIN_WRAPPER",
+      "audit": false,
+      "moduloDominio": null,
+      "usaDriver": false
+    },
+    {
+      "ruta": "/api/sync/v1/outbox",
+      "archivo": "app/api/sync/v1/outbox/route.ts",
+      "metodos": ["POST"],
+      "nivel": "SIN_WRAPPER",
+      "audit": false,
+      "moduloDominio": null,
+      "usaDriver": false
+    },
+    {
+      "ruta": "/api/sync/v1/relay",
+      "archivo": "app/api/sync/v1/relay/route.ts",
+      "metodos": ["POST"],
+      "nivel": "SIN_WRAPPER",
+      "audit": false,
+      "moduloDominio": null,
+      "usaDriver": false
+    },
     {
       "ruta": "/api/accounts/:id/charge-with-sale",
       "archivo": "app/api/accounts/[id]/charge-with-sale/route.ts",
@@ -2241,6 +2277,11 @@
   "escriturasCruzadas": [],
   "transacciones": [
     {
+      "archivo": "modules/sincronizacion/persistencia/repositorio.ts",
+      "capa": "modules/infraestructura",
+      "modulo": "sincronizacion"
+    },
+    {
       "archivo": "app/api/hostesses/[id]/release/route.ts",
       "capa": "app/api",
       "modulo": null
@@ -2850,19 +2891,47 @@
   ],
   "ciclos": [],
   "matriz": {
-    "lib/api": {
-      "lib/otros": 9,
-      "lib/identidad": 4,
-      "modules/aplicacion": 1,
-      "lib/business": 2,
-      "lib/database": 2
-    },
-    "lib/otros": {
+    "app/api": {
+      "modules/aplicacion": 4,
+      "lib/otros": 97,
+      "workflows": 28,
+      "lib/api": 306,
+      "lib/identidad": 17,
+      "lib/business": 40,
       "lib/database": 3,
-      "lib/api": 2,
-      "lib/business": 7,
-      "raiz": 8,
-      "components": 3
+      "lib/integrations": 4
+    },
+    "lib/business": {
+      "lib/api": 3,
+      "lib/otros": 15,
+      "modules/aplicacion": 6,
+      "raiz": 4,
+      "components": 1
+    },
+    "modules/aplicacion": {
+      "lib/database": 24,
+      "modules/infraestructura": 22,
+      "lib/otros": 108,
+      "lib/business": 47,
+      "lib/api": 11,
+      "lib/identidad": 3,
+      "raiz": 8
+    },
+    "modules/infraestructura": {
+      "lib/database": 128,
+      "lib/otros": 173,
+      "lib/business": 78,
+      "modules/aplicacion": 24,
+      "lib/api": 9,
+      "lib/identidad": 2,
+      "raiz": 4
+    },
+    "scripts": {},
+    "workflows": {
+      "modules/aplicacion": 5,
+      "lib/otros": 25,
+      "lib/business": 11,
+      "lib/api": 4
     },
     "app/ui": {
       "hooks": 64,
@@ -2873,19 +2942,9 @@
       "raiz": 14,
       "lib/business": 6
     },
-    "app/api": {
-      "lib/api": 306,
-      "workflows": 27,
-      "lib/otros": 93,
-      "lib/identidad": 16,
-      "lib/business": 40,
-      "modules/aplicacion": 1,
-      "lib/database": 3,
-      "lib/integrations": 4
-    },
     "components": {
       "hooks": 158,
-      "lib/otros": 417,
+      "lib/otros": 418,
       "raiz": 95,
       "lib/business": 60,
       "lib/api": 3,
@@ -2906,46 +2965,28 @@
       "lib/business": 19,
       "modules/aplicacion": 2
     },
+    "lib/api": {
+      "lib/otros": 9,
+      "lib/identidad": 4,
+      "modules/aplicacion": 1,
+      "lib/business": 2,
+      "lib/database": 2
+    },
     "lib/identidad": {
       "lib/otros": 5
     },
-    "lib/business": {
-      "lib/api": 3,
-      "lib/otros": 15,
-      "modules/aplicacion": 6,
-      "raiz": 4,
-      "components": 1
+    "lib/otros": {
+      "lib/database": 3,
+      "lib/api": 2,
+      "lib/business": 7,
+      "raiz": 9,
+      "components": 3
     },
     "lib/database": {
       "lib/otros": 4,
       "lib/business": 1
     },
-    "lib/integrations": {},
-    "modules/infraestructura": {
-      "lib/database": 127,
-      "lib/otros": 173,
-      "lib/business": 76,
-      "modules/aplicacion": 24,
-      "lib/api": 9,
-      "lib/identidad": 2,
-      "raiz": 4
-    },
-    "modules/aplicacion": {
-      "modules/infraestructura": 22,
-      "lib/otros": 108,
-      "lib/business": 47,
-      "lib/database": 23,
-      "lib/api": 11,
-      "lib/identidad": 3,
-      "raiz": 8
-    },
-    "scripts": {},
-    "workflows": {
-      "lib/otros": 25,
-      "lib/business": 11,
-      "lib/api": 4,
-      "modules/aplicacion": 4
-    }
+    "lib/integrations": {}
   },
   "ordenCapas": [
     "modules/aplicacion",

@@ -90,9 +90,9 @@ export function useOrderForm({
   onAddProducto,
   onSubmit
 }: UseOrderFormProps) {
-  const intent = useRef<{ signature: string; code: string; confirmed: boolean } | undefined>(
-    undefined
-  );
+  const intent = useRef<
+    { signature: string; code: string; idempotencyKey: string; confirmed: boolean } | undefined
+  >(undefined);
   useEffect(() => {
     if (!productos.length) intent.current = undefined;
   }, [productos.length]);
@@ -432,7 +432,12 @@ export function useOrderForm({
 
       const signature = JSON.stringify(payload);
       if (intent.current?.signature !== signature) {
-        intent.current = { signature, code: generateRandomCode(), confirmed: false };
+        intent.current = {
+          signature,
+          code: generateRandomCode(),
+          idempotencyKey: crypto.randomUUID(),
+          confirmed: false
+        };
       }
       const currentIntent = intent.current;
       if (currentIntent.confirmed) return;
@@ -440,7 +445,10 @@ export function useOrderForm({
 
       const res = await fetch('/api/orders', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-idempotency-key': currentIntent.idempotencyKey
+        },
         body: JSON.stringify(payload)
       });
       const data = await res.json();
