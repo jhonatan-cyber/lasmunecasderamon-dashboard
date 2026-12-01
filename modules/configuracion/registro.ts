@@ -22,6 +22,15 @@ export const REGISTRO_CLAVES: Record<string, DefinicionClave> = {
   resolucion_sii: { categoria: 'facturacion', tipo: 'text', default: '' },
   ambiente: { categoria: 'sistema', tipo: 'text', default: 'produccion' },
   timezone: { categoria: 'sistema', tipo: 'text', default: 'America/Santiago' },
+  mostrar_menu_servicios: {
+    categoria: 'sistema',
+    tipo: 'boolean',
+    default: true,
+    validar: valor =>
+      ['true', 'false', '1', '0'].includes(valor.toLowerCase())
+        ? null
+        : 'mostrar_menu_servicios debe ser true o false'
+  },
   ...CLAVES_ASISTENCIA,
   ...CLAVES_INVENTARIO,
   ...CLAVES_VENTAS,

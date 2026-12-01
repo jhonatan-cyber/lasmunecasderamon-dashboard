@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   Clock,
   UserCheck,
+  Menu,
   type LucideIcon
 } from 'lucide-react';
 import { SettingsCompanyTab } from '@/components/settings/SettingsCompanyTab';
@@ -27,6 +28,7 @@ import { SettingsServiceLevelsCard } from '@/components/settings/SettingsService
 import { SettingsBarTab } from '@/components/settings/SettingsBarTab';
 import { SettingsWhatsAppTab } from '@/components/settings/SettingsWhatsAppTab';
 import { SettingsTestPresenceTab } from '@/components/settings/SettingsTestPresenceTab';
+import { SettingsMenuTab } from '@/components/settings/SettingsMenuTab';
 import { usePersistentTab } from '@/hooks/shared/usePersistentTab';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMemo, useRef, useCallback, useEffect } from 'react';
@@ -40,6 +42,7 @@ const TABS: { value: string; label: string; icon: LucideIcon }[] = [
   { value: 'empresa', label: 'Empresa', icon: Building2 },
   { value: 'facturacion', label: 'Facturación', icon: SettingsIcon },
   { value: 'permisos', label: 'Permisos', icon: Key },
+  { value: 'menu', label: 'Menú', icon: Menu },
   { value: 'bar', label: 'Bar y comisiones', icon: GlassWater },
   { value: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
   { value: 'mantenimiento', label: 'Mantenimiento', icon: Database },
@@ -148,6 +151,10 @@ export default function Settings() {
 
           <TabsContent value='permisos'>
             <SettingsPermissionsTab />
+          </TabsContent>
+
+          <TabsContent value='menu'>
+            <SettingsMenuTab />
           </TabsContent>
 
           <TabsContent value='bar' className='space-y-6'>

@@ -41,6 +41,15 @@ describe('catálogo de eventos SSE', () => {
       expect(canReceive({ type: 'updateSales', subscriber: kiosk })).toBe(false);
     });
 
+    it('distribuye el cambio de visibilidad de Servicios al personal y no al kiosko', () => {
+      const data = { claves: ['mostrar_menu_servicios'], mostrar_menu_servicios: false };
+
+      for (const subscriber of [cajero, anfitriona, admin]) {
+        expect(resolvePayload({ type: 'configurations_updated', data, subscriber })).toEqual(data);
+      }
+      expect(canReceive({ type: 'configurations_updated', data, subscriber: kiosk })).toBe(false);
+    });
+
     it('el lote de envases solo llega a administración y caja', () => {
       const data = { aprobables: 2, rechazados: 1 };
       expect(resolvePayload({ type: 'container_return_pending', data, subscriber: admin })).toEqual(
