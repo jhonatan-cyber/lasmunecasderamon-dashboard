@@ -1,4 +1,5 @@
 import { INVENTORY_QUERY_TARGETS } from './inventoryQueries';
+import type { UserPermissions } from '@/lib/middleware/auth';
 
 const EVENT_TARGETS: Record<string, readonly string[]> = {
   stock_replenishment: ['notifications', '/api/notifications', '/api/purchases', 'dashboard'],
@@ -173,6 +174,7 @@ const EVENT_TARGETS: Record<string, readonly string[]> = {
     'notifications'
   ],
   cleaning_updated: ['/api/cleaning'],
+  configurations_updated: ['configurations', '/api/configurations', '/api/settings', 'dashboard'],
 
   // ─── Personas: usuarios, clientes, roles y presencia ────────────────────────
   profile_updated: ['users', '/api/users', 'auth', '/api/users/profile'],
@@ -246,7 +248,7 @@ const EVENT_TARGETS: Record<string, readonly string[]> = {
  * El módulo del catálogo de permisos identifica qué consultas hay que refrescar; cubre de
  * una sola vez el CRUD de administración (productos, clientes, usuarios, roles, etc.).
  */
-const MODULE_TARGETS: Record<string, readonly string[]> = {
+export const REALTIME_MODULE_TARGETS: Record<keyof UserPermissions, readonly string[]> = {
   roles: ['roles', '/api/roles', 'users', '/api/users', 'auth'],
   users: [
     'users',
@@ -286,7 +288,7 @@ const MODULE_TARGETS: Record<string, readonly string[]> = {
     'dashboard'
   ],
   reports: ['reports', '/api/reports'],
-  settings: ['/api/configurations', '/api/settings', 'dashboard'],
+  settings: ['configurations', '/api/configurations', '/api/settings', 'dashboard'],
   orders: ['orders', '/api/orders', 'dashboard'],
   advances: [
     'advances',
@@ -341,10 +343,12 @@ const MODULE_TARGETS: Record<string, readonly string[]> = {
     '/api/accounts',
     'dashboard'
   ],
-  dashboard: ['dashboard']
+  dashboard: ['dashboard'],
+  quinchos: ['/api/quinchos', '/api/clients', '/api/accounts', 'dashboard']
 };
 
 export function matchesTarget(queryKey: readonly unknown[], targets: readonly string[]): boolean {
+  if (targets.includes('*')) return true;
   const root = queryKey[0];
   if (typeof root !== 'string') return false;
 
@@ -384,7 +388,13 @@ export function realtimeTargets(payload: {
 }): readonly string[] {
   const type = payload.type ?? '';
   const moduleKey = type === 'resource_updated' ? payload.data?.module : undefined;
-  const targets = moduleKey ? (MODULE_TARGETS[moduleKey] ?? []) : (EVENT_TARGETS[type] ?? []);
+  const moduleName = moduleKey?.toLowerCase();
+  const targets =
+    type === 'resource_updated'
+      ? moduleName
+        ? (REALTIME_MODULE_TARGETS[moduleName as keyof UserPermissions] ?? ['*'])
+        : ['*']
+      : (EVENT_TARGETS[type] ?? []);
   const extra: string[] = [];
   if (
     [
@@ -394,22 +404,22 @@ export function realtimeTargets(payload: {
       'check_attendance',
       'cash_register_closed'
     ].includes(type) ||
-    moduleKey === 'attendance'
+    moduleName === 'attendance'
   ) {
     extra.push(...ATTENDANCE_TARGETS);
   }
   if (
     SALES_EVENTS.has(type) ||
     ['new_order', 'order_updated', 'order_deleted'].includes(type) ||
-    moduleKey === 'sales' ||
-    moduleKey === 'orders'
+    moduleName === 'sales' ||
+    moduleName === 'orders'
   ) {
     extra.push(...INVENTORY_QUERY_TARGETS, 'cuentas', '/api/accounts');
   }
-  if (moduleKey === 'payroll' || moduleKey === 'finances')
+  if (moduleName === 'payroll' || moduleName === 'finances')
     extra.push(...ATTENDANCE_TARGETS, 'tips', '/api/tips', 'commissions', '/api/commissions');
-  if (moduleKey === 'accounts' || moduleKey === 'private_rooms') extra.push('cuentas');
-  if (moduleKey === 'settings') extra.push(...ATTENDANCE_TARGETS, 'configurations');
+  if (moduleName === 'accounts' || moduleName === 'private_rooms') extra.push('cuentas');
+  if (moduleName === 'settings') extra.push(...ATTENDANCE_TARGETS, 'configurations');
   if (type === 'presence_updated' && payload.data?.motivo === 'cierre_caja')
     extra.push('cashRegister', '/api/cashregister', '/api/cash-register', 'tips', '/api/tips');
   if (targets.includes('/api/cashregister')) extra.push('/api/cash-register');

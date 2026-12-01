@@ -364,17 +364,14 @@ export function withRoute<M extends PermissionModule>(
         }
       }
 
-      // Toda mutación auditada y exitosa avisa qué módulo cambió: es la señal que permite
-      // refrescar en vivo las vistas de administración (productos, clientes, usuarios,
-      // roles, habitaciones...) sin emisores dedicados en cada endpoint. Fire-and-forget.
-      if (
-        user &&
-        requiredPermission &&
-        normalizada.ok &&
-        ['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method)
-      ) {
+      // Toda mutación autenticada y exitosa avisa qué módulo cambió: es la señal que permite
+      // refrescar en vivo las vistas sin emisores dedicados en cada endpoint. Las rutas
+      // administrativas o de sesión sin módulo fuerzan una reconciliación general.
+      if (user && normalizada.ok && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method)) {
         try {
-          sendNotificationToAll('resource_updated', { module: requiredPermission.module });
+          sendNotificationToAll('resource_updated', {
+            module: requiredPermission?.module ?? 'system'
+          });
         } catch (sseError) {
           logger.captureException(sseError, { context: 'withRoute:sse' });
         }

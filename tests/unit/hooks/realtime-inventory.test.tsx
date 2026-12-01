@@ -105,16 +105,22 @@ it('no refresca un modal cerrado y usa el callback actual al abrirlo', async () 
   expect(oldRefresh).not.toHaveBeenCalled();
 });
 
-it('no invalida todas las consultas al recuperar la conexión', () => {
+it('reconcilia todas las consultas activas al recuperar la conexión', async () => {
+  vi.useFakeTimers();
   const client = new QueryClient();
   client.setQueryData(['dashboard', 'composite'], {});
+  client.setQueryData(['configurations'], {});
   renderHook(() => useRealtimeInvalidation(), {
     wrapper: ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     )
   });
-  act(() => stream.receive!({ type: 'connected' }));
-  expect(client.getQueryState(['dashboard', 'composite'])?.isInvalidated).toBe(false);
+  await act(async () => {
+    stream.receive!({ type: 'connected' });
+    await vi.advanceTimersByTimeAsync(250);
+  });
+  expect(client.getQueryState(['dashboard', 'composite'])?.isInvalidated).toBe(true);
+  expect(client.getQueryState(['configurations'])?.isInvalidated).toBe(true);
   client.clear();
 });
 
