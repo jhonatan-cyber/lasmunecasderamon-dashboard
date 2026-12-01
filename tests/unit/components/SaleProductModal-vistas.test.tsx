@@ -1,12 +1,13 @@
 'use client';
 import React from 'react';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   expandAll,
   Harness,
   presentacionesDePrueba,
   product,
+  renderProductModal,
   renderExpanded,
   selectMixer
 } from './sale-product-modal-harness';
@@ -29,8 +30,7 @@ vi.mock('@/components/orders', () => ({
 vi.mock('@/components/shared/selects', () => ({ IndividualHostessSelect: () => null }));
 
 beforeEach(() => vi.stubGlobal('fetch', vi.fn().mockResolvedValue(presentacionesDePrueba)));
-afterEach(async () => {
-  await act(async () => {});
+afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
@@ -45,8 +45,8 @@ afterEach(async () => {
 describe('vistas de productos en nueva venta', () => {
   it.each(['tabla', 'tarjetas'] as const)(
     'despliega el producto al hacer clic en cualquier zona de la vista de %s',
-    vista => {
-      render(<Harness productos={[product]} onAdd={vi.fn()} />);
+    async vista => {
+      await renderProductModal(<Harness productos={[product]} onAdd={vi.fn()} />);
 
       if (vista === 'tarjetas') {
         fireEvent.click(screen.getByRole('radio', { name: 'Ver como tarjetas' }));
@@ -67,29 +67,33 @@ describe('vistas de productos en nueva venta', () => {
     }
   );
 
-  it('mantiene la tabla habitual y permite quitar sus tarjetas en el modo plano', () => {
-    const defaultView = render(<Harness productos={[product]} onAdd={vi.fn()} />);
+  it('mantiene la tabla habitual y permite quitar sus tarjetas en el modo plano', async () => {
+    const defaultView = await renderProductModal(<Harness productos={[product]} onAdd={vi.fn()} />);
     const defaultTable = screen.getByRole('table', { name: 'Productos en bar' });
     const defaultRow = screen.getByRole('row');
     expect(defaultTable).toHaveClass('rounded-2xl', 'border', 'overflow-hidden');
     expect(defaultRow).toHaveClass('rounded-2xl', 'border', 'bg-card');
     defaultView.unmount();
 
-    render(<Harness productos={[product]} onAdd={vi.fn()} productCardVariant='plain' />);
+    await renderProductModal(
+      <Harness productos={[product]} onAdd={vi.fn()} productCardVariant='plain' />
+    );
     const plainTable = screen.getByRole('table', { name: 'Productos en bar' });
     const plainRow = screen.getByRole('row');
     expect(plainTable).not.toHaveClass('rounded-2xl', 'border', 'shadow-sm');
     expect(plainRow).not.toHaveClass('rounded-2xl', 'border', 'bg-card');
   });
 
-  it('mantiene la tarjeta habitual y permite ocultarla en el modo plano', () => {
-    const defaultView = render(<Harness productos={[product]} onAdd={vi.fn()} />);
+  it('mantiene la tarjeta habitual y permite ocultarla en el modo plano', async () => {
+    const defaultView = await renderProductModal(<Harness productos={[product]} onAdd={vi.fn()} />);
     fireEvent.click(screen.getByRole('radio', { name: 'Ver como tarjetas' }));
     const defaultContainer = screen.getByText(product.nombre).closest('.overflow-hidden')!;
     expect(defaultContainer).toHaveClass('rounded-2xl', 'border', 'bg-card', 'shadow-xs');
     defaultView.unmount();
 
-    render(<Harness productos={[product]} onAdd={vi.fn()} productCardVariant='plain' />);
+    await renderProductModal(
+      <Harness productos={[product]} onAdd={vi.fn()} productCardVariant='plain' />
+    );
     fireEvent.click(screen.getByRole('radio', { name: 'Ver como tarjetas' }));
     const plainContainer = screen.getByText(product.nombre).closest('.overflow-hidden')!;
     expect(plainContainer).not.toHaveClass('rounded-2xl', 'border', 'bg-card', 'shadow-xs');
@@ -98,7 +102,7 @@ describe('vistas de productos en nueva venta', () => {
   it('cancelar limpia cantidades y bebidas sin agregar al carrito', async () => {
     const add = vi.fn();
     const close = vi.fn();
-    renderExpanded(<Harness productos={[product]} onAdd={add} onClose={close} />);
+    await renderExpanded(<Harness productos={[product]} onAdd={add} onClose={close} />);
     fireEvent.click(screen.getByRole('button', { name: 'Corto · 50 ml: aumentar cantidad' }));
     await selectMixer();
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
@@ -113,7 +117,7 @@ describe('vistas de productos en nueva venta', () => {
 
   it('pliega la información, conserva la selección y muestra el importe encima de agregar', async () => {
     const add = vi.fn();
-    renderExpanded(
+    await renderExpanded(
       <Harness
         productos={[
           {
@@ -157,8 +161,8 @@ describe('vistas de productos en nueva venta', () => {
       })
     );
   });
-  it('oculta los detalles de cada producto al abrir el modal', () => {
-    render(
+  it('oculta los detalles de cada producto al abrir el modal', async () => {
+    await renderProductModal(
       <Harness
         productos={[
           {
@@ -184,7 +188,7 @@ describe('vistas de productos en nueva venta', () => {
 
   it('busca la bebida en el selector shadcn junto al producto', async () => {
     const add = vi.fn();
-    renderExpanded(
+    await renderExpanded(
       <Harness productos={[{ ...product, modalCantidades: { shot: 1 } }]} onAdd={add} />
     );
     await waitFor(() => expect(screen.getByRole('combobox')).toBeEnabled());
@@ -209,7 +213,7 @@ describe('vistas de productos en nueva venta', () => {
     expect(screen.queryByText('Anfitrionas')).not.toBeInTheDocument();
   });
   it('incluye bebidas con stock cero y ml abiertos suficientes para corto anfitriona', async () => {
-    renderExpanded(
+    await renderExpanded(
       <Harness
         productos={[
           {
@@ -237,7 +241,7 @@ describe('vistas de productos en nueva venta', () => {
   });
   it('conserva la cantidad del buscador al abrir la selección de bebida', async () => {
     const add = vi.fn();
-    renderExpanded(
+    await renderExpanded(
       <Harness productos={[{ ...product, modalCantidades: { shot: 2 } }]} onAdd={add} />
     );
     await selectMixer();
@@ -256,7 +260,7 @@ describe('vistas de productos en nueva venta', () => {
   it('conserva cantidades independientes al cambiar de tabla a tarjetas y agrega los formatos elegidos', async () => {
     const add = vi.fn();
     const close = vi.fn();
-    renderExpanded(<Harness productos={[product]} onAdd={add} onClose={close} />);
+    await renderExpanded(<Harness productos={[product]} onAdd={add} onClose={close} />);
     expect(screen.getByRole('table')).toBeInTheDocument();
     const photo = screen.getByRole('img', { name: product.nombre });
     expect(photo).toHaveAttribute(
@@ -305,7 +309,7 @@ describe('vistas de productos en nueva venta', () => {
       nombre: 'Botella simple',
       opciones_venta: [{ tipo: 'botella', precio: 4000, comision: 0 }]
     };
-    renderExpanded(<Harness productos={[simpleBottle, product]} onAdd={vi.fn()} />);
+    await renderExpanded(<Harness productos={[simpleBottle, product]} onAdd={vi.fn()} />);
     const controls = screen.getByTestId('product-search-view-controls');
     expect(controls).toContainElement(
       screen.getByRole('textbox', { name: 'Buscar producto en esta categoría' })
@@ -335,8 +339,8 @@ describe('vistas de productos en nueva venta', () => {
     expect(screen.getByRole('img', { name: 'Botella simple' })).toBeInTheDocument();
   });
 
-  it('lista presentaciones con stock o con botella abierta vendible por cortos', () => {
-    renderExpanded(
+  it('lista presentaciones con stock o con botella abierta vendible por cortos', async () => {
+    await renderExpanded(
       <Harness
         productos={[
           { ...product, id: 'con-stock', nombre: 'Con stock', stock_bar: 3 },
@@ -355,8 +359,8 @@ describe('vistas de productos en nueva venta', () => {
     expect(screen.getByText('2 presentaciones disponibles en bar')).toBeInTheDocument();
   });
 
-  it('vende una botella abierta solo por cortos', () => {
-    renderExpanded(
+  it('vende una botella abierta solo por cortos', async () => {
+    await renderExpanded(
       <Harness
         productos={[
           { ...product, id: 'abierta', nombre: 'Abierta', stock_bar: 0, ml_abierta: 800 }
@@ -370,7 +374,7 @@ describe('vistas de productos en nueva venta', () => {
     expect(screen.queryByRole('button', { name: /^Botella.*aumentar cantidad$/ })).toBeNull();
   });
 
-  it('muestra todos los productos disponibles sin limitar la lista a cinco', () => {
+  it('muestra todos los productos disponibles sin limitar la lista a cinco', async () => {
     const products = Array.from({ length: 7 }, (_, index) => ({
       ...product,
       id: `simple-${index}`,
@@ -378,15 +382,15 @@ describe('vistas de productos en nueva venta', () => {
       opciones_venta: [{ tipo: 'botella', precio: 4000, comision: 0 }]
     }));
 
-    renderExpanded(<Harness productos={products} onAdd={vi.fn()} />);
+    await renderExpanded(<Harness productos={products} onAdd={vi.fn()} />);
 
     expect(screen.getAllByRole('row')).toHaveLength(7);
     expect(screen.getByRole('img', { name: 'Producto simple 7' })).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'pagination' })).not.toBeInTheDocument();
   });
 
-  it('limpia la búsqueda con el botón de icono dentro del campo', () => {
-    renderExpanded(<Harness productos={[product]} onAdd={vi.fn()} />);
+  it('limpia la búsqueda con el botón de icono dentro del campo', async () => {
+    await renderExpanded(<Harness productos={[product]} onAdd={vi.fn()} />);
     const search = screen.getByRole('textbox', {
       name: 'Buscar producto en esta categoría'
     });

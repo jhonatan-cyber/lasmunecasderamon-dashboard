@@ -42,6 +42,9 @@ import { useCurrentUser } from '@/hooks/auth/useCurrentUser';
 import { useUserPermissions } from '@/hooks/auth/useUserPermissions';
 import { BARMAN_ROUTE_ALLOWLIST, findSidebarPermission } from '@/lib/constants/route-permissions';
 import { accesoLimpieza } from '@/lib/business/limpieza';
+import { useConfig } from '@/hooks/shared/useConfigValue';
+import { CLAVE_MOSTRAR_MENU_SERVICIOS } from '@/modules/configuracion/contracts';
+import { esOpcionMenuServicios } from '@/lib/constants/menu-options';
 
 type SidebarItem = {
   name: string;
@@ -300,6 +303,7 @@ export function useSidebarNavigation(
 
   const isAdmin = user?.role?.toLowerCase() === 'administrador';
   const isBarman = user?.role?.toLowerCase() === 'barman';
+  const mostrarMenuServicios = useConfig<boolean>(CLAVE_MOSTRAR_MENU_SERVICIOS, true);
   const needsPermissions = Boolean(user) && !isAdmin;
   const permissionsReady = !needsPermissions || permissions.length > 0;
   const loading = userLoading || (needsPermissions && permissionsLoading && !permissionsReady);
@@ -350,11 +354,12 @@ export function useSidebarNavigation(
           .filter(
             item =>
               hasModulePermission(item) &&
+              (mostrarMenuServicios || !esOpcionMenuServicios(item.name, item.href)) &&
               (!normalizedSearch || item.name.toLowerCase().includes(normalizedSearch))
           )
       }))
       .filter(section => section.items.length > 0);
-  }, [hasModulePermission, normalizedSearch, isBarman, user?.role]);
+  }, [hasModulePermission, mostrarMenuServicios, normalizedSearch, isBarman, user?.role]);
 
   return {
     sections,

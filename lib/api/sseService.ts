@@ -9,6 +9,9 @@ interface SSEWriter {
   onClose(callback: () => void): void;
 }
 
+const esObjeto = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
 /**
  * Reparte los eventos entre los clientes conectados.
  *
@@ -59,9 +62,10 @@ class SSEManager {
     publishSseEvent(type, data, timestamp);
   }
 
-  private deliver<T extends SseEventType>(type: T, data: SseEventData<T>, timestamp: string) {
+  private deliver(type: SseEventType, data: unknown, timestamp: string) {
+    const eventData = esObjeto(data) ? data : {};
     for (const [writer, context] of Array.from(this.clients.entries())) {
-      const frame = buildFrame({ type, data: data as Record<string, unknown>, subscriber: context }, timestamp);
+      const frame = buildFrame({ type, data: eventData, subscriber: context }, timestamp);
       if (!frame) continue;
       this.write(writer, frame);
     }
@@ -108,5 +112,7 @@ export const sseManager = new SSEManager();
 /**
  * Emite un evento al catálogo. La audiencia se resuelve por evento en `sseEvents.ts`.
  */
-export const sendNotificationToAll = <T extends SseEventType>(type: T, data: SseEventData<T> = {} as SseEventData<T>) =>
-  sseManager.broadcast(type, data);
+export const sendNotificationToAll = <T extends SseEventType>(
+  type: T,
+  data: SseEventData<T> = {} as SseEventData<T>
+) => sseManager.broadcast(type, data);

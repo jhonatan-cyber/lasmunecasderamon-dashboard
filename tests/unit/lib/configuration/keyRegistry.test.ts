@@ -45,6 +45,7 @@ describe('registro de claves de configuración', () => {
     }
     expect(categoriaDeClave('ambiente')).toBe('sistema');
     expect(categoriaDeClave('timezone')).toBe('sistema');
+    expect(categoriaDeClave('mostrar_menu_servicios')).toBe('sistema');
     expect(categoriaDeClave('empresa_nombre')).toBe('empresa');
     expect(categoriaDeClave('shot_ml')).toBe('bar');
     expect(categoriaDeClave('umbral_simple_hasta')).toBe('comisiones');
@@ -61,6 +62,7 @@ describe('registro de claves de configuración', () => {
     expect(defaultDeClave('split_tarjeta_venta')).toBe(51);
     expect(defaultDeClave('split_tarjeta_propina')).toBe(49);
     expect(defaultDeClave('moneda')).toBe('CLP');
+    expect(defaultDeClave('mostrar_menu_servicios')).toBe(true);
     expect(defaultDeClave('clave_inexistente')).toBeUndefined();
   });
 
@@ -94,6 +96,7 @@ describe('registro de claves de configuración', () => {
       expect(validarConfig('shots_alerta', '3')).toBeNull();
       expect(validarConfig('moneda', 'CLP')).toBeNull();
       expect(validarConfig('empresa_nombre', 'cualquier texto')).toBeNull();
+      expect(validarConfig('mostrar_menu_servicios', 'false')).toBeNull();
     });
 
     it('mantiene los mensajes que el endpoint ya devolvía', () => {
@@ -125,6 +128,9 @@ describe('registro de claves de configuración', () => {
       );
       expect(validarConfig('twilio_whatsapp_number', 'no-es-un-numero')).toBe(
         'twilio_whatsapp_number debe ser un número válido (ej: whatsapp:+14155238886)'
+      );
+      expect(validarConfig('mostrar_menu_servicios', 'si')).toBe(
+        'mostrar_menu_servicios debe ser true o false'
       );
     });
 

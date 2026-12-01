@@ -5,13 +5,18 @@ vi.hoisted(() => {
   process.env.JWT_SECRET = 'test-secret-that-is-long-enough-for-validation';
 });
 
-const db = vi.hoisted(() => ({ query: vi.fn() }));
+const db = vi.hoisted(() => ({ query: vi.fn(), withTransaction: vi.fn() }));
+const sse = vi.hoisted(() => ({ sendNotificationToAll: vi.fn() }));
 
 vi.mock('next/server', () => ({
   NextResponse: { json: (body: unknown, init?: ResponseInit) => Response.json(body, init) }
 }));
 
 vi.mock('@/lib/api/date-response', () => ({ normalizeJsonResponseDates: (r: any) => r }));
+vi.mock('@/lib/api/rateLimit', () => ({
+  withRateLimit: vi.fn(() => null),
+  rateLimiters: {}
+}));
 
 vi.mock('@/lib/auth/auth-app', () => ({
   getAuth: vi.fn().mockResolvedValue({ id: 'u-1', role: 'administrador', permissions: {} })
@@ -33,12 +38,20 @@ vi.mock('@/lib/utils/logger', () => {
     warn: vi.fn(),
     debug: vi.fn()
   };
-  return { logger: mocks, default: mocks , setRequestId: vi.fn(), getRequestId: vi.fn(() => 'test-request-id'), clearRequestId: vi.fn()};
+  return {
+    logger: mocks,
+    default: mocks,
+    setRequestId: vi.fn(),
+    getRequestId: vi.fn(() => 'test-request-id'),
+    clearRequestId: vi.fn()
+  };
 });
 
-vi.mock('@/lib/database/db', () => ({ query: db.query }));
+vi.mock('@/lib/database/db', () => ({ query: db.query, withTransaction: db.withTransaction }));
+vi.mock('@/lib/api/sseService', () => ({ sendNotificationToAll: sse.sendNotificationToAll }));
 
 import { GET, PUT } from '@/app/api/configurations/route';
+import logger from '@/lib/utils/logger';
 
 const call = (handler: any, url: string, init?: RequestInit) =>
   handler(new Request(url, init), { params: {} });
@@ -53,6 +66,9 @@ const putJson = (body: unknown) =>
 beforeEach(() => {
   vi.clearAllMocks();
   db.query.mockResolvedValue([]);
+  db.withTransaction.mockImplementation((callback: (trx: typeof db.query) => Promise<unknown>) =>
+    callback(db.query)
+  );
 });
 
 describe('PUT /api/configurations · shot_ml', () => {
@@ -105,7 +121,7 @@ describe('PUT /api/configurations · shot_ml', () => {
     }
   });
 
-  it('modo batch: guarda shot_ml y reporta las claves desconocidas', async () => {
+  it('rechaza el batch completo si incluye claves desconocidas', async () => {
     db.query.mockResolvedValue([]);
     const res = await putJson({
       configs: [
@@ -115,11 +131,100 @@ describe('PUT /api/configurations · shot_ml', () => {
     });
     const body = await res.json();
 
+    expect(res.status).toBe(400);
     expect(body.success).toBe(false);
     expect(body.errors).toEqual(['Clave desconocida: no_existe']);
+    expect(db.query).not.toHaveBeenCalled();
+    expect(sse.sendNotificationToAll).not.toHaveBeenCalled();
+  });
 
-    const insertCall = db.query.mock.calls.find(([sql]) => /INSERT INTO configuraciones/.test(sql));
-    expect((insertCall![1] as unknown[]).slice(1)).toEqual(['shot_ml', '55', 'bar', 'number']);
+  it('rechaza un batch vacío sin notificar una mutación inexistente', async () => {
+    const res = await putJson({ configs: [] });
+
+    expect(res.status).toBe(400);
+    expect(db.withTransaction).not.toHaveBeenCalled();
+    expect(sse.sendNotificationToAll).not.toHaveBeenCalled();
+  });
+
+  it('guarda las claves válidas del batch en una sola transacción y notifica el cambio', async () => {
+    const res = await putJson({
+      configs: [
+        { clave: 'shot_ml', valor: '55' },
+        { clave: 'mostrar_menu_servicios', valor: 'false' }
+      ]
+    });
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(body.success).toBe(true);
+    expect(db.withTransaction).toHaveBeenCalledOnce();
+    expect(sse.sendNotificationToAll).toHaveBeenCalledWith('configurations_updated', {
+      claves: ['shot_ml', 'mostrar_menu_servicios'],
+      mostrar_menu_servicios: false
+    });
+  });
+
+  it('notifica el último valor cuando una clave se repite en el batch', async () => {
+    const res = await putJson({
+      configs: [
+        { clave: 'mostrar_menu_servicios', valor: false },
+        { clave: 'mostrar_menu_servicios', valor: true }
+      ]
+    });
+
+    expect(res.status).toBe(200);
+    expect(sse.sendNotificationToAll).toHaveBeenCalledWith('configurations_updated', {
+      claves: ['mostrar_menu_servicios'],
+      mostrar_menu_servicios: true
+    });
+  });
+
+  it('notifica cambios de configuración sin exponer sus valores', async () => {
+    const res = await putJson({ clave: 'shot_ml', valor: '75' });
+
+    expect(res.status).toBe(200);
+    expect(sse.sendNotificationToAll).toHaveBeenCalledWith('configurations_updated', {
+      claves: ['shot_ml']
+    });
+    expect(JSON.stringify(sse.sendNotificationToAll.mock.calls)).not.toContain('75');
+  });
+
+  it('mantiene el guardado exitoso si falla la notificación SSE', async () => {
+    const sseError = new Error('SSE no disponible');
+    sse.sendNotificationToAll.mockImplementationOnce(() => {
+      throw sseError;
+    });
+
+    const response = await putJson({ clave: 'mostrar_menu_servicios', valor: 'true' });
+
+    expect(response.status).toBe(200);
+    expect(db.query).toHaveBeenCalledWith(
+      expect.stringContaining('INSERT INTO configuraciones'),
+      expect.anything()
+    );
+    expect(logger.captureException).toHaveBeenCalledWith(sseError, {
+      context: 'configurations:sse'
+    });
+  });
+
+  it('mantiene el guardado batch exitoso si falla la notificación SSE', async () => {
+    const sseError = new Error('SSE no disponible');
+    sse.sendNotificationToAll.mockImplementationOnce(() => {
+      throw sseError;
+    });
+
+    const response = await putJson({
+      configs: [{ clave: 'mostrar_menu_servicios', valor: 'true' }]
+    });
+
+    expect(response.status).toBe(200);
+    expect(db.query).toHaveBeenCalledWith(
+      expect.stringContaining('INSERT INTO configuraciones'),
+      expect.anything()
+    );
+    expect(logger.captureException).toHaveBeenCalledWith(sseError, {
+      context: 'configurations:sse'
+    });
   });
 
   it('sigue rechazando claves desconocidas en modo single', async () => {

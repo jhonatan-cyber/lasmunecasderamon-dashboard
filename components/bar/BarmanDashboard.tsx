@@ -12,10 +12,13 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { ListLoadError } from '@/components/shared/ListLoadError';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PermissionGuard } from '@/components/auth/PermissionGuard';
+import { useConfig } from '@/hooks/shared/useConfigValue';
+import { CLAVE_MOSTRAR_MENU_SERVICIOS } from '@/modules/configuracion/contracts';
 import type { BarStockItem } from './TransferModal';
 import type { TransferRecord } from '@/types/transfer';
 
 export default function BarmanDashboard({ name }: { name: string }) {
+  const mostrarMenuServicios = useConfig<boolean>(CLAVE_MOSTRAR_MENU_SERVICIOS, true);
   const [stock, setStock] = useState<BarStockItem[]>([]);
   const [pending, setPending] = useState<TransferRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -104,13 +107,15 @@ export default function BarmanDashboard({ name }: { name: string }) {
             </Link>
           </Button>
         </PermissionGuard>
-        <PermissionGuard module='private_rooms' action='view' fallback={null}>
-          <Button asChild variant='outline' className='rounded-full'>
-            <Link href='/private-rooms'>
-              Servicios / Privados <ArrowRight aria-hidden='true' />
-            </Link>
-          </Button>
-        </PermissionGuard>
+        {mostrarMenuServicios && (
+          <PermissionGuard module='private_rooms' action='view' fallback={null}>
+            <Button asChild variant='outline' className='rounded-full'>
+              <Link href='/private-rooms'>
+                Servicios / Privados <ArrowRight aria-hidden='true' />
+              </Link>
+            </Button>
+          </PermissionGuard>
+        )}
       </nav>
 
       <EmployeeModuleLinks role='barman' />

@@ -1,6 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, vi } from 'vitest';
 import SaleProductModal from '@/components/sales/SaleProductModal';
 
@@ -127,8 +127,16 @@ export function expandAll() {
   }
 }
 
-export function renderExpanded(element: React.ReactElement) {
+export async function renderProductModal(element: React.ReactElement) {
   const result = render(element);
+  await act(async () => {
+    await new Promise<void>(resolve => window.setTimeout(resolve, 0));
+  });
+  return result;
+}
+
+export async function renderExpanded(element: React.ReactElement) {
+  const result = await renderProductModal(element);
   expandAll();
   return result;
 }

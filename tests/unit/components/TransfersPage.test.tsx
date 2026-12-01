@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import TransfersPage from '@/app/transfers/page';
 
 const auth = vi.hoisted(() => ({
@@ -167,9 +167,11 @@ it('aprobar desde la tarjeta pendiente no abre el detalle', async () => {
   render(<TransfersPage />);
   await abrirPendientes();
 
-  fireEvent.click(await screen.findByRole('button', { name: 'Aprobar' }));
+  const approveButton = await screen.findByRole('button', { name: 'Aprobar' });
+  fireEvent.click(approveButton);
 
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  await waitFor(() => expect(approveButton).not.toBeDisabled());
 });
 
 it('el botón Transferir usa products/create (write en la API), no accept_transfer', async () => {

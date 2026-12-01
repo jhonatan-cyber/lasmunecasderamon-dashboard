@@ -5,7 +5,7 @@
  * Estas consultas vivían dentro de `/api/configurations` y del tablero del kiosko,
  * que mezclaban adaptación, consulta y efectos de caché.
  */
-import { query } from '@/lib/database/db';
+import { query, withTransaction } from '@/lib/database/db';
 import type { FilaConfiguracion } from '../contracts';
 
 /** Todas las claves, ordenadas como las pintan las pantallas. */
@@ -74,4 +74,42 @@ export async function guardarConfiguracion(
       clave
     ]);
   }
+}
+
+/** Guarda un lote completo y evita escrituras parciales si una consulta falla. */
+export async function guardarConfiguraciones(
+  configuraciones: readonly {
+    clave: string;
+    valor: string;
+    definicion: { categoria: string; tipo: string } | null;
+  }[]
+): Promise<void> {
+  if (configuraciones.length === 0) return;
+
+  await withTransaction(async trx => {
+    for (const { clave, valor, definicion } of configuraciones) {
+      const [existing] = await trx<{ id: number }[]>(
+        'SELECT id FROM configuraciones WHERE clave = ? LIMIT 1',
+        [clave]
+      );
+
+      if (!existing) {
+        await trx(
+          'INSERT INTO configuraciones (id, clave, valor, categoria, tipo, fecha_crea, fecha_mod) VALUES (?, ?, ?, ?, ?, NOW(), NOW())',
+          [
+            crypto.randomUUID(),
+            clave,
+            valor,
+            definicion?.categoria ?? 'sistema',
+            definicion?.tipo ?? 'text'
+          ]
+        );
+      } else {
+        await trx('UPDATE configuraciones SET valor = ?, fecha_mod = NOW() WHERE clave = ?', [
+          valor,
+          clave
+        ]);
+      }
+    }
+  });
 }
