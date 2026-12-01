@@ -129,6 +129,23 @@ global.window =
     dispatchEvent: vi.fn()
   } as any);
 
+// jsdom no implementa estas APIs: simula un canvas no disponible y una ventana emergente bloqueada.
+if (typeof window !== 'undefined') {
+  Object.defineProperty(window, 'open', {
+    configurable: true,
+    writable: true,
+    value: vi.fn(() => null)
+  });
+}
+
+if (typeof HTMLCanvasElement !== 'undefined') {
+  Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+    configurable: true,
+    writable: true,
+    value: vi.fn(() => null)
+  });
+}
+
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: vi.fn().mockImplementation(query => ({
