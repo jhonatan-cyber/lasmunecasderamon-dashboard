@@ -9,17 +9,21 @@ import {
   listarMovimientosRecientes as listarRecientesEnRepositorio,
   normalizarLimite,
   normalizarPagina,
-  type FiltroHistorialMovimientos
+  type FiltroHistorialMovimientos,
+  type MovimientoInventario
 } from './repositorio';
 
 /** Movimientos de una presentación, del más reciente al más antiguo. */
-export async function listarMovimientos(presentacionId: string, limit = 20): Promise<any[]> {
+export async function listarMovimientos(
+  presentacionId: string,
+  limit = 20
+): Promise<MovimientoInventario[]> {
   return await listarEnRepositorio(presentacionId, limit);
 }
 
 /** Página del historial con el total del mismo filtro, para paginar. */
 export interface HistorialPaginado {
-  movimientos: any[];
+  movimientos: MovimientoInventario[];
   /** Movimientos que cumplen el filtro, no los de esta página. */
   total: number;
   pagina: number;
@@ -44,6 +48,6 @@ export async function buscarMovimientosRecientes(
 }
 
 /** Últimos movimientos del local, con nombres y opciones de venta resueltas. */
-export async function listarMovimientosRecientes(limit = 100): Promise<any[]> {
+export async function listarMovimientosRecientes(limit = 100): Promise<MovimientoInventario[]> {
   return await listarRecientesEnRepositorio(limit);
 }

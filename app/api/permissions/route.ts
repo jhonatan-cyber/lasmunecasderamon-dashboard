@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute, withRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { PermissionService } from '@/modules/identidad';
 import { sendNotificationToAll } from '@/lib/api/sseService';
 import { PermissionCreateSchema } from '@/lib/business/schemas';
 import { validateOrResponse } from '@/lib/api/validate';
 
-export const GET = withPublicRoute(async () => {
+export const GET = withRoute({ auth: true, access: 'authenticated' }, async () => {
   const data = await PermissionService.getAll();
   return NextResponse.json({ success: true, data });
 });

@@ -1,10 +1,21 @@
 import { query } from '@/lib/database/db';
 import { toDateKey } from '@/lib/utils/calendarUtils';
 
+/** Accion del calendario: venta, servicio o asistencia de un dia. */
+type AccionCalendario = {
+  tipo: string;
+  fecha: string;
+  codigo: string | null;
+  total?: number | string | null;
+  estado: number | string;
+  cliente?: string | null;
+  descripcion?: string;
+};
+
 export class CalendarRepository {
   static async getData(startDate: string, endDate: string, type: 'servicios' | 'ventas') {
     if (type === 'servicios') {
-      return await query(
+      return await query<Record<string, unknown>[]>(
         `
         SELECT S.*, H.nombre AS habitacion,
                STRING_AGG(DISTINCT U.nick, ', ' ORDER BY U.nick) AS anfitrionas,
@@ -23,7 +34,7 @@ export class CalendarRepository {
         [startDate, endDate]
       );
     } else {
-      return await query(
+      return await query<Record<string, unknown>[]>(
         `
         SELECT V.*, H.nombre AS habitacion,
                COALESCE((CAST(CL.nombre AS text) || CAST(' ' AS text) || CAST(CL.apellido AS text)), 'Sin cliente registrado') AS cliente,
@@ -56,26 +67,26 @@ export class CalendarRepository {
   }
 
   static async getActions(startDate: string, endDate: string) {
-    const all: any[] = [];
-    const pushVentas = await query(
+    const all: AccionCalendario[] = [];
+    const pushVentas = await query<AccionCalendario[]>(
       `SELECT 'venta' as tipo, TO_CHAR(fecha_crea, 'YYYY-MM-DD') as fecha, codigo, total, estado FROM ventas WHERE DATE(fecha_crea) BETWEEN ? AND ?`,
       [startDate, endDate]
     );
-    all.push(...(pushVentas as any[]));
+    all.push(...pushVentas);
 
-    const pushServicios = await query(
+    const pushServicios = await query<AccionCalendario[]>(
       `SELECT 'servicio' as tipo, TO_CHAR(fecha_crea, 'YYYY-MM-DD') as fecha, codigo, total, estado FROM servicios WHERE DATE(fecha_crea) BETWEEN ? AND ?`,
       [startDate, endDate]
     );
-    all.push(...(pushServicios as any[]));
+    all.push(...pushServicios);
 
-    const pushAsis = await query(
+    const pushAsis = await query<AccionCalendario[]>(
       `SELECT 'asistencia' as tipo, TO_CHAR(a.fecha, 'YYYY-MM-DD') as fecha, (CAST(u.nombre AS text) || CAST(' ' AS text) || CAST(u.apellido AS text)) as codigo, a.estado FROM asistencias a INNER JOIN usuarios u ON u.id_usuario = a.usuario_id WHERE DATE(a.fecha) BETWEEN ? AND ?`,
       [startDate, endDate]
     );
-    all.push(...(pushAsis as any[]));
+    all.push(...pushAsis);
 
-    const grouped: Record<string, any[]> = {};
+    const grouped: Record<string, AccionCalendario[]> = {};
     all
       .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
       .forEach(x => {

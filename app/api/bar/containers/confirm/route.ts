@@ -4,7 +4,7 @@ import { ProductService } from '@/modules/inventario';
 
 export const POST = withRoute(
   { auth: true, audit: true, module: 'products', action: 'confirm_container_return' },
-  async (request: Request, context: { params: any; user: { id: string } }) => {
+  async (request: Request, context) => {
     const payload = await request.json().catch(() => null);
     const codigo = typeof payload?.codigo === 'string' ? payload.codigo.trim() : '';
     if (!codigo) {

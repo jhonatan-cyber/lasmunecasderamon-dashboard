@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute, withRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { runIdempotent } from '@/lib/api/idempotency';
 import { AccountService } from '@/modules/operacion';
 
-export const GET = withPublicRoute(
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+export const GET = withRoute<{ id: string }>(
+  { auth: true, module: 'accounts', action: 'read' },
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const data = await AccountService.getById(id);
     if (!data)
@@ -23,7 +24,7 @@ export const GET = withPublicRoute(
  * la venta y el pedido: el cajero lo encola sin red con el id de su intención
  * como clave.
  */
-export const PUT = withRoute(
+export const PUT = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'finances', action: 'write' },
   async (request: Request, { params, user }) =>
     runIdempotent(
@@ -42,7 +43,7 @@ export const PUT = withRoute(
     )
 );
 
-export const DELETE = withRoute(
+export const DELETE = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'finances', action: 'delete' },
   async (_request: Request, { params }) => {
     const id = (await params).id;

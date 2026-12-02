@@ -112,6 +112,17 @@ describe('Regresiones del dashboard', () => {
     expect(tipsSql).toContain('FILTER (WHERE DP.estado = 1)');
   });
 
+  it('cuenta solo marcas impagas del usuario en el resumen', async () => {
+    summaryQueries();
+    const result = await StatsQueries.getUserDashboardSummary('u1', 'anfitriona');
+    expect(result.totalAsistencias).toBe(1);
+    const attendanceSql = mocks.query.mock.calls.find(([sql]) =>
+      sql.includes('FROM asistencias')
+    )?.[0];
+    expect(attendanceSql).toContain('estado = 1');
+    expect(attendanceSql).toContain('fecha_pago IS NULL');
+  });
+
   it('descuenta el aporte del garzón como la nómina', async () => {
     summaryQueries();
     expect((await StatsQueries.getUserDashboardSummary('u1', 'garzon')).totalACobrar).toBe(9000);

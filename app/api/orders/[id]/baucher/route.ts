@@ -23,9 +23,9 @@ const MIME_TYPES: Record<string, string> = {
  * sesión y el permiso de lectura de pedidos, y el nombre del archivo sale de la
  * fila del pedido, nunca del cliente.
  */
-export const GET = withRoute(
+export const GET = withRoute<{ id: string }>(
   { auth: true, module: 'orders', action: 'read' },
-  async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (_request: Request, { params }) => {
     const id = (await params).id;
     const filename = await OrderService.getBaucherFoto(id);
     if (!filename || filename !== path.basename(filename)) {

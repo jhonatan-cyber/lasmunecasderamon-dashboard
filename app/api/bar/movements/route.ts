@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { ProductService } from '@/modules/inventario';
 import { ValidationError } from '@/lib/errors/errors';
 
@@ -17,39 +17,43 @@ function enteroDeParametro(valor: string | null, nombre: string): number | undef
   return Number(valor);
 }
 
-export const GET = withPublicRoute(async (request: Request) => {
-  const searchParams = new URL(request.url).searchParams;
-  const desde = fechaDeParametro(searchParams.get('desde'), 'fecha inicial');
-  const hasta = fechaDeParametro(searchParams.get('hasta'), 'fecha final');
-  const tipo = searchParams.get('tipo')?.trim() || undefined;
-  if (tipo && !/^[a-z_]{1,30}$/.test(tipo))
-    throw new ValidationError('Tipo de movimiento inválido');
-  const q = searchParams.get('q')?.trim() || undefined;
-  if (q && q.length > 100) throw new ValidationError('La búsqueda no puede superar 100 caracteres');
+export const GET = withRoute(
+  { auth: true, module: 'products', action: 'read' },
+  async (request: Request) => {
+    const searchParams = new URL(request.url).searchParams;
+    const desde = fechaDeParametro(searchParams.get('desde'), 'fecha inicial');
+    const hasta = fechaDeParametro(searchParams.get('hasta'), 'fecha final');
+    const tipo = searchParams.get('tipo')?.trim() || undefined;
+    if (tipo && !/^[a-z_]{1,30}$/.test(tipo))
+      throw new ValidationError('Tipo de movimiento inválido');
+    const q = searchParams.get('q')?.trim() || undefined;
+    if (q && q.length > 100)
+      throw new ValidationError('La búsqueda no puede superar 100 caracteres');
 
-  const page = enteroDeParametro(searchParams.get('page'), 'La página');
-  const limit = enteroDeParametro(searchParams.get('limit'), 'El límite');
-  if (page !== undefined && page < 1) throw new ValidationError('La página debe ser 1 o mayor');
-  if (limit !== undefined && (limit < 1 || limit > 500))
-    throw new ValidationError('El límite debe estar entre 1 y 500');
+    const page = enteroDeParametro(searchParams.get('page'), 'La página');
+    const limit = enteroDeParametro(searchParams.get('limit'), 'El límite');
+    if (page !== undefined && page < 1) throw new ValidationError('La página debe ser 1 o mayor');
+    if (limit !== undefined && (limit < 1 || limit > 500))
+      throw new ValidationError('El límite debe estar entre 1 y 500');
 
-  const historial = await ProductService.buscarMovimientosRecientes({
-    ...(desde ? { desde } : {}),
-    ...(hasta ? { hasta } : {}),
-    ...(tipo ? { tipo } : {}),
-    ...(q ? { q } : {}),
-    ...(page !== undefined ? { page } : {}),
-    ...(limit !== undefined ? { limit } : {})
-  });
+    const historial = await ProductService.buscarMovimientosRecientes({
+      ...(desde ? { desde } : {}),
+      ...(hasta ? { hasta } : {}),
+      ...(tipo ? { tipo } : {}),
+      ...(q ? { q } : {}),
+      ...(page !== undefined ? { page } : {}),
+      ...(limit !== undefined ? { limit } : {})
+    });
 
-  return NextResponse.json({
-    success: true,
-    data: historial.movimientos,
-    meta: {
-      total: historial.total,
-      pagina: historial.pagina,
-      paginas: historial.paginas,
-      limite: historial.limite
-    }
-  });
-});
+    return NextResponse.json({
+      success: true,
+      data: historial.movimientos,
+      meta: {
+        total: historial.total,
+        pagina: historial.pagina,
+        paginas: historial.paginas,
+        limite: historial.limite
+      }
+    });
+  }
+);

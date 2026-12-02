@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export const GET = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (_request: Request, { user }: { params: any; user: any }) => {
+  async (_request: Request, { user }) => {
     try {
       const role = String(user?.role || '').toLowerCase();
       const canReadAttendanceCode =

@@ -602,6 +602,52 @@ it('entrega con adicional: arma la venta por el precio de lista y no postea el d
   }
 });
 
+it('retira del módulo Entradas la entrega con aporte adicional y conserva la cover', async () => {
+  const snapshot = await snapshotDatabase();
+  try {
+    await cajaAbierta();
+    const usuarioId = await primerUsuarioActivo();
+    await fijarConfiguracion('costo_entrada', 10000);
+    await fijarConfiguracion('monto_base_trago_cover_cliente', 10000);
+    const cover = await crearBebida('Bebida de cover', 8000, false);
+    const premium = await crearBebida('Bebida premium', 25000);
+
+    const entradaCover = await registrarEntrada({
+      cantidadEntradas: 1,
+      metodoPago: 'efectivo',
+      fecha: FECHA,
+      hora: HORA,
+      registradoPor: usuarioId
+    });
+    const entradaUpgrade = await registrarEntrada({
+      cantidadEntradas: 1,
+      metodoPago: 'efectivo',
+      fecha: FECHA,
+      hora: HORA,
+      registradoPor: usuarioId
+    });
+
+    // Cover sin aporte: postea la entrada y sigue visible en el módulo.
+    await entregarEntrada({
+      entradaId: entradaCover.id,
+      presentacionId: cover.presentacionId,
+      usuarioId
+    });
+    // Con aporte: nace la venta y la entrada sale del módulo Entradas.
+    const registrarVenta: RegistradorVenta = async () => ({ ventaId: 'venta-de-prueba' });
+    await entregarEntrada(
+      { entradaId: entradaUpgrade.id, presentacionId: premium.presentacionId, usuarioId },
+      registrarVenta
+    );
+
+    const ids = (await listarEntradasCajaAbierta()).map(entrada => entrada.id);
+    expect(ids).toContain(entradaCover.id);
+    expect(ids).not.toContain(entradaUpgrade.id);
+  } finally {
+    await restoreDatabase(snapshot, 'test-only');
+  }
+});
+
 it('registra la venta del adicional con SaleService y deja la caja cuadrada', async () => {
   const snapshot = await snapshotDatabase();
   try {

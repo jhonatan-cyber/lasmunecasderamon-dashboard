@@ -88,7 +88,9 @@ export class PayrollRepository {
     const trx = resolverTransaccion(contexto);
     await trx('SELECT id_usuario FROM usuarios WHERE id_usuario = ? FOR UPDATE', [userId]);
 
-    const filas = await trx<any[]>(`${PAYROLL_SQL} AND id_usuario = ?`, [userId]);
+    const filas = await trx<Record<string, unknown>[]>(`${PAYROLL_SQL} AND id_usuario = ?`, [
+      userId
+    ]);
     if (!filas[0])
       throw new BusinessError('Este trabajador no tiene pagos pendientes', 'SIN_PENDIENTES');
 

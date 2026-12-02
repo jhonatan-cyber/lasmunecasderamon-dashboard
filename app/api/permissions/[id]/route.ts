@@ -5,9 +5,9 @@ import { sendNotificationToAll } from '@/lib/api/sseService';
 import { PermissionUpdateSchema } from '@/lib/business/schemas';
 import { validateOrResponse } from '@/lib/api/validate';
 
-export const PUT = withRoute(
+export const PUT = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'settings', action: 'write' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const body = await request.json();
     const validated = validateOrResponse(PermissionUpdateSchema, body);
@@ -19,9 +19,9 @@ export const PUT = withRoute(
   }
 );
 
-export const DELETE = withRoute(
+export const DELETE = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'settings', action: 'write' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
     await PermissionService.delete(id);
     sendNotificationToAll('permissions-updated', { permissionId: id });

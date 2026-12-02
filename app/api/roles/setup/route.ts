@@ -41,10 +41,13 @@ export const POST = withRoute({ auth: true, access: 'administrator', audit: true
       message: 'Tabla de roles configurada correctamente',
       details: { creados }
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[roles/setup] Error:', error);
     return NextResponse.json(
-      { success: false, message: error.message || 'Error interno' },
+      {
+        success: false,
+        message: error instanceof Error && error.message ? error.message : 'Error interno'
+      },
       { status: 500 }
     );
   }

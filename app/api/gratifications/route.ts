@@ -11,7 +11,7 @@ import { validateOrResponse } from '@/lib/api/validate';
 // API_ROUTE_PERMISSIONS.
 export const GET = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (request: Request, { user }: { params: any; user: any }) => {
+  async (request: Request, { user }) => {
     const { searchParams } = new URL(request.url);
     const userId = searchParams.get('userId');
     const isAdmin = (user.role?.toLowerCase() || '') === 'administrador';
@@ -26,7 +26,7 @@ export const GET = withRoute(
 
 export const POST = withRoute(
   { auth: true, audit: true, module: 'gratificaciones', action: 'write' },
-  async (request: Request, { user }: { params: any; user: any }) => {
+  async (request: Request, { user }) => {
     const body = await request.json();
     const validated = validateOrResponse(GratificacionCreateSchema, body);
     if (validated instanceof NextResponse) return validated;
@@ -48,7 +48,7 @@ export const POST = withRoute(
           success: true,
           pendingApproval: true,
           message: 'Solicitud de gratificación enviada al administrador por WhatsApp',
-          id: created?.id || null
+          id: typeof created === 'string' ? created : created?.id || null
         },
         { status: 201 }
       );
@@ -65,7 +65,7 @@ export const POST = withRoute(
       {
         success: true,
         message: 'Gratificación creada',
-        id: created?.id || null
+        id: typeof created === 'string' ? created : created?.id || null
       },
       { status: 201 }
     );

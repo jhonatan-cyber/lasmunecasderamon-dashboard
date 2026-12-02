@@ -23,6 +23,7 @@ import {
   closeOpenHistorySegment
 } from '@/modules/operacion/cuentas/historial';
 import type { CuentaParaAnulacion, SolicitudAnulacionCuenta } from '../contracts';
+import type { CuentaJoinRow } from '@/lib/database/rows';
 
 /** La cuenta con su cliente resuelto; la ruta lo usa para el aviso de WhatsApp. */
 export async function obtenerCuentaParaAnulacion(
@@ -585,9 +586,12 @@ export async function leerNombreCliente(
  * Listado de cuentas. Mismo SQL que `CuentaQueries.getAll`: resumen por
  * cobrar o filas con cliente, habitación, cajero y conteos.
  */
-export async function listarCuentas(tipo?: string, estado?: string): Promise<any> {
+export async function listarCuentas(
+  tipo?: string,
+  estado?: string
+): Promise<{ total_por_cobrar: number | string } | Record<string, unknown>[]> {
   if (tipo === 'resumen') {
-    const result = await query<{ total_por_cobrar: number }[]>(
+    const result = await query<{ total_por_cobrar: number | string }[]>(
       `SELECT SUM(total) as total_por_cobrar FROM cuentas WHERE estado = 1`
     );
     return { total_por_cobrar: result[0]?.total_por_cobrar || 0 };
@@ -644,7 +648,7 @@ export async function finalizarSesionHabitacion(
 async function finalizarSesionConTrx(
   cuentaId: string,
   nowStr: string,
-  trx: (sql: string, params?: unknown[]) => Promise<any[]>
+  trx: (sql: string, params?: unknown[]) => Promise<CuentaJoinRow[]>
 ): Promise<unknown> {
   const rows = await trx(
     `SELECT c.*, h.nombre as habitacion_numero

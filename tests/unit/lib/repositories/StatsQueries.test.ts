@@ -20,8 +20,11 @@ vi.mock('@/lib/business/schemas', () => ({
 }));
 
 vi.mock('@/lib/utils/logger', () => ({
-  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() }
-, setRequestId: vi.fn(), getRequestId: vi.fn(() => 'test-request-id'), clearRequestId: vi.fn()}));
+  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+  setRequestId: vi.fn(),
+  getRequestId: vi.fn(() => 'test-request-id'),
+  clearRequestId: vi.fn()
+}));
 
 vi.mock('@/modules/operacion/temporizadores/consultas', () => ({
   TimerRepository: {
@@ -99,7 +102,7 @@ describe('StatsQueries.getCajaGeneralStats', () => {
 
     expect(result.caja_id).toBe('caja-1');
     expect(result.cajaActiva).not.toBeNull();
-    expect(result.cajaActiva.id).toBe('caja-1');
+    expect(result.cajaActiva?.id).toBe('caja-1');
     expect(result.balance_total).toBe(200000);
     expect(result.total_ventas).toBe(150000);
     expect(result.cantidad_servicios).toBe(5);
@@ -203,8 +206,15 @@ describe('StatsQueries.getDashboardAlerts', () => {
       .mockResolvedValueOnce([{ total: 0 }])
       .mockResolvedValueOnce([{ total: 0 }]);
 
+    const room = (status: number) => ({
+      name: 'Habitación',
+      price: 0,
+      time: 0,
+      comision_anfitriona: 0,
+      status
+    });
     const result = await StatsQueries.getDashboardAlerts({
-      rooms: [{ status: 2 }, { status: 1 }, { status: 0 }],
+      rooms: [room(2), room(1), room(0)],
       timers: [{ tipoTransaccion: 'pedido', remainingTime: 100 }]
     });
 

@@ -1,6 +1,6 @@
 import { revisarReposicion } from '@/modules/inventario';
 import { NextResponse } from 'next/server';
-import { withPublicRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { sendNotificationToAll } from '@/lib/api/sseService';
 import { getNowInBusinessTimezone, parseBusinessDate } from '@/lib/business/timezoneService';
 import { checkWarehouseContainerAlerts } from '@/lib/business/containerAlerts';
@@ -16,7 +16,7 @@ const globalForCron = globalThis as typeof globalThis & { __attendanceCheckDate?
  * viven en el módulo de Operación; acá sólo queda lo que es del proceso que
  * dispara: los dos avisos que nunca lanzan y el recordatorio diario de asistencia.
  */
-export const GET = withPublicRoute(async () => {
+export const GET = withRoute({ auth: true, access: 'authenticated' }, async () => {
   // Control de envases: si cambió cuántos llevan más de 2 horas entregados sin
   // recibir, avisa a la bodega (SSE en vivo + campana + push) y si no, no hace
   // ruido. Nunca lanza, así que no puede tumbar el resto del chequeo.

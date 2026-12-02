@@ -52,7 +52,7 @@ export class VentasStatsRepository {
     cliente: ShotsVendidos;
     anfitriona: ShotsVendidos;
   }> {
-    const results = await query<any[]>(
+    const results = await query<Record<string, unknown>[]>(
       `
       SELECT
         COALESCE(SUM(CASE WHEN NOT dv.shot_anfitriona THEN dv.sub_total ELSE 0 END), 0) AS cliente_monto,
@@ -82,7 +82,7 @@ export class VentasStatsRepository {
   }
 
   static async getVentasBarras(caja_id: string): Promise<VentasBarrasResult> {
-    const results = await query<any[]>(
+    const results = await query<Record<string, unknown>[]>(
       `
       SELECT
         COALESCE(SUM(v.total - COALESCE(v.cargo_tarjeta, 0)), 0) as total_venta,
@@ -122,7 +122,7 @@ export class VentasStatsRepository {
   }
 
   static async getVentasChampagne(caja_id: string): Promise<VentasChampagneResult> {
-    const results = await query<any[]>(
+    const results = await query<Record<string, unknown>[]>(
       `
       SELECT
         COALESCE(SUM(DISTINCT v.total - COALESCE(v.cargo_tarjeta, 0)), 0) as total_venta,
@@ -155,7 +155,7 @@ export class VentasStatsRepository {
       [caja_id]
     );
 
-    const stats = results.reduce(
+    const stats = results.reduce<VentasChampagneResult>(
       (acc, row) => ({
         total_venta: acc.total_venta + Number(row.total_venta),
         cargo_tarjeta: acc.cargo_tarjeta + Number(row.cargo_tarjeta || 0),
@@ -170,7 +170,7 @@ export class VentasStatsRepository {
   }
 
   static async getVentasTragosChicas(caja_id: string): Promise<VentasTragosChicasResult> {
-    const results = await query<any[]>(
+    const results = await query<Record<string, unknown>[]>(
       `
       SELECT
         COALESCE(SUM(DISTINCT v.total - COALESCE(v.cargo_tarjeta, 0)), 0) as total_venta,
@@ -203,7 +203,7 @@ export class VentasStatsRepository {
       [caja_id]
     );
 
-    const stats = results.reduce(
+    const stats = results.reduce<VentasTragosChicasResult>(
       (acc, row) => {
         const comisiones = Number(row.comisiones || 0);
         const propinas = Number(row.propinas || 0);
@@ -225,7 +225,7 @@ export class VentasStatsRepository {
   }
 
   static async getVentasPorProducto(caja_id: string, limit = 10): Promise<VentaProductoRow[]> {
-    const results = await query<any[]>(
+    const results = await query<Record<string, unknown>[]>(
       `
       SELECT
         p.nombre as producto,

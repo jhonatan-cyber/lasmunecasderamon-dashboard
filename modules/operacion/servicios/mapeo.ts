@@ -4,8 +4,8 @@ import { parseMixedPayments } from '@/lib/business/ventaRepartos';
 // Se reexporta la implementación compartida para no mantener dos copias.
 export { parseMixedPayments };
 
-export function mapServiceFromDB(row: any): ServiceType {
-  if (!row) return null as any;
+export function mapServiceFromDB(row: Record<string, unknown>): ServiceType {
+  if (!row) return null as unknown as ServiceType;
 
   const creatorName =
     row.creator_nick ||

@@ -8,6 +8,8 @@ import { listarParaVenta as listarEnRepositorio, type FiltrosParaVenta } from '.
 export type { FiltrosParaVenta };
 
 /** Presentaciones con stock activo en el bar, con el precio ya resuelto. */
-export async function listarParaVenta(filters?: FiltrosParaVenta): Promise<any[]> {
+export async function listarParaVenta(
+  filters?: FiltrosParaVenta
+): Promise<Awaited<ReturnType<typeof listarEnRepositorio>>> {
   return await listarEnRepositorio(filters);
 }

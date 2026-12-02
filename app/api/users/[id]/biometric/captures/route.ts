@@ -8,9 +8,9 @@ import { guardarEnrolamientoDesdeTelefono } from '@/modules/asistencia';
  * El flag `biometrico_facial` y el codigo biometrico se gestionan en el resto
  * de los endpoints del recurso; aca se guarda la foto/plantilla.
  */
-export const POST = withRoute(
+export const POST = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'users', action: 'write' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const { id } = await params;
     const body = await request.json().catch(() => ({}));
     const fotos = Array.isArray(body?.fotos) ? body.fotos : [];

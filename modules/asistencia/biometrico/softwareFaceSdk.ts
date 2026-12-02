@@ -36,8 +36,12 @@ async function loadSession() {
   let bytes: Buffer;
   try {
     bytes = await readFile(modelPath);
-  } catch (error: any) {
-    if (error.code !== 'ENOENT') throw error;
+  } catch (error) {
+    const code =
+      typeof error === 'object' && error !== null && 'code' in error
+        ? (error as { code?: unknown }).code
+        : undefined;
+    if (code !== 'ENOENT') throw error;
 
     throw new Error(`El modelo de reconocimiento facial ONNX no se encuentra en ${modelPath}`);
   }

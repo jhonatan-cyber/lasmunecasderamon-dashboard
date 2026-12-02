@@ -15,7 +15,7 @@ type JsonRecord = Record<string, unknown>;
  * ruta registra la venta con `SaleService` (§5: la orquestación entre módulos
  * vive en el adaptador HTTP) con el mismo contexto transaccional.
  */
-export const POST = withRoute(
+export const POST = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'entradas', action: 'deliver' },
   async (request, { params, user }) => {
     const id = (await params).id;

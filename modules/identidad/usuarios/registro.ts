@@ -7,11 +7,49 @@ import { BaseRepository } from '@/lib/database/base-repository';
 import { NotFoundError, DatabaseError, ConflictError } from '@/lib/errors/errors';
 import { logger } from '@/lib/utils/logger';
 
+/** Columnas de usuarios que consumen los mapeadores de este repositorio. */
+type UsuarioFila = {
+  id_usuario: string;
+  run: string | null;
+  nick: string;
+  nombre: string;
+  apellido: string;
+  email: string | null;
+  recovery_email: string | null;
+  telefono: string | null;
+  direccion: string | null;
+  estado_civil: string | null;
+  afp: string | null;
+  id_rol?: string | null;
+  rol_id?: string | null;
+  rol_nombre?: string | null;
+  sueldo: number | string | null;
+  aporte: number | string | null;
+  descuento: number | string | null;
+  foto: string | null;
+  estado: number | string;
+  estado_servicio?: number | null;
+  biometrico_codigo?: string | null;
+  biometrico_huella?: number | string | null;
+  biometrico_facial?: number | string | null;
+  fecha_crea: string | Date;
+  fecha_mod: string | Date | null;
+};
+
+/** Codigo de error de PostgreSQL como `string` (sin tipos abiertos). */
+function getPgErrorCode(err: unknown): string | undefined {
+  if (typeof err === 'object' && err !== null && 'code' in err) {
+    const code = (err as { code?: unknown }).code;
+    return typeof code === 'string' ? code : undefined;
+  }
+  return undefined;
+}
+
 export class UserRepository {
   private static readonly TABLE = 'usuarios';
   private static readonly ID_COL = 'id_usuario';
 
-  private static mapUserFromDB(row: any): UserType {
+  private static mapUserFromDB(row: UsuarioFila): UserType {
     const user = {
       id: row.id_usuario,
       run: row.run || '',
@@ -54,7 +92,7 @@ export class UserRepository {
   }): Promise<{ data: UserType[]; total: number }> {
     try {
       let where = 'WHERE 1=1';
-      let sqlParams: any[] = [];
+      let sqlParams: unknown[] = [];
 
       if (params?.anfitrionas === '1') {
         where += " AND LOWER(r.nombre) = 'anfitriona'";
@@ -92,13 +130,13 @@ export class UserRepository {
       ) THEN 1 ELSE 0 END AS estado_servicio`;
       const dataSql = `SELECT u.id_usuario, u.run, u.nick, u.nombre, u.apellido, u.foto, u.estado, ${ocupacion}, u.telefono, u.email, u.recovery_email, u.direccion, u.estado_civil, u.afp, u.sueldo, u.aporte, u.descuento, u.biometrico_codigo, u.biometrico_huella, u.biometrico_facial, u.fecha_crea, u.fecha_mod, r.nombre as rol_nombre, r.id_rol FROM usuarios u LEFT JOIN roles r ON u.rol_id = r.id_rol ${loginJoin} ${where} ORDER BY u.fecha_crea DESC${params?.limit !== undefined ? ' LIMIT ? OFFSET ?' : ''}`;
 
-      const countRes = await query<any[]>(countSql, sqlParams);
-      const total = countRes[0]?.total || 0;
+      const countRes = await query<{ total: string | number }[]>(countSql, sqlParams);
+      const total = Number(countRes[0]?.total || 0);
 
       const queryParams =
         params?.limit !== undefined ? [...sqlParams, params.limit, params.offset || 0] : sqlParams;
 
-      const data = await query<any[]>(dataSql, queryParams);
+      const data = await query<UsuarioFila[]>(dataSql, queryParams);
       if (!data || !Array.isArray(data)) return { data: [], total: 0 };
 
       return {
@@ -113,7 +151,7 @@ export class UserRepository {
 
   static async getById(id: string): Promise<UserType | null> {
     try {
-      const results = await query<any[]>(
+      const results = await query<UsuarioFila[]>(
         `
       SELECT u.*, r.nombre as rol_nombre, r.id_rol
       FROM usuarios u
@@ -132,7 +170,7 @@ export class UserRepository {
 
   static async getByRun(run: string): Promise<UserType | null> {
     try {
-      const row = await BaseRepository.findOne<any>(query, this.TABLE, 'run', run);
+      const row = await BaseRepository.findOne<UsuarioFila>(query, this.TABLE, 'run', run);
       return row ? this.mapUserFromDB(row) : null;
     } catch (err) {
       logger.error('[UserRepository] Error en getByRun:', { run, err });
@@ -142,7 +180,7 @@ export class UserRepository {
 
   static async getByNick(nick: string): Promise<UserType | null> {
     try {
-      const row = await BaseRepository.findOne<any>(query, this.TABLE, 'nick', nick);
+      const row = await BaseRepository.findOne<UsuarioFila>(query, this.TABLE, 'nick', nick);
       return row ? this.mapUserFromDB(row) : null;
     } catch (err) {
       logger.error('[UserRepository] Error en getByNick:', { nick, err });
@@ -195,7 +233,7 @@ export class UserRepository {
     fotoFilename: string | null = null
   ): Promise<UserType | null> {
     try {
-      const upData: any = {
+      const upData: Record<string, unknown> = {
         run: data.run,
         nick: data.nick,
         nombre: data.name,
@@ -284,10 +322,10 @@ export class UserRepository {
         biometrico_facial: data.biometrico_facial,
         fecha_mod: getNowInBusinessTimezone()
       });
-    } catch (err: any) {
+    } catch (err) {
       // Dos personas no pueden compartir el codigo en el equipo. El mensaje
       // nombra el codigo para que el operador sepa cuál cambiar sin adivinar.
-      if (err?.code === '23505')
+      if (getPgErrorCode(err) === '23505')
         throw new ConflictError(
           `El código "${data.biometrico_codigo ?? ''}" ya lo usa otra persona. Cámbialo o generá uno nuevo.`
         );
@@ -302,7 +340,7 @@ export class UserRepository {
    */
   static async getPlantillasBiometricas(id: string): Promise<{ tipo: string; datos: string }[]> {
     try {
-      const rows = await query<any[]>(
+      const rows = await query<{ tipo: string; datos: string }[]>(
         `SELECT tipo, datos FROM biometric_plantillas
           WHERE usuario_id = ? ORDER BY fecha_captura DESC NULLS LAST`,
         [id]
@@ -350,7 +388,7 @@ export class UserRepository {
   /** Codigos ya usados por otras personas, para generar el siguiente libre. */
   static async getCodigosBiometricos(): Promise<string[]> {
     try {
-      const rows = await query<any[]>(
+      const rows = await query<{ biometrico_codigo: string | null }[]>(
         `SELECT biometrico_codigo FROM usuarios
           WHERE biometrico_codigo IS NOT NULL AND TRIM(biometrico_codigo) <> ''`,
         []
@@ -368,7 +406,9 @@ export class UserRepository {
     id: string
   ): Promise<{ fecha_recepcion: string; resultado: string; metodo: string | null } | null> {
     try {
-      const rows = await query<any[]>(
+      const rows = await query<
+        { fecha_recepcion: string; resultado: string; metodo: string | null }[]
+      >(
         `SELECT fecha_recepcion, resultado, metodo FROM biometric_events
           WHERE usuario_id = ? ORDER BY fecha_recepcion DESC LIMIT 1`,
         [id]
@@ -382,7 +422,7 @@ export class UserRepository {
 
   static async getStaff(): Promise<UserType[]> {
     try {
-      const results = await query<any[]>(`
+      const results = await query<UsuarioFila[]>(`
       SELECT
         U.*, R.nombre as rol_nombre, R.id_rol
       FROM usuarios U
@@ -403,7 +443,7 @@ export class UserRepository {
 
   static async getAvailableAnfitrionas(): Promise<UserType[]> {
     try {
-      const data = await query<any[]>(`
+      const data = await query<UsuarioFila[]>(`
       SELECT u.*, r.nombre as rol_nombre, r.id_rol
       FROM usuarios u
       INNER JOIN roles r ON u.rol_id = r.id_rol

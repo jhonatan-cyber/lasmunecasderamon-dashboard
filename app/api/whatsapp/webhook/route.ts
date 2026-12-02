@@ -66,16 +66,18 @@ export async function POST(request: Request) {
     ]);
 
     const todasLasSolicitudes = [
-      ...(ventasPendientes as any[]).map(v => ({ ...v, tipo: 'venta' })),
-      ...(serviciosPendientes as any[]).map(s => ({ ...s, tipo: 'servicio' })),
-      ...(cuentasPendientes as any[]).map(c => ({ ...c, tipo: 'cuenta' }))
+      ...ventasPendientes.map(v => ({ ...v, tipo: 'venta' as const })),
+      ...serviciosPendientes.map(s => ({ ...s, tipo: 'servicio' as const })),
+      // `monto` llega como texto desde la consulta: se normaliza para que el
+      // comparativo parcial (`monto < total`) y el mensaje operen con números.
+      ...cuentasPendientes.map(c => ({ ...c, monto: Number(c.monto), tipo: 'cuenta' as const }))
     ].sort((a, b) => new Date(b.fecha_mod).getTime() - new Date(a.fecha_mod).getTime());
 
-    const cierres = cierresPendientes as any[];
+    const cierres = cierresPendientes;
 
     if (
       todasLasSolicitudes.length === 0 &&
-      (anticiposPendientes as any[]).length === 0 &&
+      anticiposPendientes.length === 0 &&
       cierres.length === 0
     ) {
       return NextResponse.json({ message: 'No hay solicitudes pendientes' });
@@ -110,7 +112,7 @@ export async function POST(request: Request) {
     const comandoAnticipo = parseAnticipoCommand(mensaje);
     if (comandoAnticipo) {
       const result = await procesarAnticipoDesdeComando(
-        (anticiposPendientes as any[]).map(a => ({ ...a, tipo: 'anticipo' })),
+        anticiposPendientes.map(a => ({ ...a, tipo: 'anticipo' as const })),
         comandoAnticipo.anticipoId,
         comandoAnticipo.action === 'aprobar',
         numeroRemitente

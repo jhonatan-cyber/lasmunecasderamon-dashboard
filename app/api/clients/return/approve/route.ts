@@ -20,7 +20,7 @@ export const POST = withRoute(
       if (sol.estado !== 'pendiente')
         return ApiResponse.error(new Error(`Solicitud ya ${sol.estado}`));
 
-      const adminId = String((user as any)?.id || (user as any)?.userId || '');
+      const adminId = String(user.id);
 
       await resolverSolicitudDevolucion(String(solicitud_id), accion, adminId, Number(sol.monto));
       return NextResponse.json({

@@ -17,12 +17,69 @@ import { addServerTimingMetric } from './server-timing';
 
 // ── Types ──────────────────────────────────────────────────────────────
 
-type RouteHandler = (request: Request, context: { params: any }) => Promise<Response>;
+/** Parámetros de ruta ya resueltos, con el vocabulario único del proyecto. */
+export type ParametrosDeRuta = Record<string, string>;
 
-type AuthenticatedHandler = (
+type SinSegmentos = Record<never, never>;
+
+/**
+ * Contexto HTTP: lo que entrega Next al handler exportado.
+ *
+ * Next pasa `params` como promesa y con la forma que el segmento declare
+ * (`{ id: string }`, `{}`…). El wrapper resuelve esa forma para que el handler
+ * reciba un mapa plano y tipado, no un `any`.
+ * El `await params` que queda en algunos handlers es inocuo: sigue funcionando si un
+ * test, que mockea el wrapper, le entrega la promesa sin resolver.
+ */
+export type ContextoHttp<T extends ParametrosDeRuta = SinSegmentos> = { params: Promise<T> };
+
+/** Lo que recibe un handler autenticado: `params` resuelto y el usuario tipado. */
+export type ContextoAutenticado<T extends ParametrosDeRuta = ParametrosDeRuta> = {
+  params: T;
+  user: AuthenticatedUser;
+};
+
+/** Lo que recibe un handler sin sesión. */
+export type ContextoSesion<T extends ParametrosDeRuta = ParametrosDeRuta> = { params: T };
+
+/** Firma que debe exportar cada `route.ts`; compatible con la que valida Next. */
+export type ExportacionDeRuta<T extends ParametrosDeRuta = SinSegmentos> = {
+  (request: Request, context?: { params?: unknown }): Promise<Response>;
+  (request: Request, context: ContextoHttp<T>): Promise<Response>;
+};
+
+/** Segmentos que declara la ruta como segmento dinámico (`[id]`, `[filename]`). */
+type RouteHandler<T extends ParametrosDeRuta = ParametrosDeRuta> = (
   request: Request,
-  context: { params: any; user: AuthenticatedUser }
+  context: ContextoSesion<T>
 ) => Promise<Response>;
+
+type AuthenticatedHandler<T extends ParametrosDeRuta = ParametrosDeRuta> = (
+  request: Request,
+  context: ContextoAutenticado<T>
+) => Promise<Response>;
+
+/** Los dos handlers posibles vistos desde dentro del wrapper, que ya resolvió params. */
+type HandlerInterno = (
+  request: Request,
+  context: ContextoSesion | ContextoAutenticado
+) => Promise<Response>;
+
+/**
+ * Normaliza los params que entrega Next: pueden venir como promesa o ya resueltos, y
+ * los de un catch-all (`[...slug]`) como arreglo. Lo que no sea string se descarta: el
+ * handler recibe un mapa plano y sigue tipado.
+ */
+async function resolverParametros(valor: unknown): Promise<ParametrosDeRuta> {
+  const resuelto = await valor;
+  if (typeof resuelto !== 'object' || resuelto === null) return {};
+  const salida: ParametrosDeRuta = {};
+  for (const [clave, valorParam] of Object.entries(resuelto)) {
+    if (typeof valorParam === 'string') salida[clave] = valorParam;
+    else if (Array.isArray(valorParam)) salida[clave] = valorParam.join('/');
+  }
+  return salida;
+}
 
 type PermissionModule = keyof UserPermissions;
 
@@ -41,16 +98,27 @@ type RoutePermissions = { module: PermissionModule; action: string };
  *    propinas). Es un opt-in explicito y greppable: nunca el valor por omision.
  *  - Ruta publica: sin auth.
  */
-type PermissionRouteConfig<M extends PermissionModule = PermissionModule> = {
-  auth: true;
-  module: M;
-  // La accion tiene que existir en ese modulo: 'rooms' + 'anulate' no compila.
-  action: keyof UserPermissions[M] & string;
-  access?: never;
-  audit?: boolean;
-  /** Solo para handlers transaccionales que pueden repetirse sin duplicar efectos. */
-  retryFailedRegistration?: boolean;
-};
+/**
+ * Permisos válidos, módulo a módulo: la unión distribuye para que `action` quede
+ * correlacionada con su módulo. `{ module: 'rooms', action: 'anulate' }` no compila
+ * aunque 'anulate' exista en otro módulo.
+ */
+type PermissionRouteConfig = {
+  [M in PermissionModule]: {
+    auth: true;
+    module: M;
+    action: keyof UserPermissions[M] & string;
+    access?: never;
+    audit?: boolean;
+    /** Solo para handlers transaccionales que pueden repetirse sin duplicar efectos. */
+    retryFailedRegistration?: boolean;
+  };
+}[PermissionModule];
+
+/** Permiso ya declarado, para helpers que reciben módulo y acción por separado. */
+export type PermisoDeclarado = {
+  [M in PermissionModule]: { module: M; action: keyof UserPermissions[M] & string };
+}[PermissionModule];
 
 type AdministratorRouteConfig = {
   auth: true;
@@ -78,8 +146,8 @@ type PublicRouteConfig = {
   audit?: boolean;
 };
 
-type RouteConfig<M extends PermissionModule = PermissionModule> =
-  PermissionRouteConfig<M> | AdministratorRouteConfig | SessionRouteConfig | PublicRouteConfig;
+type RouteConfig =
+  PermissionRouteConfig | AdministratorRouteConfig | SessionRouteConfig | PublicRouteConfig;
 
 // ── Helpers ─────────────────────────────────────────────────────────────
 
@@ -87,7 +155,7 @@ function isDbError(error: unknown): boolean {
   return (
     error instanceof Error &&
     /^(ETIMEDOUT|ECONNREFUSED|ECONNRESET|57P01|57P02|57P03|53300|08000|08003|08006)$/.test(
-      (error as any).code ?? ''
+      (error as { code?: string }).code ?? ''
     )
   );
 }
@@ -103,34 +171,41 @@ function hasRequiredPermission(
     (module === 'sales' || module === 'advances' || (module === 'orders' && action === 'process'))
   )
     return false;
-  const userPermissions = (user.permissions as any)?.[module];
-  return !!(userPermissions && (userPermissions as any)[action] === true);
+  // La matriz está indexada por módulo; la acción llega como string desde el config,
+  // así que se indexa sobre el registro del módulo en vez de castear a `any`.
+  const permisosDelModulo = user.permissions[module] as unknown as
+    Record<string, boolean> | undefined;
+  return permisosDelModulo?.[action] === true;
 }
 
 // ── Overload signatures ─────────────────────────────────────────────────
 
-export function withRoute(
-  handler: RouteHandler
-): (request: Request, context: { params: any }) => Promise<Response>;
+/**
+ * La ruta que no declara segmentos no puede leer ninguno: sin índice, `params.id`
+ * en una ruta estática no compila. Las dinámicas anotan los suyos.
+ */
+export function withRoute<T extends ParametrosDeRuta = SinSegmentos>(
+  handler: RouteHandler<T>
+): ExportacionDeRuta<T>;
 
-export function withRoute<M extends PermissionModule>(
-  config: RouteConfig<M>,
-  handler: AuthenticatedHandler
-): (request: Request, context: { params: any }) => Promise<Response>;
+export function withRoute<T extends ParametrosDeRuta = SinSegmentos>(
+  config: RouteConfig,
+  handler: AuthenticatedHandler<T>
+): ExportacionDeRuta<T>;
 
 // ── Implementation ──────────────────────────────────────────────────────
 
-export function withRoute<M extends PermissionModule>(
-  configOrHandler: RouteConfig<M> | RouteHandler,
-  maybeHandler?: AuthenticatedHandler
-): (request: Request, context: { params: any }) => Promise<Response> {
-  // Normalise overloads. El cast es inevitable: el tipo del config es generico
-  // en el modulo, y aqui solo se consultan los campos comunes.
-  const config = (typeof configOrHandler === 'function' ? {} : configOrHandler) as RouteConfig;
+export function withRoute<T extends ParametrosDeRuta = SinSegmentos>(
+  configOrHandler: RouteConfig | RouteHandler<T>,
+  maybeHandler?: AuthenticatedHandler<T>
+): ExportacionDeRuta<T> {
+  const config: RouteConfig = typeof configOrHandler === 'function' ? {} : configOrHandler;
 
-  const handler = (
-    typeof configOrHandler === 'function' ? configOrHandler : maybeHandler!
-  ) as RouteHandler; // ponytail: max request body size — 10 MB
+  // Un solo cast, y hacia un tipo conocido: los dos handlers reciben contextos
+  // distintos (con o sin `user`) y adentro ya lo es el wrapper quien decide cuál arma.
+  const handler = (typeof configOrHandler === 'function'
+    ? configOrHandler
+    : maybeHandler!) as unknown as HandlerInterno; // ponytail: max request body size — 10 MB
   const MAX_BODY_SIZE = 10 * 1024 * 1024;
 
   function sanitizeValue(value: unknown): unknown {
@@ -153,7 +228,7 @@ export function withRoute<M extends PermissionModule>(
 
   const execute = async (
     request: Request,
-    context: { params: any },
+    context: { params?: unknown } | undefined,
     requestId: string
   ): Promise<Response> => {
     const profileStages =
@@ -283,7 +358,7 @@ export function withRoute<M extends PermissionModule>(
         const forwarded = request.headers.get('x-forwarded-for');
         const ip = forwarded ? forwarded.split(',')[0] : 'unknown';
 
-        let body: any = null;
+        let body: unknown = null;
         try {
           body = await request.clone().json();
           if (body) {
@@ -295,27 +370,28 @@ export function withRoute<M extends PermissionModule>(
               'jwt',
               'secret'
             ];
-            const sanitize = (obj: any): any => {
-              if (!obj || typeof obj !== 'object') return obj;
+            const sanitize = (valor: unknown): unknown => {
+              if (Array.isArray(valor)) return valor.map(sanitize);
+              if (!valor || typeof valor !== 'object') return valor;
+              const registro = valor as Record<string, unknown>;
               // Configuraciones guarda secretos como { clave, valor }, no como
               // propiedades con el nombre del secreto.
-              const secretConfig =
-                typeof obj.clave === 'string' &&
-                sensitiveKeys.some(sk => obj.clave.toLowerCase().includes(sk));
-              const clean: any = Array.isArray(obj) ? [] : {};
-              for (const [k, v] of Object.entries(obj)) {
+              const clave = typeof registro.clave === 'string' ? registro.clave : '';
+              const secretConfig = clave
+                ? sensitiveKeys.some(sk => clave.toLowerCase().includes(sk))
+                : false;
+              const limpio: Record<string, unknown> = {};
+              for (const [k, v] of Object.entries(registro)) {
                 if (
                   (secretConfig && k === 'valor') ||
                   sensitiveKeys.some(sk => k.toLowerCase().includes(sk))
                 ) {
-                  clean[k] = '***';
-                } else if (typeof v === 'object') {
-                  clean[k] = sanitize(v);
+                  limpio[k] = '***';
                 } else {
-                  clean[k] = v;
+                  limpio[k] = sanitize(v);
                 }
               }
-              return clean;
+              return limpio;
             };
             body = sanitize(body);
           }
@@ -327,17 +403,17 @@ export function withRoute<M extends PermissionModule>(
           action: `${request.method} ${url.pathname}`,
           resource_type: requiredPermission?.module ?? 'system',
           ip_address: ip,
-          details: { params: await context.params, body }
+          details: { params: await context?.params, body }
         }).catch((e: unknown) => logger.captureException(e, { context: 'withRoute:audit' }));
       }
 
-      // Build final context and call handler
-      const params = await context.params;
-      const handlerContext = config.auth
-        ? { ...context, params, user: user! }
-        : { ...context, params };
+      // Build final context and call handler: `params` llega resuelto y `user` tipado.
+      const params = await resolverParametros(context?.params);
+      const handlerContext: ContextoSesion | ContextoAutenticado = config.auth
+        ? { params, user: user! }
+        : { params };
 
-      const invoke = (nextRequest: Request) => (handler as any)(nextRequest, handlerContext);
+      const invoke = (nextRequest: Request) => handler(nextRequest, handlerContext);
       const handlerStartedAt = profileStages ? performance.now() : 0;
       const response = user
         ? await runRegistration(request, String(user.id), invoke, {
@@ -441,23 +517,18 @@ export function withRoute<M extends PermissionModule>(
 }
 
 // Re-export convenience for routes that don't need the full config object
-export function withPublicRoute(
-  handler: RouteHandler
-): (request: Request, context: { params: any }) => Promise<Response> {
+export function withPublicRoute<T extends ParametrosDeRuta = SinSegmentos>(
+  handler: RouteHandler<T>
+): ExportacionDeRuta<T> {
   return withRoute({}, handler);
 }
 
-export function withAuthRoute<M extends PermissionModule>(
-  handler: AuthenticatedHandler,
-  permissions: { module: M; action: keyof UserPermissions[M] & string }
-): (request: Request, context: { params: any }) => Promise<Response> {
-  return withRoute(
-    {
-      auth: true,
-      module: permissions.module,
-      action: permissions.action,
-      audit: true
-    },
-    handler
-  );
+export function withAuthRoute<T extends ParametrosDeRuta = SinSegmentos>(
+  handler: AuthenticatedHandler<T>,
+  permissions: PermisoDeclarado
+): ExportacionDeRuta<T> {
+  // El spread pierde la correlación módulo/acción que sí tiene `PermisoDeclarado`;
+  // la aserción la restituye sin abrir la puerta a un par inválido.
+  const config = { auth: true, ...permissions, audit: true } as PermissionRouteConfig;
+  return withRoute(config, handler);
 }

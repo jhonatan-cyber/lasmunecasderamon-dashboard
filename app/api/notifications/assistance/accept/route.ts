@@ -6,7 +6,7 @@ import { ValidationError } from '@/lib/errors/errors';
 
 export const POST = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (request: Request, { user }: { params: any; user: any }) => {
+  async (request: Request, { user }) => {
     const body = await request.json();
     const id = String(body?.id || '').trim();
 

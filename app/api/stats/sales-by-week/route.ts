@@ -32,8 +32,8 @@ export const GET = withRoute(
           dia_semana: string;
           fecha_inicio: string;
           orden: number;
-          total: number;
-          cantidad: number;
+          total: number | string;
+          cantidad: number | string;
         }[] = await StatsService.getSalesByWeek(offset);
 
         if (rows.length === 0) {

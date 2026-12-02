@@ -71,23 +71,31 @@ export async function getAttendanceStats() {
   try {
     const bizNow = getNowInBusinessTimezone();
     const fechaHoy = bizNow.substring(0, 10);
-    const cajaRes = await query<any[]>(
+    const cajaRes = await query<
+      { id_caja: string; fecha_apertura: string | Date; fecha_cierre: string | Date | null }[]
+    >(
       'SELECT id_caja, fecha_apertura, fecha_cierre FROM cajas WHERE estado = 1 ORDER BY fecha_apertura DESC LIMIT 1'
     );
     const caja = cajaRes[0];
 
-    const totalUsuariosRes = await query<any[]>(
+    const totalUsuariosRes = await query<{ total: string | number }[]>(
       "SELECT COUNT(*) as total FROM usuarios u INNER JOIN roles r ON r.id_rol = u.rol_id WHERE r.nombre != 'administrador' AND u.estado = 1"
     );
     const totalUsuarios = Number(totalUsuariosRes[0]?.total || 0);
 
-    const asistenciasHoy = await query<any[]>(
+    const asistenciasHoy = await query<{ usuario_id: string }[]>(
       'SELECT DISTINCT usuario_id FROM asistencias WHERE fecha = ? AND estado = 1',
       [fechaHoy]
     );
     const presentesHoy = asistenciasHoy.length;
 
-    let stats = {
+    let stats: {
+      presentes: number;
+      ausentes: number;
+      porcentajeAsistencia: number;
+      fechaApertura: string | Date;
+      fechaCierre: string | Date;
+    } = {
       presentes: presentesHoy,
       ausentes: totalUsuarios - presentesHoy,
       porcentajeAsistencia:
@@ -97,7 +105,7 @@ export async function getAttendanceStats() {
     };
 
     if (caja) {
-      const perCaja = await query<any[]>(
+      const perCaja = await query<{ usuario_id: string }[]>(
         'SELECT DISTINCT usuario_id FROM asistencias WHERE fecha >= ? AND (fecha <= ? OR CAST(? AS date) IS NULL) AND estado = 1',
         [caja.fecha_apertura, caja.fecha_cierre, caja.fecha_cierre]
       );
@@ -127,7 +135,7 @@ export async function getAttendanceConfigHours(): Promise<{
   endMinute?: number;
 }> {
   try {
-    const configRows = await query<any[]>(
+    const configRows = await query<{ clave: string; valor: string }[]>(
       "SELECT clave, valor FROM configuraciones WHERE clave IN ('asistencia_hora_inicio', 'asistencia_minuto_inicio', 'asistencia_hora_fin', 'asistencia_minuto_fin')"
     );
 
@@ -184,17 +192,17 @@ export async function registerAttendance(
     }
 
     const esCodigoDelLocal = /^\d{4}$/.test(qrData);
-    let targetUser: any = null;
+    let targetUser: { id_usuario: string; nombre: string; apellido: string } | null = null;
     let isSystemCode = false;
 
     if (esCodigoDelLocal) {
-      const codes = await query<any[]>(
+      const codes = await query<{ codigo: string }[]>(
         'SELECT codigo FROM codigos WHERE estado = 1 AND codigo = ? LIMIT 1',
         [qrData]
       );
       if (codes.length === 0) throw new ValidationError('Codigo invalido, expirado o ya utilizado');
 
-      const logged = await query<any[]>(
+      const logged = await query<{ id_usuario: string; nombre: string; apellido: string }[]>(
         'SELECT id_usuario, nombre, apellido FROM usuarios WHERE id_usuario = ? AND estado = 1',
         [currentUser.id]
       );
@@ -207,7 +215,7 @@ export async function registerAttendance(
       const canje = await redeemChallenge(qrData, String(currentUser.id));
       if (!canje.ok) throw new ValidationError(CHALLENGE_FAILURE_MESSAGES[canje.motivo]);
 
-      const dueño = await query<any[]>(
+      const dueño = await query<{ id_usuario: string; nombre: string; apellido: string }[]>(
         'SELECT id_usuario, nombre, apellido FROM usuarios WHERE id_usuario = ? AND estado = 1',
         [canje.usuarioId]
       );
@@ -224,7 +232,7 @@ export async function registerAttendance(
     const fechaHoy = nowStr.substring(0, 10);
     const ipLimpia = ip?.split(',')[0].trim() || null;
 
-    const existing = await query<any[]>(
+    const existing = await query<{ id_asistencia: string }[]>(
       'SELECT id_asistencia FROM asistencias WHERE usuario_id = ? AND fecha = ?',
       [targetUser.id_usuario, fechaHoy]
     );
@@ -283,12 +291,67 @@ export async function registerAttendance(
   }
 }
 
+/** Decimal de PostgreSQL: el driver lo entrega como string o como número. */
+type NumeroPg = number | string | null;
+
+/** Fila de `getAttendanceByUser` con `tipo = 'detalle'`: una por marca. */
+export interface AsistenciaDetalleFila {
+  id_asistencia: string;
+  usuario_id: string;
+  fecha: string | Date;
+  hora: string;
+  fecha_pago: string | Date | null;
+  estado: number;
+  sueldo: NumeroPg;
+  aporte: NumeroPg;
+  descuento: NumeroPg;
+  total: NumeroPg;
+  semanas_con_descuento: NumeroPg;
+  descuento_total: NumeroPg;
+  total_final: NumeroPg;
+}
+
+/** Fila de `getAttendanceByUser` sin `tipo`: una por usuario con totales. */
+export interface AsistenciaResumenFila {
+  id_usuario: string;
+  nick: string | null;
+  nombre_completo: string | null;
+  total_asistencias: NumeroPg;
+  sueldo_total: NumeroPg;
+  aporte_total: NumeroPg;
+  descuento_total: NumeroPg;
+  total_final: NumeroPg;
+}
+
+export type AsistenciaDeUsuarioFila = AsistenciaDetalleFila | AsistenciaResumenFila;
+
+/** `tipo = 'detalle'` devuelve una fila por marca. */
+export function getAttendanceByUser(
+  userId: string,
+  tipo: 'detalle',
+  startDate?: string,
+  endDate?: string
+): Promise<AsistenciaDetalleFila[]>;
+/** Sin `tipo` devuelve una fila por usuario con sus totales. */
+export function getAttendanceByUser(
+  userId: string,
+  tipo?: undefined,
+  startDate?: string,
+  endDate?: string
+): Promise<AsistenciaResumenFila[]>;
+/** Cualquier otro `tipo` no promete una forma concreta. */
+export function getAttendanceByUser(
+  userId: string,
+  tipo?: string,
+  startDate?: string,
+  endDate?: string
+): Promise<AsistenciaDeUsuarioFila[]>;
 export async function getAttendanceByUser(
   userId: string,
   tipo?: string,
   startDate?: string,
   endDate?: string
-) {
+): Promise<AsistenciaDeUsuarioFila[]> {
   try {
     if (tipo === 'detalle') {
       let sql = `
@@ -324,18 +387,18 @@ export async function getAttendanceByUser(
       INNER JOIN usuarios U ON U.id_usuario = A.usuario_id
       WHERE A.usuario_id = ?
     `;
-      const params: any[] = [userId];
+      const params: unknown[] = [userId];
       if (startDate && endDate) {
         sql += ' AND DATE(A.fecha) BETWEEN ? AND ?';
         params.push(startDate, endDate);
       }
       sql += ' ORDER BY A.fecha DESC, A.hora DESC';
-      return await query(sql, params);
+      return await query<AsistenciaDetalleFila[]>(sql, params);
     }
 
-    const params: any[] = [];
+    const params: unknown[] = [];
     const fechaFilter = startDate && endDate ? ' AND DATE(A.fecha) BETWEEN ? AND ?' : '';
-    const fechaParams: any[] = startDate && endDate ? [startDate, endDate] : [];
+    const fechaParams: unknown[] = startDate && endDate ? [startDate, endDate] : [];
     const sql = `
     SELECT
       U.id_usuario, U.nick, (CAST(U.nombre AS text) || CAST(' ' AS text) || CAST(U.apellido AS text)) AS nombre_completo,
@@ -354,7 +417,7 @@ export async function getAttendanceByUser(
       params.push(...fechaParams);
     }
     params.push(userId);
-    return await query(sql, params);
+    return await query<AsistenciaResumenFila[]>(sql, params);
   } catch (err) {
     logger.error('[AttendanceQueries] Error en getAttendanceByUser:', { userId, err });
     throw new DatabaseError(`Error al obtener asistencias del usuario ${userId}`, err);
@@ -419,10 +482,10 @@ export async function registerAttendanceManual(
   fecha: string,
   hora: string,
   estado: string,
-  currentUser?: any
+  currentUser?: { id: string }
 ) {
   try {
-    const existing = await query<any[]>(
+    const existing = await query<{ id_asistencia: string }[]>(
       'SELECT id_asistencia FROM asistencias WHERE usuario_id = ? AND fecha = ?',
       [usuarioId, fecha]
     );
@@ -434,9 +497,10 @@ export async function registerAttendanceManual(
       };
     }
 
-    const user = await query<any[]>('SELECT sueldo, aporte FROM usuarios WHERE id_usuario = ?', [
-      usuarioId
-    ]);
+    const user = await query<{ sueldo: number | string | null; aporte: number | string | null }[]>(
+      'SELECT sueldo, aporte FROM usuarios WHERE id_usuario = ?',
+      [usuarioId]
+    );
 
     if (user.length === 0) {
       return { success: false, message: 'Usuario no encontrado' };
@@ -479,7 +543,7 @@ export async function registerMasivoHoy(ip?: string) {
         const timeStr = nowStr.substring(11, 19);
         const ipLimpia = ip?.split(',')[0].trim() || null;
 
-        const candidatos = await trx<any[]>(
+        const candidatos = await trx<{ id_usuario: string; nick: string }[]>(
           `SELECT u.id_usuario, u.nick FROM usuarios u
          INNER JOIN roles r ON r.id_rol = u.rol_id
          WHERE u.estado = 1 AND LOWER(r.nombre) IN ('anfitriona', 'garzon', 'garzona')
@@ -489,7 +553,7 @@ export async function registerMasivoHoy(ip?: string) {
           [fechaHoy]
         );
 
-        const yaRegistrados = await trx<any[]>(
+        const yaRegistrados = await trx<{ nick: string }[]>(
           `SELECT u.nick FROM usuarios u
          INNER JOIN roles r ON r.id_rol = u.rol_id
          INNER JOIN asistencias a ON a.usuario_id = u.id_usuario AND a.fecha = ?

@@ -17,33 +17,24 @@ function getCurrentMonthRange() {
 
 export const GET = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (_request: Request, { user }: { params: any; user: any }) => {
+  async (_request: Request, { user }) => {
     const userId = user.id.toString();
 
     const { startDate, endDate } = getCurrentMonthRange();
-    const attendanceData = (await listarAsistenciasDeUsuario(
-      userId,
-      undefined,
-      startDate,
-      endDate
-    )) as any;
-    // Contar solo asistencias no pagadas (estado = 1)
-    const totalAsistencias = Array.isArray(attendanceData)
-      ? attendanceData.filter((a: any) => Number(a.estado) === 1).length
-      : 0;
+    // `detalle` devuelve una fila por marca, que es lo que cuenta este resumen.
+    const attendanceData = await listarAsistenciasDeUsuario(userId, 'detalle', startDate, endDate);
+    // Solo las marcas impagas: estado 1 (por cobrar) y sin fecha de pago, que
+    // descarta cualquier marca legada que ya se haya liquidado.
+    const totalAsistencias = attendanceData.filter(
+      a => Number(a.estado) === 1 && !a.fecha_pago
+    ).length;
 
-    const tipsData = (await TipService.getByUser(userId)) as any;
-    const totalPropinas = Array.isArray(tipsData)
-      ? tipsData.reduce((sum: number, tip: any) => sum + Number(tip.monto || 0), 0)
-      : 0;
+    const tipsData = await TipService.getByUser(userId);
+    const totalPropinas = tipsData.reduce((sum, tip) => sum + (Number(tip.monto) || 0), 0);
 
     const serviciosData = await ServiceService.getByUser(userId);
-    const serviciosCompletados = Array.isArray(serviciosData)
-      ? serviciosData.filter((s: any) => s.estado === 1).length
-      : 0;
-    const serviciosEnCurso = Array.isArray(serviciosData)
-      ? serviciosData.filter((s: any) => s.estado === 2).length
-      : 0;
+    const serviciosCompletados = serviciosData.filter(s => s.estado === 1).length;
+    const serviciosEnCurso = serviciosData.filter(s => s.estado === 2).length;
 
     const anticipoBalances = await getAnticipoBalances(userId);
 

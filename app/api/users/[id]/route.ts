@@ -4,9 +4,9 @@ import { withRoute } from '@/lib/api/withRoute';
 import { UserService } from '@/modules/identidad';
 import { sendNotificationToAll } from '@/lib/api/sseService';
 
-export const GET = withRoute(
+export const GET = withRoute<{ id: string }>(
   { auth: true, access: 'authenticated', audit: true },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const data = await UserService.getById(id);
     if (!data)
@@ -18,9 +18,9 @@ export const GET = withRoute(
   }
 );
 
-export const PUT = withRoute(
+export const PUT = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'users', action: 'write' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const body = await request.json();
     await UserService.update(id, body);
@@ -29,9 +29,9 @@ export const PUT = withRoute(
   }
 );
 
-export const DELETE = withRoute(
+export const DELETE = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'users', action: 'delete' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
     await eliminarUsuario(id);
     // La cuenta ya no existe: quien la tenía abierta se entera en caliente de que su

@@ -14,9 +14,9 @@ import { NotFoundError } from '@/lib/errors/errors';
  *
  * GET /api/users/[id]/biometric/devices → { data: PresenciaEnEquipo[] }
  */
-export const GET = withRoute(
+export const GET = withRoute<{ id: string }>(
   { auth: true, module: 'users', action: 'read' },
-  async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (_request: Request, { params }) => {
     const { id } = await params;
     const usuarioId = id;
     const usuario = await UserService.getById(usuarioId);

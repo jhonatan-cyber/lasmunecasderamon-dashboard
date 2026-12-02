@@ -2,9 +2,9 @@ import { NextResponse } from 'next/server';
 import { withRoute } from '@/lib/api/withRoute';
 import { obtenerRespaldoParaDescarga } from '@/modules/configuracion';
 
-export const GET = withRoute(
+export const GET = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'settings', action: 'read' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
 
     const backup = await obtenerRespaldoParaDescarga(id);

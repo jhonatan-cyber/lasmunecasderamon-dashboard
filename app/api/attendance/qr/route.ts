@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 const ChallengeSchema = z.object({ userId: z.string().min(1, 'userId es requerido') });
 export const POST = withRoute(
   { auth: true, audit: true, module: 'attendance', action: 'write' },
-  async (request: Request, { user }: { params: any; user: { id: string } }) => {
+  async (request: Request, { user }) => {
     const { userId } = ChallengeSchema.parse(await request.json());
 
     if (!(await usuarioEstaActivo(userId)))

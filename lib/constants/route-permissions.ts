@@ -67,7 +67,6 @@ export const PUBLIC_PATHS: string[] = [
   // existe algún usuario para decidir entre login y registro del primer administrador.
   // Solo devuelve un booleano, sin datos de personal.
   '/api/auth/check-users',
-  '/api/test-auth',
   '/api/health',
   '/api/whatsapp/webhook',
   '/api/whatsapp/status',

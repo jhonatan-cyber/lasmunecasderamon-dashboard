@@ -15,7 +15,7 @@ export async function obtenerMaxAnfitrionasPorProducto(
   if (ids.length === 0) return {};
   try {
     const placeholders = ids.map(() => '?').join(',');
-    const rows = await query<any[]>(
+    const rows = await query<{ producto_id: string; max_anfitrionas: number | string | null }[]>(
       `SELECT id_producto AS producto_id, max_anfitrionas FROM productos WHERE id_producto IN (${placeholders})`,
       ids
     );
@@ -50,7 +50,7 @@ export async function listarStockBar(
   })[]
 > {
   const { mermaShotsMl } = await getBarMlConfig();
-  let rows = await query<any[]>(
+  let rows = await query<Record<string, unknown>[]>(
     `SELECT p.*,
       (SELECT COUNT(*) FROM inventario_unidades u WHERE u.presentacion_id = p.id AND u.estado = '${ESTADO_UNIDAD_ACTIVA}' AND u.ubicacion = 'almacen') AS stock,
       (SELECT COUNT(*) FROM inventario_unidades u WHERE u.presentacion_id = p.id AND u.estado = '${ESTADO_UNIDAD_ACTIVA}' AND u.ubicacion = 'bar') AS stock_bar,
@@ -93,7 +93,17 @@ export async function listarStockBar(
   >();
   if (presentacionIds.length > 0) {
     const placeholders = presentacionIds.map(() => '?').join(',');
-    const unidades = await query<any[]>(
+    const unidades = await query<
+      {
+        id: string;
+        presentacion_id: string;
+        codigo: string;
+        codigo_barras: string | null;
+        ml_restante: number | string | null;
+        estado: string;
+        abierta_por_shots: boolean | null;
+      }[]
+    >(
       `SELECT id, presentacion_id, codigo, codigo_barras, ml_restante, estado, abierta_por_shots
          FROM inventario_unidades
         WHERE presentacion_id IN (${placeholders})
@@ -145,11 +155,11 @@ export async function listarStockBar(
     ),
     stock_bodega: Number(row.stock ?? 0),
     stock_bar_cerrado: Number(row.stock_bar_cerrado || 0),
-    producto_nombre: row.producto_nombre,
-    producto_codigo: row.producto_codigo,
-    codigos_unidades_bar: row.codigos_unidades_bar ?? [],
-    producto_foto: row.producto_foto ?? null,
-    categoria_nombre: row.categoria_nombre ?? null,
+    producto_nombre: String(row.producto_nombre ?? ''),
+    producto_codigo: String(row.producto_codigo ?? ''),
+    codigos_unidades_bar: (row.codigos_unidades_bar as string[] | null) ?? [],
+    producto_foto: (row.producto_foto as string | null) ?? null,
+    categoria_nombre: (row.categoria_nombre as string | null) ?? null,
     botellas_vacias_shots: Number(row.botellas_vacias_shots ?? 0),
     botellas_abiertas: botellasPorPresentacion.get(String(row.id)) ?? [],
     botellas_por_devolver: botellasPendientesPorPresentacion.get(String(row.id)) ?? []
@@ -173,7 +183,14 @@ export async function reordenarStockBar(
 
 export async function listarMlServidoPorProductoHoy(): Promise<MlServidoPorProductoHoy[]> {
   const inicioDia = `${getNowInBusinessTimezone().slice(0, 10)} 00:00:00`;
-  const rows = await query<any[]>(
+  const rows = await query<
+    {
+      producto_id: string | null;
+      producto_nombre: string | null;
+      ml: number | string | null;
+      ml_colacion: number | string | null;
+    }[]
+  >(
     `WITH consumos AS (
         SELECT m.producto_id, m.ml, 0 AS ml_colacion
           FROM inventario_movimientos m
@@ -212,7 +229,9 @@ export async function obtenerResumenShots(): Promise<ShotsSummary> {
   const { shotMl, shotsAlerta } = await getBarMlConfig();
   const mlPorProductoHoy = await listarMlServidoPorProductoHoy();
   const mlServidosHoy = mlPorProductoHoy.reduce((total, producto) => total + producto.ml, 0);
-  const [abiertas] = await query<any[]>(
+  const [abiertas] = await query<
+    { botellas: string | number; ml: string | number; por_agotarse: string | number }[]
+  >(
     `SELECT COUNT(*) AS botellas,
             COALESCE(SUM(u.ml_restante), 0) AS ml,
             COALESCE(SUM(CASE WHEN u.ml_restante <= (COALESCE(NULLIF(pr.ml_shot, 0), ?) * ?)

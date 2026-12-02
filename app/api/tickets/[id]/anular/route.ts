@@ -16,7 +16,7 @@ import logger from '@/lib/utils/logger';
  * un mensaje de WhatsApp con los datos de la entrada y el estado de la caja.
  * La entrada no cambia de estado hasta que el administrador apruebe.
  */
-export const POST = withRoute(
+export const POST = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'entradas', action: 'deliver' },
   async (request: Request, { params, user }) => {
     const id = (await params).id;

@@ -53,11 +53,10 @@ it('muestra el monto personal y el pago parcial sin confundirlo con una anulaciÃ
     );
     expect(event).toMatchObject({ amount: 4000, estado: 2 });
     await query('UPDATE comisiones SET estado = 0 WHERE id_comision = ?', [commission]);
-    expect(
-      (await CommissionService.getDetails(users[0].id_usuario)).find(
-        (row: any) => row.id === commission
-      ).estado
-    ).toBe('Anulado');
+    const anulada = (await CommissionService.getDetails(users[0].id_usuario)).find(
+      row => row.id === commission
+    );
+    expect(anulada?.estado).toBe('Anulado');
   } finally {
     await query('DELETE FROM detalle_comisiones WHERE comision_id = ?', [commission]);
     await query('DELETE FROM comisiones WHERE id_comision = ?', [commission]);

@@ -18,6 +18,10 @@ import { ProductPhoto } from '@/components/shared/ProductPhoto';
 import { AcompanamientoDistribuidor } from '@/components/shared/AcompanamientoDistribuidor';
 import { IndividualHostessSelect, RoomSelect } from '@/components/shared/selects';
 import {
+  hostessAllowedForPrice,
+  roomRequiredForPrice
+} from '@/components/orders/productModalRules';
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -72,7 +76,7 @@ type Acompanamiento = {
 };
 
 type AnfitrionaOpcion = {
-  id_usuario: number;
+  id_usuario: string;
   nombre: string;
   apellido?: string;
   nick?: string;
@@ -173,12 +177,13 @@ const numero = (valor: unknown, respaldo = 0): number => {
 
 function aAnfitriona(valor: unknown): AnfitrionaOpcion | null {
   if (!esRegistro(valor)) return null;
-  const id = Number(valor.id_usuario ?? valor.id);
-  if (!Number.isSafeInteger(id) || id <= 0) return null;
+  // El id de usuario es un UUID (varchar): se conserva como texto, no como número.
+  const id = texto(valor.id_usuario ?? valor.id);
+  if (!id) return null;
   return {
     id_usuario: id,
-    nombre: texto(valor.nombre),
-    apellido: texto(valor.apellido) || undefined,
+    nombre: texto(valor.nombre ?? valor.name),
+    apellido: texto(valor.apellido ?? valor.lastName) || undefined,
     nick: texto(valor.nick) || undefined
   };
 }
@@ -330,6 +335,14 @@ function precioVisible(bebida: Bebida, formato: Formato): number {
   return bebida.precio_sin_anfitriona;
 }
 
+/** Niveles de servicio de la selección: admite anfitriona / exige habitación según el precio del producto. */
+function servicioDeLineas(lineas: LineaBebida[]) {
+  return {
+    admiteAnfitriona: lineas.some(linea => hostessAllowedForPrice(linea.bebida.precio_venta)),
+    requiereHabitacion: lineas.some(linea => roomRequiredForPrice(linea.bebida.precio_venta))
+  };
+}
+
 function unidadesAcompanamientoFormato(bebida: Bebida, formato: Formato): number {
   return formato === 'corte'
     ? bebida.opciones_venta.find(opcion => opcion.tipo === 'shot')?.acompanamiento_cliente === false
@@ -439,10 +452,10 @@ export function EntregaCoversDialog({
     queryFn: ({ signal }) => pedirCatalogo(urlProductosParaVenta({ solo_cover: true }), signal)
   });
   const anfitrionasQuery = useQuery({
-    queryKey: ['bar', 'covers', 'anfitrionas'],
+    queryKey: ['bar', 'covers', 'anfitrionas-presentes'],
     enabled: abierto && entregaIndividual,
     queryFn: ({ signal }) =>
-      pedirCatalogo('/api/hostesses/available', signal, 'No se pudieron cargar las anfitrionas')
+      pedirCatalogo('/api/hostesses', signal, 'No se pudieron cargar las anfitrionas')
   });
   const habitacionesQuery = useQuery({
     queryKey: ['bar', 'covers', 'habitaciones'],
@@ -476,8 +489,6 @@ export function EntregaCoversDialog({
     [habitacionesQuery.data]
   );
   const cargando = catalogo.isFetching || catalogoCover.isFetching;
-  const cargandoRelaciones = anfitrionasQuery.isLoading || habitacionesQuery.isLoading;
-  const errorRelaciones = anfitrionasQuery.error?.message ?? habitacionesQuery.error?.message;
   const errorBebidas = catalogo.error?.message;
   const errorCover = catalogoCover.error?.message;
   const mutacionGrupo = useMutation({
@@ -710,6 +721,7 @@ export function EntregaCoversDialog({
     [bebidas]
   );
   const lineas = useMemo(() => lineasDeSeleccion(seleccion), [lineasDeSeleccion, seleccion]);
+  const servicioSeleccion = useMemo(() => servicioDeLineas(lineas), [lineas]);
 
   const recargoAcompanamientos = useMemo(
     () =>
@@ -780,7 +792,8 @@ export function EntregaCoversDialog({
               excedePresupuesto: precioEntrada > montoEntrada + adicionalEntrada,
               excedeTope: lineasEntrada.some(
                 linea => precioVisible(linea.bebida, linea.formato) > topeCover + adicionalEntrada
-              )
+              ),
+              ...servicioDeLineas(lineasEntrada)
             };
           })
         : [],
@@ -812,6 +825,20 @@ export function EntregaCoversDialog({
         !resumen.excedePresupuesto &&
         !resumen.excedeTope
     );
+  // Solo se consultan y bloquean anfitrionas/habitaciones cuando alguna entrada las requiere.
+  const relacionesRequeridas = useMemo(
+    () => ({
+      anfitriona: entregaIndividual && resumenIndividual.some(resumen => resumen.admiteAnfitriona),
+      habitacion: entregaIndividual && resumenIndividual.some(resumen => resumen.requiereHabitacion)
+    }),
+    [entregaIndividual, resumenIndividual]
+  );
+  const cargandoRelaciones =
+    (relacionesRequeridas.anfitriona && anfitrionasQuery.isLoading) ||
+    (relacionesRequeridas.habitacion && habitacionesQuery.isLoading);
+  const errorRelaciones =
+    (relacionesRequeridas.anfitriona ? anfitrionasQuery.error?.message : undefined) ??
+    (relacionesRequeridas.habitacion ? habitacionesQuery.error?.message : undefined);
   const cantidadDeBorrador = (entradaId: string) =>
     Object.values(borradoresIndividuales[entradaId]?.seleccion ?? {}).reduce(
       (total, linea) => total + linea.cantidad,
@@ -1015,7 +1042,7 @@ export function EntregaCoversDialog({
       entregando ||
       enviando.current ||
       cargando ||
-      (entregaIndividual && (anfitrionasQuery.isLoading || habitacionesQuery.isLoading)) ||
+      (entregaIndividual && cargandoRelaciones) ||
       errorBebidas ||
       errorCover ||
       filas.length === 0
@@ -1068,8 +1095,8 @@ export function EntregaCoversDialog({
             entrada_id: resumen.fila.id,
             monto_adicional: resumen.adicional,
             unidades: resumen.unidades,
-            anfitriona_id: resumen.borrador.anfitrionaId || null,
-            habitacion_id: resumen.borrador.habitacionId || null
+            anfitriona_id: resumen.admiteAnfitriona ? resumen.borrador.anfitrionaId || null : null,
+            habitacion_id: resumen.requiereHabitacion ? resumen.borrador.habitacionId || null : null
           }))
         }
       : {
@@ -1208,55 +1235,6 @@ export function EntregaCoversDialog({
                 </div>
               ) : null}
             </div>
-          ) : null}
-
-          {entregaIndividual ? (
-            <div className='grid gap-3 sm:grid-cols-2'>
-              <div className='flex flex-col gap-1.5'>
-                <Label className='text-xs'>Anfitriona (opcional)</Label>
-                <IndividualHostessSelect
-                  anfitrionas={anfitrionas}
-                  value={borradorActual.anfitrionaId}
-                  onChange={anfitrionaId => actualizarBorrador({ anfitrionaId })}
-                  placeholder={
-                    anfitrionasQuery.isLoading ? 'Cargando anfitrionas…' : 'Sin anfitriona'
-                  }
-                  disabled={entregando || anfitrionasQuery.isLoading}
-                  ariaLabel='Anfitriona opcional para esta entrada'
-                />
-                {borradorActual.anfitrionaId ? (
-                  <Button
-                    type='button'
-                    variant='ghost'
-                    size='sm'
-                    className='self-start'
-                    disabled={entregando}
-                    onClick={() => actualizarBorrador({ anfitrionaId: '' })}
-                  >
-                    Quitar anfitriona
-                  </Button>
-                ) : null}
-              </div>
-              <RoomSelect
-                habitaciones={habitaciones}
-                value={borradorActual.habitacionId}
-                onChange={habitacionId => actualizarBorrador({ habitacionId })}
-                label='Habitación (opcional)'
-                placeholder={
-                  habitacionesQuery.isLoading ? 'Cargando habitaciones…' : 'Sin habitación'
-                }
-                filterByStatus={1}
-                disabled={entregando || habitacionesQuery.isLoading}
-              />
-            </div>
-          ) : null}
-
-          {entregaIndividual && (anfitrionasQuery.error || habitacionesQuery.error) ? (
-            <Alert role='alert'>
-              <AlertDescription className='text-xs text-destructive'>
-                {anfitrionasQuery.error?.message ?? habitacionesQuery.error?.message}
-              </AlertDescription>
-            </Alert>
           ) : null}
 
           <div className='flex flex-col gap-1'>
@@ -1652,6 +1630,67 @@ export function EntregaCoversDialog({
                 ) : null}
               </div>
             </div>
+          ) : null}
+
+          {entregaIndividual &&
+          (servicioSeleccion.admiteAnfitriona || servicioSeleccion.requiereHabitacion) ? (
+            <div
+              className={cn(
+                'grid gap-3',
+                servicioSeleccion.admiteAnfitriona &&
+                  servicioSeleccion.requiereHabitacion &&
+                  'sm:grid-cols-2'
+              )}
+            >
+              {servicioSeleccion.admiteAnfitriona ? (
+                <div className='flex flex-col gap-1.5'>
+                  <Label className='text-xs'>Anfitriona (opcional)</Label>
+                  <IndividualHostessSelect
+                    anfitrionas={anfitrionas}
+                    value={borradorActual.anfitrionaId}
+                    onChange={anfitrionaId => actualizarBorrador({ anfitrionaId })}
+                    placeholder={
+                      anfitrionasQuery.isLoading ? 'Cargando anfitrionas…' : 'Sin anfitriona'
+                    }
+                    disabled={entregando || anfitrionasQuery.isLoading}
+                    ariaLabel='Anfitriona opcional para esta entrada'
+                  />
+                  {borradorActual.anfitrionaId ? (
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='sm'
+                      className='self-start'
+                      disabled={entregando}
+                      onClick={() => actualizarBorrador({ anfitrionaId: '' })}
+                    >
+                      Quitar anfitriona
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
+              {servicioSeleccion.requiereHabitacion ? (
+                <RoomSelect
+                  habitaciones={habitaciones}
+                  value={borradorActual.habitacionId}
+                  onChange={habitacionId => actualizarBorrador({ habitacionId })}
+                  label='Habitación (opcional)'
+                  placeholder={
+                    habitacionesQuery.isLoading ? 'Cargando habitaciones…' : 'Sin habitación'
+                  }
+                  filterByStatus={1}
+                  disabled={entregando || habitacionesQuery.isLoading}
+                />
+              ) : null}
+            </div>
+          ) : null}
+
+          {errorRelaciones ? (
+            <Alert role='alert'>
+              <AlertDescription className='text-xs text-destructive'>
+                {errorRelaciones}
+              </AlertDescription>
+            </Alert>
           ) : null}
 
           {errorCover ? (

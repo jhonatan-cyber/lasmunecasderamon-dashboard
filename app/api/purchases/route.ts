@@ -9,7 +9,7 @@ export const GET = withRoute({ auth: true, module: 'products', action: 'read' },
 
 export const POST = withRoute(
   { auth: true, audit: true, module: 'products', action: 'write' },
-  async (request: Request, context: any) => {
+  async (request: Request, context) => {
     const payload = await request.json();
     const data = await registrarCompra(
       {

@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { listarAsistenciasDeUsuario } from '@/modules/asistencia';
 
-export const GET = withPublicRoute(
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+export const GET = withRoute<{ id: string }>(
+  { auth: true, module: 'attendance', action: 'read' },
+  async (request: Request, { params }) => {
     const id = (await params).id;
     if (!id) return NextResponse.json({ success: false, message: 'Falta el id' }, { status: 400 });
 

@@ -3,12 +3,12 @@ import { withRoute } from '@/lib/api/withRoute';
 import { ProductService } from '@/modules/inventario';
 import { processAndSaveImage } from '@/lib/utils/image-utils';
 
-export const PUT = withRoute(
+export const PUT = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'products', action: 'write' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const contentType = request.headers.get('content-type') || '';
-    let payload: any = {};
+    let payload: Record<string, unknown> = {};
     let fotoName: string | undefined;
 
     if (contentType.includes('multipart/form-data')) {
@@ -19,7 +19,7 @@ export const PUT = withRoute(
 
       const fotoFile = formData.get('foto') as File | null;
       const fotoUrl = formData.get('fotoUrl') as string | null;
-      fotoName = payload.foto;
+      fotoName = typeof payload.foto === 'string' ? payload.foto : undefined;
 
       if (fotoFile && fotoFile.name && fotoFile.size > 0) {
         const bytes = await fotoFile.arrayBuffer();
@@ -30,18 +30,23 @@ export const PUT = withRoute(
       }
     } else {
       payload = await request.json();
-      fotoName = payload.foto;
+      fotoName = typeof payload.foto === 'string' ? payload.foto : undefined;
       if (fotoName && fotoName.startsWith('http')) {
         fotoName = await processAndSaveImage(fotoName, `product_${id}`);
       }
     }
 
-    const data = await ProductService.updateProduct(id, payload, fotoName);
+    type ActualizacionDeProducto = Parameters<typeof ProductService.updateProduct>[1];
+    const data = await ProductService.updateProduct(
+      id,
+      payload as unknown as ActualizacionDeProducto,
+      fotoName
+    );
     return NextResponse.json({ success: true, message: 'Producto actualizado', data });
   }
 );
 
-export const DELETE = withRoute(
+export const DELETE = withRoute<{ id: string }>(
   {
     auth: true,
     audit: true,
@@ -49,7 +54,7 @@ export const DELETE = withRoute(
     action: 'delete',
     retryFailedRegistration: true
   },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
     await ProductService.delete(id);
     return NextResponse.json({ success: true, message: 'Producto eliminado' });

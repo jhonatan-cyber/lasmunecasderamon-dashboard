@@ -13,7 +13,35 @@ import { BaseRepository } from '@/lib/database/base-repository';
 import { DatabaseError } from '@/lib/errors/errors';
 import { logger } from '@/lib/utils/logger';
 
-export function mapClientFromDB(row: any): ClientType {
+/** Columnas de clientes que arma la ficha. */
+type ClienteFila = {
+  id_cliente: string;
+  run: string | null;
+  nombre: string;
+  apellido: string;
+  telefono: string | null;
+  saldo: number | string | null;
+  deuda: number | string | null;
+  fecha_crea: string | Date;
+  fecha_mod: string | Date | null;
+  estado: number | string | null;
+};
+
+/** Fila del historial unificado de la ficha (movimientos, servicios y ventas). */
+export type HistorialCliente = {
+  id: string;
+  category: string;
+  monto: number | string;
+  metodo_pago: string | null;
+  fecha_crea: string | Date;
+  atendido_por: string | null;
+  mesero: string | null;
+  detalle?: unknown;
+  habitacion_nombre?: string | null;
+  tiempo?: number | string | null;
+};
+
+export function mapClientFromDB(row: ClienteFila): ClientType {
   return ClientSchema.parse({
     id: row.id_cliente,
     run: row.run ?? '',
@@ -37,7 +65,7 @@ export async function listarClientes(params?: {
   try {
     const limit = params?.limit ?? 50;
     const offset = params?.offset ?? 0;
-    const sqlParams: any[] = [];
+    const sqlParams: unknown[] = [];
 
     let where = 'WHERE 1=1';
     if (params?.conSaldo) {
@@ -60,9 +88,9 @@ export async function listarClientes(params?: {
       LIMIT ? OFFSET ?
     `;
 
-    const countRes = await query<any[]>(countSql, sqlParams);
+    const countRes = await query<{ total: string | number }[]>(countSql, sqlParams);
     const total = Number(countRes[0]?.total ?? 0);
-    const data = await query<any[]>(dataSql, [...sqlParams, limit, offset]);
+    const data = await query<ClienteFila[]>(dataSql, [...sqlParams, limit, offset]);
 
     return { data: data.map(row => mapClientFromDB(row)), total };
   } catch (err) {
@@ -73,7 +101,7 @@ export async function listarClientes(params?: {
 
 export async function obtenerCliente(id: string): Promise<ClientType | null> {
   try {
-    const clients = await query<any[]>(
+    const clients = await query<ClienteFila[]>(
       `
       SELECT c.*,
       COALESCE((SELECT SUM(total) FROM cuentas WHERE cliente_id = c.id_cliente AND estado = 1), 0) as deuda
@@ -117,7 +145,7 @@ export async function actualizarCliente(
 ): Promise<ClientType | null> {
   try {
     const now = getNowInBusinessTimezone();
-    const upData: any = {
+    const upData: Record<string, unknown> = {
       run: data.run,
       nombre: data.name,
       apellido: data.lastName,
@@ -142,9 +170,9 @@ export async function eliminarClienteFisico(id: string): Promise<void> {
   }
 }
 
-export async function obtenerHistorial(clientId: string): Promise<any[]> {
+export async function obtenerHistorial(clientId: string): Promise<HistorialCliente[]> {
   try {
-    const moves = await query<any[]>(
+    const moves = await query<HistorialCliente[]>(
       `
       SELECT
         id_movimiento as id,
@@ -191,7 +219,7 @@ export async function obtenerHistorial(clientId: string): Promise<any[]> {
       [clientId, clientId, clientId]
     );
 
-    const services = await query<any[]>(
+    const services = await query<HistorialCliente[]>(
       `
       SELECT
         s.id_servicio as id,
@@ -210,7 +238,7 @@ export async function obtenerHistorial(clientId: string): Promise<any[]> {
       [clientId]
     );
 
-    const sales = await query<any[]>(
+    const sales = await query<HistorialCliente[]>(
       `
       SELECT
         v.id_venta as id,
@@ -229,7 +257,7 @@ export async function obtenerHistorial(clientId: string): Promise<any[]> {
     );
 
     for (const sale of sales) {
-      const products = await query<any[]>(
+      const products = await query<{ nombre: string; cantidad: number | string }[]>(
         `
         SELECT p.nombre, dv.cantidad
         FROM detalle_ventas dv
@@ -239,7 +267,7 @@ export async function obtenerHistorial(clientId: string): Promise<any[]> {
         [sale.id]
       );
 
-      const anfitrionas = await query<any[]>(
+      const anfitrionas = await query<{ nick: string }[]>(
         `
         SELECT u.nick
         FROM ventas_usuarios vu

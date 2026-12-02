@@ -2,6 +2,15 @@ import { query, withTransaction, generateUUID } from '@/lib/database/db';
 import { getNowInBusinessTimezone } from '@/lib/business/timezoneService';
 import { BaseRepository } from '@/lib/database/base-repository';
 
+/** Fila de la tabla de roles con el conteo de usuarios asignados. */
+export type RolFila = {
+  id_rol: string;
+  nombre: string;
+  descripcion: string | null;
+  estado: number | string;
+  user_count?: number | string;
+};
+
 export class RoleRepository {
   private static readonly TABLE = 'roles';
   private static readonly ID_COL = 'id_rol';
@@ -18,18 +27,27 @@ export class RoleRepository {
     action: string;
   }> = [{ module: 'dashboard', action: 'view' }];
   static async getAll() {
-    return await query(`
+    return await query<RolFila[]>(`
       SELECT r.*, (SELECT COUNT(*) FROM usuarios u WHERE u.rol_id = r.id_rol) as user_count
       FROM ${this.TABLE} r ORDER BY r.nombre ASC
     `);
   }
 
   static async getById(id: string) {
-    return await BaseRepository.findOne<any>(query, this.TABLE, this.ID_COL, id);
+    return await BaseRepository.findOne<RolFila>(query, this.TABLE, this.ID_COL, id);
   }
 
   static async getUsersByRole(roleId: string) {
-    return await query<any[]>(
+    return await query<
+      {
+        id: string;
+        nick: string;
+        nombre: string;
+        apellido: string;
+        email: string | null;
+        estado: number | string;
+      }[]
+    >(
       `SELECT u.id_usuario AS id, u.nick, u.nombre, u.apellido, u.email, u.estado
        FROM usuarios u WHERE u.rol_id = ? ORDER BY u.nick ASC`,
       [roleId]

@@ -5,7 +5,7 @@ import { ValidationError } from '@/lib/errors/errors';
 
 export const GET = withRoute(
   { auth: true, audit: true, module: 'tips', action: 'read' },
-  async (request: Request, { user }: { params: any; user: any }) => {
+  async (request: Request, { user }) => {
     const { searchParams } = new URL(request.url);
     const tipo = searchParams.get('tipo');
     const usuario_id = searchParams.get('usuario_id');

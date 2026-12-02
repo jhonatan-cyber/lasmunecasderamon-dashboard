@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute, withRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { SaleService } from '@/workflows/ventas';
 
-export const GET = withPublicRoute(
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+export const GET = withRoute<{ id: string }>(
+  { auth: true, module: 'sales', action: 'read' },
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const data = await SaleService.getById(id);
     if (!data)
@@ -12,9 +13,9 @@ export const GET = withPublicRoute(
   }
 );
 
-export const PATCH = withRoute(
+export const PATCH = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'sales', action: 'write' },
-  async (request: Request, { params, user }: { params: Promise<{ id: string }>; user: any }) => {
+  async (request: Request, { params, user }) => {
     const id = (await params).id;
     const body = await request.json();
 
@@ -38,7 +39,7 @@ export const PATCH = withRoute(
   }
 );
 
-export const DELETE = withRoute(
+export const DELETE = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'sales', action: 'delete' },
   async () => {
     return NextResponse.json(

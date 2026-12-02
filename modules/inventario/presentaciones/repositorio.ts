@@ -27,7 +27,7 @@ export async function listarPresentacionesPorProductos(
   const ids = [...new Set(productoIds.filter(Boolean))];
   if (ids.length === 0) return map;
   const placeholders = ids.map(() => '?').join(',');
-  const rows = await trx<any[]>(
+  const rows = await trx<Record<string, unknown>[]>(
     `SELECT p.*,
       (SELECT COUNT(*) FROM inventario_unidades u WHERE u.presentacion_id = p.id AND u.estado = '${ESTADO_UNIDAD_ACTIVA}' AND u.ubicacion = 'almacen') AS stock, (SELECT COUNT(*) FROM inventario_unidades u WHERE u.presentacion_id = p.id AND u.estado = '${ESTADO_UNIDAD_ACTIVA}' AND u.ubicacion = 'bar') AS stock_bar
      FROM inventario_presentaciones p
@@ -46,7 +46,7 @@ export async function listarPresentaciones(
   productoId: string,
   trx: Ejecutor = query
 ): Promise<PresentacionRow[]> {
-  const rows = await trx<any[]>(
+  const rows = await trx<Record<string, unknown>[]>(
     `SELECT p.*,
       (SELECT COUNT(*) FROM inventario_unidades u WHERE u.presentacion_id = p.id AND u.estado = '${ESTADO_UNIDAD_ACTIVA}' AND u.ubicacion = 'almacen') AS stock, (SELECT COUNT(*) FROM inventario_unidades u WHERE u.presentacion_id = p.id AND u.estado = '${ESTADO_UNIDAD_ACTIVA}' AND u.ubicacion = 'bar') AS stock_bar,
       (SELECT COALESCE(SUM(u.ml_restante), 0) FROM inventario_unidades u WHERE u.presentacion_id = p.id AND u.estado = '${ESTADO_UNIDAD_ACTIVA}' AND u.ubicacion = 'bar') AS ml_abierta
@@ -81,7 +81,13 @@ export async function crearPresentacion(
     fecha_crea: getNowInBusinessTimezone()
   });
   await sincronizarVencimientoProducto(trx, data.producto_id);
-  const row = await BaseRepository.findOne<any>(trx, 'inventario_presentaciones', 'id', id);
+  const row = await BaseRepository.findOne<Record<string, unknown>>(
+    trx,
+    'inventario_presentaciones',
+    'id',
+    id
+  );
+  if (!row) throw new NotFoundError('Presentación', id);
   return mapPresentacion(row);
 }
 
@@ -150,9 +156,14 @@ export async function eliminarPresentacion(id: string): Promise<'desactivada' | 
 }
 
 export async function obtenerPresentacion(id: string): Promise<PresentacionRow | null> {
-  const row = await BaseRepository.findOne<any>(query, 'inventario_presentaciones', 'id', id);
+  const row = await BaseRepository.findOne<Record<string, unknown>>(
+    query,
+    'inventario_presentaciones',
+    'id',
+    id
+  );
   if (!row) return null;
-  const withStock = await query<any[]>(
+  const withStock = await query<Record<string, unknown>[]>(
     `SELECT p.*,
       (SELECT COUNT(*) FROM inventario_unidades u WHERE u.presentacion_id = p.id AND u.estado = '${ESTADO_UNIDAD_ACTIVA}' AND u.ubicacion = 'almacen') AS stock, (SELECT COUNT(*) FROM inventario_unidades u WHERE u.presentacion_id = p.id AND u.estado = '${ESTADO_UNIDAD_ACTIVA}' AND u.ubicacion = 'bar') AS stock_bar
      FROM inventario_presentaciones p WHERE p.id = ? LIMIT 1`,
@@ -222,7 +233,7 @@ export async function buscarPresentacionPorCodigo(
   codigoBarras: string,
   trx: Ejecutor = query
 ): Promise<PresentacionRow | null> {
-  const rows = await trx<any[]>(
+  const rows = await trx<Record<string, unknown>[]>(
     'SELECT * FROM inventario_presentaciones WHERE codigo_barras = ? LIMIT 1',
     [codigoBarras]
   );

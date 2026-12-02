@@ -5,7 +5,7 @@ export class SaldosCaja {
   static async getCurrentCajaId(trx?: TransactionQuery): Promise<string | null> {
     try {
       const qFunc = trx || query;
-      const res = await qFunc<any[]>(
+      const res = await qFunc<{ id_caja: string }[]>(
         'SELECT id_caja FROM cajas WHERE estado = 1 ORDER BY fecha_apertura DESC LIMIT 1'
       );
       return res[0]?.id_caja || null;

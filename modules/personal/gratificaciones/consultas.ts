@@ -11,6 +11,25 @@ import logger from '@/lib/utils/logger';
 
 export type GratificacionAction = 'approve' | 'reject';
 
+/** Existe la tabla de gratificaciones (chequeo defensivo del esquema). */
+type TablaCheckRow = { table_name: string };
+
+/** Fila del listado de gratificaciones con sus joins ya formateados. */
+type GratificacionListadoFila = {
+  id: string;
+  fecha_crea_fmt: string;
+  fecha_mod_fmt: string | null;
+  usuario_id: string;
+  solicitante_id: string | null;
+  id_usuario: string;
+  usuario: string;
+  usuario_foto: string | null;
+  solicitante: string | null;
+  monto: number | string;
+  descripcion: string | null;
+  estado: number | string;
+};
+
 function getEstadoTexto(estado: number) {
   switch (Number(estado)) {
     case 0:
@@ -28,7 +47,7 @@ function getEstadoTexto(estado: number) {
 
 export async function getAllGratificaciones(userId?: string, solicitanteId?: string) {
   try {
-    const tableCheck = await query<any[]>(
+    const tableCheck = await query<TablaCheckRow[]>(
       "SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = 'gratificaciones'"
     );
     if (tableCheck.length === 0) return [];
@@ -43,7 +62,7 @@ export async function getAllGratificaciones(userId?: string, solicitanteId?: str
     INNER JOIN usuarios U ON U.id_usuario = G.usuario_id
     LEFT JOIN usuarios S ON S.id_usuario = G.solicitante_id
   `;
-    const params: any[] = [];
+    const params: unknown[] = [];
     if (userId && solicitanteId) {
       // Unión: lo que recibió (usuario_id) y lo que él mismo solicitó
       // (solicitante_id, migración 037). Es el filtro del cajero en el GET; para
@@ -60,7 +79,7 @@ export async function getAllGratificaciones(userId?: string, solicitanteId?: str
     }
     sql += ' ORDER BY G.fecha_crea DESC';
 
-    const rows = await query<any[]>(sql, params);
+    const rows = await query<GratificacionListadoFila[]>(sql, params);
     return rows.map(row => ({
       id: String(row.id),
       fecha_hora: row.fecha_crea_fmt,
@@ -95,7 +114,7 @@ export async function createGratificacion(data: {
   solicitante_id?: string | null;
 }) {
   try {
-    const tableCheck = await query<any[]>(
+    const tableCheck = await query<TablaCheckRow[]>(
       "SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = 'gratificaciones'"
     );
     const id = generateUUID();
@@ -111,7 +130,10 @@ export async function createGratificacion(data: {
       estado: 1,
       fecha_crea: now
     });
-    const res = await query<any[]>('SELECT * FROM gratificaciones WHERE id = ?', [id]);
+    const res = await query<Record<string, unknown>[]>(
+      'SELECT * FROM gratificaciones WHERE id = ?',
+      [id]
+    );
     return res.length > 0 ? res[0] : null;
   } catch (err) {
     logger.error('[GratificacionQueries] Error en createGratificacion:', { err });
@@ -127,7 +149,7 @@ export async function requestGratificacion(
   vincularAnticipo = true
 ) {
   try {
-    const tableCheck = await query<any[]>(
+    const tableCheck = await query<TablaCheckRow[]>(
       "SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = 'gratificaciones'"
     );
     if (tableCheck.length === 0) {
@@ -138,15 +160,23 @@ export async function requestGratificacion(
     }
 
     const [targetRows, requesterRows, pendingRows] = await Promise.all([
-      query<any[]>(
+      query<
+        {
+          id_usuario: string;
+          nombre: string;
+          apellido: string;
+          nick: string | null;
+          telefono: string | null;
+        }[]
+      >(
         `SELECT u.id_usuario, u.nombre, u.apellido, u.nick, u.telefono FROM usuarios u WHERE u.id_usuario = ?`,
         [targetUserId]
       ),
-      query<any[]>(
+      query<{ id_usuario: string; nombre: string; apellido: string; nick: string | null }[]>(
         `SELECT u.id_usuario, u.nombre, u.apellido, u.nick FROM usuarios u WHERE u.id_usuario = ?`,
         [requestedByUserId]
       ),
-      query<any[]>(
+      query<{ count: number | string }[]>(
         `SELECT COUNT(*) as count FROM gratificaciones WHERE usuario_id = ? AND estado = 2`,
         [targetUserId]
       )
@@ -251,7 +281,10 @@ ${
       { id_gratificacion: id, type: 'gratificacion', action: 'requested' }
     ).catch(() => undefined);
 
-    const created = await query<any[]>('SELECT * FROM gratificaciones WHERE id = ?', [id]);
+    const created = await query<Record<string, unknown>[]>(
+      'SELECT * FROM gratificaciones WHERE id = ?',
+      [id]
+    );
     return created.length > 0 ? created[0] : null;
   } catch (err) {
     logger.error('[GratificacionQueries] Error en requestGratificacion:', {
@@ -266,7 +299,18 @@ ${
 
 export async function getGratificacionSolicitudDetalle(id: string) {
   try {
-    const rows = await query<any[]>(
+    const rows = await query<
+      {
+        id: string;
+        monto: number | string;
+        descripcion: string | null;
+        estado: number | string;
+        fecha_crea: string | Date;
+        nombre: string;
+        apellido: string;
+        nick: string | null;
+      }[]
+    >(
       `
     SELECT
       g.id, g.monto, g.descripcion, g.estado, g.fecha_crea,
@@ -312,7 +356,19 @@ export async function processGratificacionSolicitud(
 ) {
   try {
     return await withTransaction(async trx => {
-      const rows = await trx<any[]>(
+      const rows = await trx<
+        {
+          id: string;
+          usuario_id: string;
+          monto: number | string;
+          descripcion: string | null;
+          estado: number | string;
+          nombre: string;
+          apellido: string;
+          nick: string | null;
+          telefono: string | null;
+        }[]
+      >(
         `
       SELECT
         g.id, g.usuario_id, g.monto, g.descripcion, g.estado,
@@ -345,7 +401,10 @@ export async function processGratificacionSolicitud(
         fecha_mod: now
       });
 
-      const antCheck = await trx<any[]>('SELECT estado FROM anticipos WHERE id_anticipo = ?', [id]);
+      const antCheck = await trx<{ estado: number | string }[]>(
+        'SELECT estado FROM anticipos WHERE id_anticipo = ?',
+        [id]
+      );
       if (antCheck.length > 0 && Number(antCheck[0].estado) === 2) {
         await BaseRepository.update(trx, 'anticipos', 'id_anticipo', id, {
           estado: nextState,
@@ -418,7 +477,10 @@ export async function updateGratificacion(
   try {
     const now = getNowInBusinessTimezone();
     await BaseRepository.update(query, 'gratificaciones', 'id', id, { ...data, fecha_mod: now });
-    const res = await query<any[]>('SELECT * FROM gratificaciones WHERE id = ?', [id]);
+    const res = await query<Record<string, unknown>[]>(
+      'SELECT * FROM gratificaciones WHERE id = ?',
+      [id]
+    );
     return res.length > 0 ? res[0] : null;
   } catch (err) {
     logger.error('[GratificacionQueries] Error en updateGratificacion:', { id, err });

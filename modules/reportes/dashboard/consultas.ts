@@ -40,9 +40,53 @@ type UserDashboardCommissionRow = UserDashboardCountRow & {
   services_amount: number;
 };
 
+/**
+ * Estadísticas de caja que consumen `/caja/stats` y la app: o bien hay una caja
+ * abierta (con su resumen del turno), o solo los conteos de cajas.
+ */
+export interface CajaGeneralStats {
+  cajasAbiertas: number;
+  cajasCerradas: number;
+  totalCajas: number;
+  cajaActiva: {
+    id: string;
+    montoApertura: number;
+    efectivo: number;
+    tarjeta: number;
+    transferencia: number;
+    anticipos: number;
+    devoluciones: number;
+    balanceCalculado: number;
+    balanceTotal: number;
+    retiros: number;
+    horasAbierta: number;
+    minutosAbierta: number;
+  } | null;
+  caja_id?: string;
+  balance_total?: number;
+  total_ventas?: number;
+  cantidad_ventas?: number;
+  promedio_venta?: number;
+  total_servicios?: number;
+  cantidad_servicios?: number;
+  total_efectivo?: number;
+  total_tarjeta?: number;
+  total_transferencia?: number;
+  total_propina?: number;
+  total_comision?: number;
+  total_iva?: number;
+  monto_apertura?: number;
+  efectivo_en_caja?: number;
+  tiempo_abierta_horas?: number;
+  tiempo_abierta_minutos?: number;
+  fecha_apertura_raw?: string | Date | null;
+  usuario_id_apertura?: string | null;
+  retiros?: number;
+}
+
 export class StatsQueries {
   static async getShiftForecast() {
-    const rows = await query<any[]>(
+    const rows = await query<Record<string, unknown>[]>(
       `WITH active AS (
         SELECT id_caja, fecha_apertura FROM cajas WHERE estado = 1
         ORDER BY fecha_apertura DESC LIMIT 1
@@ -70,20 +114,23 @@ export class StatsQueries {
     );
     return buildShiftForecast(rows[0]);
   }
-  static async getDashboardAlerts(options?: { timers?: any[]; rooms?: any[] }) {
+  static async getDashboardAlerts(options?: {
+    timers?: Array<{ tipoTransaccion: string; remainingTime?: number | string }>;
+    rooms?: Awaited<ReturnType<typeof RoomService.getAll>>;
+  }) {
     try {
       const { timers: preloadedTimers, rooms: preloadedRooms } = options || {};
 
       const [cashRegisterRows, pendingOrdersRows, rooms, pendingServiceRequests, timers] =
         await Promise.all([
-          query<any[]>(
+          query<Record<string, unknown>[]>(
             `
           SELECT COUNT(*) as total
           FROM cajas
           WHERE estado = 1
         `
           ),
-          query<any[]>(
+          query<Record<string, unknown>[]>(
             `
           SELECT COUNT(*) as total
           FROM pedidos
@@ -95,8 +142,8 @@ export class StatsQueries {
           preloadedTimers ? Promise.resolve(preloadedTimers) : TimerService.getActive()
         ]);
 
-      const activeCaja = cashRegisterRows[0]?.total || 0;
-      const pendingOrders = pendingOrdersRows[0]?.total || 0;
+      const activeCaja = Number(cashRegisterRows[0]?.total || 0);
+      const pendingOrders = Number(pendingOrdersRows[0]?.total || 0);
       const occupiedRooms = rooms.filter(room => Number(room.status) === 2).length;
       const freeRooms = rooms.filter(room => Number(room.status) === 1).length;
       const totalRooms = rooms.length;
@@ -155,7 +202,7 @@ export class StatsQueries {
    */
   private static async runComparisonQuery(now: string, yesterday: string) {
     try {
-      return await query<any[]>(
+      return await query<Record<string, unknown>[]>(
         `SELECT
           COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= DATE(?) AND v.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS sales_today,
           COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= DATE(?) AND v.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS sales_yesterday,
@@ -203,9 +250,9 @@ export class StatsQueries {
    * Helper: query de ranking (productos, habitaciones, staff).
    * Reutilizado por getDashboardInsights y getDashboardComposite.
    */
-  private static async runRankingQuery(now: string, yesterday: string) {
+  private static async runRankingQuery(now: string, yesterday: string): Promise<RankingRow[]> {
     try {
-      return await query<any[]>(
+      return await query<RankingRow[]>(
         `SELECT * FROM (
           SELECT 'product' AS ranking_type, p.nombre AS item_name, SUM(dv.cantidad) AS primary_value, SUM(dv.sub_total) AS secondary_value
           FROM detalle_ventas dv
@@ -288,16 +335,16 @@ export class StatsQueries {
       const expiringServices = alerts.summary.expiringServices;
 
       const insights = buildDashboardInsights({
-        salesToday: comparisonBase.sales_today,
-        salesYesterday: comparisonBase.sales_yesterday,
-        servicesToday: comparisonBase.services_today,
-        servicesYesterday: comparisonBase.services_yesterday,
+        salesToday: Number(comparisonBase.sales_today || 0),
+        salesYesterday: Number(comparisonBase.sales_yesterday || 0),
+        servicesToday: Number(comparisonBase.services_today || 0),
+        servicesYesterday: Number(comparisonBase.services_yesterday || 0),
         movementToday,
         movementYesterday,
-        salesWeek: comparisonBase.sales_total_week,
-        salesWeekPrevious: comparisonBase.sales_total_previous_week,
-        operationsWeek: comparisonBase.sales_count_week,
-        operationsWeekPrevious: comparisonBase.sales_count_previous_week,
+        salesWeek: Number(comparisonBase.sales_total_week || 0),
+        salesWeekPrevious: Number(comparisonBase.sales_total_previous_week || 0),
+        operationsWeek: Number(comparisonBase.sales_count_week || 0),
+        operationsWeekPrevious: Number(comparisonBase.sales_count_previous_week || 0),
         occupiedRooms: alerts.summary.occupiedRooms,
         freeRooms: alerts.summary.freeRooms,
         totalRooms: alerts.summary.totalRooms,
@@ -339,7 +386,7 @@ export class StatsQueries {
 
   static async getRecentActivity(limit: number = 8) {
     try {
-      const activities = await query<any[]>(
+      const activities = await query<Record<string, unknown>[]>(
         `
       SELECT * FROM (
         SELECT 'venta' as type, id_venta as id, codigo, total as amount, fecha_crea as date, created_by as user_id, estado
@@ -363,11 +410,19 @@ export class StatsQueries {
       if (activities.length === 0) return [];
 
       const userIds = [...new Set(activities.map(a => a.user_id).filter(Boolean))];
-      let usersMap: { [key: string]: any } = {};
+      let usersMap: Record<string, Record<string, unknown>> = {};
 
       if (userIds.length > 0) {
         const placeholders = userIds.map(() => '?').join(',');
-        const users = await query<any[]>(
+        const users = await query<
+          {
+            id_usuario: string;
+            nick: string | null;
+            nombre: string;
+            apellido: string;
+            foto: string | null;
+          }[]
+        >(
           `SELECT id_usuario, nick, nombre, apellido, foto FROM usuarios WHERE id_usuario IN (${placeholders})`,
           userIds
         );
@@ -401,7 +456,7 @@ export class StatsQueries {
 
   static async getHabitacionesStats(cajaId: string) {
     try {
-      return await query<any[]>(
+      return await query<Record<string, unknown>[]>(
         `
       SELECT
         COALESCE(SUM(s.precio_servicio), 0) as monto_servicio,
@@ -424,11 +479,11 @@ export class StatsQueries {
     }
   }
 
-  static async getCajaGeneralStats(): Promise<any> {
+  static async getCajaGeneralStats(): Promise<CajaGeneralStats> {
     try {
       const now = getNowInBusinessTimezone();
 
-      const cajaRows = await query<any[]>(
+      const cajaRows = await query<Record<string, unknown>[]>(
         `SELECT id_caja, fecha_apertura, usuario_id_apertura, monto_apertura, efectivo,
               tarjeta, transferencia, comision, anticipo, devolucion, iva, propina,
               TRUNC(EXTRACT(EPOCH FROM (CAST(? AS timestamp) - CAST(fecha_apertura AS timestamp))) / 3600) as horas_abierta,
@@ -438,7 +493,7 @@ export class StatsQueries {
       );
 
       if (cajaRows.length === 0) {
-        const generalData = await query<any[]>(
+        const generalData = await query<Record<string, unknown>[]>(
           `
         SELECT
           COUNT(CASE WHEN estado = 1 THEN 1 END) as cajas_abiertas,
@@ -460,7 +515,7 @@ export class StatsQueries {
       const cajaId = cajaRow.id_caja;
 
       const [cajaStatsRows, withdrawalsRows, serviciosRows] = await Promise.all([
-        query<any[]>(
+        query<Record<string, unknown>[]>(
           `SELECT
           COALESCE(SUM(v.total), 0) as total_ventas,
           COALESCE(COUNT(*), 0) as cantidad_ventas,
@@ -473,11 +528,11 @@ export class StatsQueries {
         WHERE v.caja_id = ? AND v.estado IN (1, 2)`,
           [cajaId]
         ),
-        query<any[]>(
+        query<Record<string, unknown>[]>(
           `SELECT COALESCE(SUM(monto), 0) AS total FROM retiros_caja WHERE caja_id = ?`,
           [cajaId]
         ),
-        query<any[]>(
+        query<Record<string, unknown>[]>(
           `SELECT COALESCE(COUNT(*), 0) as cantidad_servicios,
                 COALESCE(SUM(total), 0) as total_servicios
          FROM servicios WHERE caja_id = ? AND estado = 1`,
@@ -489,7 +544,7 @@ export class StatsQueries {
       const serviciosStats = serviciosRows[0] || {};
       const totalWithdrawals = Number(withdrawalsRows[0]?.total || 0);
 
-      const balanceRow = await query<any[]>(
+      const balanceRow = await query<Record<string, unknown>[]>(
         `SELECT
         COALESCE(SUM(monto_apertura + efectivo + tarjeta + transferencia), 0) as balance_total
        FROM cajas WHERE id_caja = ?`,
@@ -539,8 +594,8 @@ export class StatsQueries {
         efectivo_en_caja: Number(cajaRow.efectivo || 0),
         tiempo_abierta_horas: Number(cajaRow.horas_abierta || 0),
         tiempo_abierta_minutos: Number(cajaRow.minutos_abierta || 0),
-        fecha_apertura_raw: cajaRow.fecha_apertura || null,
-        usuario_id_apertura: cajaRow.usuario_id_apertura || null,
+        fecha_apertura_raw: (cajaRow.fecha_apertura as string | Date | null) || null,
+        usuario_id_apertura: (cajaRow.usuario_id_apertura as string | null) || null,
         retiros: totalWithdrawals
       };
     } catch (err) {
@@ -552,8 +607,18 @@ export class StatsQueries {
 
   static async getLoggedUsers() {
     try {
-      const roles = await query<any[]>(`SELECT id_rol, nombre FROM roles`);
-      const users = await query<any[]>(
+      const roles = await query<{ id_rol: string; nombre: string }[]>(
+        `SELECT id_rol, nombre FROM roles`
+      );
+      const users = await query<
+        {
+          id_usuario: string;
+          nick: string | null;
+          estado: number | string;
+          rol_id: string;
+          logueado_en_local: number | string;
+        }[]
+      >(
         `SELECT u.id_usuario, u.nick, u.estado, u.rol_id, r.nombre as rol_nombre,
          CASE WHEN EXISTS (
            SELECT 1 FROM logins l
@@ -595,7 +660,9 @@ export class StatsQueries {
 
   static async getSalesByMonth(offset: number = 0) {
     try {
-      return await query<any[]>(
+      return await query<
+        { mes: string; cantidad_ventas: number | string; total_ventas: number | string }[]
+      >(
         `
       SELECT
         TO_CHAR(fecha_crea, 'YYYY-MM') as mes,
@@ -640,7 +707,16 @@ export class StatsQueries {
       ORDER BY semana DESC, orden ASC
     `;
       const now = getNowInBusinessTimezone();
-      return await query<any[]>(queryStr, [now, offset]);
+      return await query<
+        {
+          semana: string;
+          dia_semana: string;
+          fecha_inicio: string;
+          orden: number;
+          total: number | string;
+          cantidad: number | string;
+        }[]
+      >(queryStr, [now, offset]);
     } catch (err) {
       logger.error('[StatsQueries] Error en getSalesByWeek:', { offset, err });
       throw new DatabaseError('Error al obtener ventas por semana', err);
@@ -677,7 +753,7 @@ export class StatsQueries {
       const minutesElapsed = Number(now.slice(14, 16) || 0);
       const elapsedMinutesToday = Math.max(1, hoursElapsed * 60 + minutesElapsed);
 
-      const cajaRows = await query<any[]>(
+      const cajaRows = await query<Record<string, unknown>[]>(
         `SELECT id_caja, fecha_apertura, usuario_id_apertura, monto_apertura, efectivo,
               tarjeta, transferencia, comision, anticipo, devolucion, iva, propina,
               TRUNC(EXTRACT(EPOCH FROM (CAST(? AS timestamp) - CAST(fecha_apertura AS timestamp))) / 3600) as horas_abierta,
@@ -687,8 +763,8 @@ export class StatsQueries {
       );
       // Sin LIMIT: la primera fila (la más reciente) manda los montos, y la cantidad
       // total es la misma que reporta getDashboardAlerts.
-      const cajaRow = cajaRows[0] || null;
-      const cajaId = cajaRow?.id_caja;
+      const cajaRow: Record<string, unknown> | null = cajaRows[0] || null;
+      const cajaId = (cajaRow?.id_caja as string | null | undefined) ?? null;
 
       const [
         cajaStatsRows,
@@ -706,7 +782,7 @@ export class StatsQueries {
         pendingServiceItems
       ] = await Promise.all([
         cajaId
-          ? query<any[]>(
+          ? query<Record<string, unknown>[]>(
               `SELECT
               COALESCE(SUM(v.total), 0) as total_ventas, COUNT(v.id_venta) as cantidad_ventas,
               COALESCE(AVG(v.total), 0) as promedio_venta,
@@ -746,10 +822,10 @@ export class StatsQueries {
 
         ServiceRequestService.getPendingCount(),
 
-        query<any[]>(`SELECT COUNT(*) as total FROM pedidos WHERE estado = 1`),
+        query<Record<string, unknown>[]>(`SELECT COUNT(*) as total FROM pedidos WHERE estado = 1`),
 
         cajaId
-          ? query<any[]>(
+          ? query<Record<string, unknown>[]>(
               `SELECT COALESCE(SUM(monto), 0) AS total FROM retiros_caja WHERE caja_id = ?`,
               [cajaId]
             )
@@ -802,16 +878,16 @@ export class StatsQueries {
       const todaySalesSameTime = Number(comparisonBase.sales_same_time_today || 0);
 
       const insights = buildDashboardInsights({
-        salesToday: comparisonBase.sales_today,
-        salesYesterday: comparisonBase.sales_yesterday,
-        servicesToday: comparisonBase.services_today,
-        servicesYesterday: comparisonBase.services_yesterday,
+        salesToday: Number(comparisonBase.sales_today || 0),
+        salesYesterday: Number(comparisonBase.sales_yesterday || 0),
+        servicesToday: Number(comparisonBase.services_today || 0),
+        servicesYesterday: Number(comparisonBase.services_yesterday || 0),
         movementToday,
         movementYesterday,
-        salesWeek: comparisonBase.sales_total_week,
-        salesWeekPrevious: comparisonBase.sales_total_previous_week,
-        operationsWeek: comparisonBase.sales_count_week,
-        operationsWeekPrevious: comparisonBase.sales_count_previous_week,
+        salesWeek: Number(comparisonBase.sales_total_week || 0),
+        salesWeekPrevious: Number(comparisonBase.sales_total_previous_week || 0),
+        operationsWeek: Number(comparisonBase.sales_count_week || 0),
+        operationsWeekPrevious: Number(comparisonBase.sales_count_previous_week || 0),
         occupiedRooms,
         freeRooms,
         totalRooms,
@@ -900,7 +976,7 @@ export class StatsQueries {
           COUNT(DISTINCT TO_CHAR(fecha, 'IYYY-IW'))
             FILTER (WHERE (EXTRACT(DOW FROM fecha)::integer + 1) IN (3,4,5,6,7,1)) AS weeks
         FROM asistencias
-        WHERE usuario_id = ? AND estado = 1`,
+        WHERE usuario_id = ? AND estado = 1 AND fecha_pago IS NULL`,
           [userId]
         ) as Promise<UserDashboardAttendanceRow[]>,
         query(

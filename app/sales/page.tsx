@@ -184,7 +184,7 @@ export default function Sales() {
 
   const handleAnularVenta = async (ventaId: string | number, motivo: string, monto: number) => {
     try {
-      const authResponse = await fetch('/api/test-auth');
+      const authResponse = await fetch('/api/auth/check-session');
       if (!authResponse.ok) {
         showErrorToast('Sesión expirada. Por favor, inicia sesión nuevamente.');
         return;

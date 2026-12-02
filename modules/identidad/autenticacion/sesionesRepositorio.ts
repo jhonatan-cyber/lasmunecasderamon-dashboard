@@ -78,8 +78,8 @@ export async function registrarLogin(
     if (rolNombre) {
       rol = rolNombre.toLowerCase();
     } else {
-      const userRole = await query<any[]>(
-        `SELECT r.nombre as rol_nombre 
+      const userRole = await query<{ rol_nombre: string | null }[]>(
+        `SELECT r.nombre as rol_nombre
          FROM usuarios u 
          INNER JOIN roles r ON u.rol_id = r.id_rol 
          WHERE u.id_usuario = ?`,
@@ -94,7 +94,7 @@ export async function registrarLogin(
     const now = getNowInBusinessTimezone();
     const today = now.substring(0, 10);
 
-    const existingLogin = await query<any[]>(
+    const existingLogin = await query<{ id_login: string; last_login: string | Date }[]>(
       `SELECT id_login, last_login FROM logins WHERE usuario_id = ? AND estado = 1`,
       [usuarioId]
     );
