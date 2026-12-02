@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { ServiceService } from '@/modules/operacion';
 
-export const GET = withPublicRoute(async (request: Request) => {
+export const GET = withRoute({ auth: true, access: 'authenticated' }, async (request: Request) => {
   const { searchParams } = new URL(request.url);
   const startDate = searchParams.get('startDate');
   const endDate = searchParams.get('endDate');

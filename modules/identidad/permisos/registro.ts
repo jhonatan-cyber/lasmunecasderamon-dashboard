@@ -46,7 +46,7 @@ export class PermissionRepository {
     data: { name?: string; description?: string; module?: string; action?: string }
   ) {
     const fields: string[] = [];
-    const values: any[] = [];
+    const values: unknown[] = [];
 
     if (data.name !== undefined) {
       fields.push('name = ?');

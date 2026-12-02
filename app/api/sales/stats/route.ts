@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { StatsService } from '@/modules/reportes';
 import { DashboardCache, DASHBOARD_CACHE_KEYS, DASHBOARD_TTL } from '@/lib/cache/dashboardCache';
 
-export const GET = withPublicRoute(async () => {
+export const GET = withRoute({ auth: true, module: 'sales', action: 'read' }, async () => {
   const { data, fromCache } = await DashboardCache.getOrFetch(
     DASHBOARD_CACHE_KEYS.SALES_CHART,
     () => StatsService.getSalesByMonth(),

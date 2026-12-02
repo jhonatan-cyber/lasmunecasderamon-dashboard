@@ -4,7 +4,7 @@ import { crearRespaldo, listarRespaldos } from '@/modules/configuracion';
 
 export const POST = withRoute(
   { auth: true, audit: true, module: 'settings', action: 'write' },
-  async (request: Request, { user }: { params: any; user: any }) => {
+  async (request: Request, { user }) => {
     const body = await request.json();
     const { nombre, descripcion } = body;
 

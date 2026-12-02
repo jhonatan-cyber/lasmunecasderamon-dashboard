@@ -4,9 +4,9 @@ import { revokeBiometricDevice } from '@/modules/asistencia';
 
 export const dynamic = 'force-dynamic';
 
-export const DELETE = withRoute(
+export const DELETE = withRoute<{ id: string }>(
   { auth: true, access: 'administrator', audit: true },
-  async (_request: Request, { params }: { params: any }) => {
+  async (_request: Request, { params }) => {
     const { id } = await params;
     if (!id) {
       return NextResponse.json(

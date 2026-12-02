@@ -46,6 +46,111 @@ export interface SolicitudCierreCaja {
  */
 import { AVISO_CIERRE_ENFRIAMIENTO_MS } from '../contracts';
 export { AVISO_CIERRE_ENFRIAMIENTO_MS } from '../contracts';
+import type { CajaEfectivo } from '@/lib/business/cajaEfectivo';
+
+/** Fila de `cajas` tal como la devuelve la base (columnas crudas del esquema). */
+interface CajaFila {
+  id_caja: string;
+  fecha_apertura: string | Date;
+  usuario_id_apertura: string | null;
+  monto_apertura: number | null;
+  estado: number;
+  fecha_cierre?: string | Date | null;
+  usuario_id_cierre?: string | null;
+  monto_cierre?: number | null;
+  venta?: number | null;
+  servicio?: number | null;
+  efectivo?: number | null;
+  tarjeta?: number | null;
+  transferencia?: number | null;
+  devolucion?: number | null;
+  prepago?: number | null;
+  prepago_cargado?: number | null;
+  prepago_consumido?: number | null;
+  prepago_pendiente_clientes?: number | null;
+  propina?: number | null;
+  cuenta?: number | null;
+  anticipo?: number | null;
+  iva?: number | null;
+  comision?: number | null;
+  usuario_apertura?: string | null;
+  cajero_nombre?: string | null;
+  cajero_foto?: string | null;
+  cajero_cierre_nombre?: string | null;
+  cajero_cierre_foto?: string | null;
+  cierre_solicitado_en?: string | Date | null;
+  cierre_solicitado_por?: string | null;
+  cierre_ultimo_aviso_en?: string | Date | null;
+  saldo_clientes_descontado?: number | null;
+  saldo_clientes_por_devolver?: number | null;
+  cierre_pendiente?: boolean;
+  cierre_estancado?: boolean;
+  retiro_total?: number | null;
+}
+
+/** Resumen de la caja abierta, con totales extra que arma el repositorio. */
+export interface ResumenCaja extends Partial<CajaType> {
+  /** Resumen de la caja abierta; sin caja abierta solo vienen totales en cero. */
+  balance_total?: number;
+  cajas_abiertas?: number;
+  saldo_clientes_pendiente?: number;
+  monto_cierre_previsto?: number;
+  total_ventas?: number;
+  cantidad_ventas?: number | string;
+  promedio_venta?: number | string | null;
+  total_servicios?: number;
+  cantidad_servicios?: number | string;
+  promedio_servicio?: number | string | null;
+  total_tarjeta?: number;
+  total_transferencia?: number;
+  total_anticipo?: number | string | null;
+  total_devoluciones?: number;
+  total_iva?: number;
+  total_propina?: number;
+  total_comisiones?: number;
+  efectivo_en_caja?: number;
+  total_efectivo?: number;
+}
+
+/** Solicitud de cierre con el desglose del turno y el prepago de clientes. */
+export interface SolicitudCierrePorToken {
+  /** Se pasa tal cual al generador de PDF, que lee las claves por nombre. */
+  [clave: string]: unknown;
+  id: string;
+  caja_id: string;
+  token: string;
+  estado: SolicitudCierreCaja['estado'];
+  monto_cierre_calculado: number | string;
+  saldo_clientes_descontado: number | string;
+  saldo_clientes_por_devolver: number | string;
+  solicitado_por: string;
+  motivo: string | null;
+  fecha_solicitud: string | Date;
+  fecha_resolucion?: string | Date | null;
+  resuelto_por?: string | null;
+  avisos_enviados?: number;
+  ultimo_aviso_en?: string | Date | null;
+  minutos_sin_respuesta: number | string;
+  fecha_apertura: string | Date;
+  fecha_cierre?: string | Date | null;
+  monto_apertura?: number | string | null;
+  efectivo?: number | string | null;
+  tarjeta?: number | string | null;
+  transferencia?: number | string | null;
+  devolucion?: number | string | null;
+  caja_estado: number;
+  venta?: number | string | null;
+  servicio?: number | string | null;
+  propina?: number | string | null;
+  comision?: number | string | null;
+  anticipo?: number | string | null;
+  iva?: number | string | null;
+  retiro_total?: number | string | null;
+  cajero_nombre?: string | null;
+  prepago_cargado: number;
+  prepago_consumido: number;
+  prepago_pendiente_clientes: number;
+}
 
 /**
  * Cada cuánto el cron vuelve a avisar al administrador de un cierre sin respuesta.
@@ -89,7 +194,7 @@ export class CashRegisterRepository {
   }> {
     try {
       if (!fechaApertura) {
-        const [saldoRow] = await query<any[]>(
+        const [saldoRow] = await query<{ saldo_pendiente: number | string | null }[]>(
           'SELECT COALESCE(SUM(saldo), 0) as saldo_pendiente FROM clientes WHERE saldo > 0'
         );
 
@@ -107,7 +212,12 @@ export class CashRegisterRepository {
           ? fechaCierre.toISOString()
           : fechaCierre || getNowInBusinessTimezone();
 
-      const [movimientosRow] = await query<any[]>(
+      const [movimientosRow] = await query<
+        {
+          prepago_cargado: number | string | null;
+          prepago_consumido: number | string | null;
+        }[]
+      >(
         `SELECT
          COALESCE(SUM(CASE WHEN tipo = 'CARGA' THEN monto ELSE 0 END), 0) as prepago_cargado,
          COALESCE(SUM(CASE WHEN tipo = 'CONSUMO' THEN monto ELSE 0 END), 0) as prepago_consumido
@@ -116,7 +226,7 @@ export class CashRegisterRepository {
         [fechaInicio, fechaFin]
       );
 
-      const [saldoRow] = await query<any[]>(
+      const [saldoRow] = await query<{ saldo_pendiente: number | string | null }[]>(
         'SELECT COALESCE(SUM(saldo), 0) as saldo_pendiente FROM clientes WHERE saldo > 0'
       );
 
@@ -131,7 +241,7 @@ export class CashRegisterRepository {
     }
   }
 
-  private static mapCajaFromDB(row: any): CajaType {
+  private static mapCajaFromDB(row: CajaFila): CajaType {
     return CajaSchema.parse({
       id_caja: row.id_caja,
       fecha_apertura: row.fecha_apertura,
@@ -172,9 +282,9 @@ export class CashRegisterRepository {
     });
   }
 
-  static async summary(): Promise<any> {
+  static async summary(): Promise<ResumenCaja> {
     try {
-      const row = await query<any[]>(
+      const row = await query<CajaFila[]>(
         `
       SELECT c.*,
              COALESCE((
@@ -201,13 +311,13 @@ export class CashRegisterRepository {
 
       const stats = {
         ventas: (
-          await query<any[]>(
+          await query<{ cantidad: number | string; promedio: number | string | null }[]>(
             'SELECT COUNT(*) AS cantidad, COALESCE(AVG(total), 0) AS promedio FROM ventas WHERE estado = 1 AND fecha_crea >= ?',
             [cajaRow.fecha_apertura]
           )
         )[0],
         servicios: (
-          await query<any[]>(
+          await query<{ cantidad: number | string; promedio: number | string | null }[]>(
             'SELECT COUNT(*) AS cantidad, COALESCE(AVG(total), 0) AS promedio FROM servicios WHERE estado = 1 AND fecha_crea >= ?',
             [cajaRow.fecha_apertura]
           )
@@ -260,7 +370,7 @@ export class CashRegisterRepository {
 
   static async getAll(): Promise<CajaType[]> {
     try {
-      const results = await query<any[]>(
+      const results = await query<CajaFila[]>(
         `
       SELECT c.*,
              (CAST(u1.nombre AS text) || CAST(' ' AS text) || CAST(u1.apellido AS text)) as cajero_nombre,
@@ -295,7 +405,7 @@ export class CashRegisterRepository {
 
   static async getById(id: string): Promise<CajaType | null> {
     try {
-      const res = await query<any[]>(
+      const res = await query<CajaFila[]>(
         `
       SELECT c.*,
              (CAST(u1.nombre AS text) || CAST(' ' AS text) || CAST(u1.apellido AS text)) as cajero_nombre,
@@ -340,7 +450,7 @@ export class CashRegisterRepository {
 
   static async open(usuario_id: string, monto_apertura: number): Promise<CajaType | null> {
     try {
-      const open = await query<any[]>(
+      const open = await query<{ id_caja: string; usuario_id_apertura: string | null }[]>(
         'SELECT id_caja, usuario_id_apertura FROM cajas WHERE estado = 1 ORDER BY fecha_apertura DESC LIMIT 1'
       );
       if (open.length > 0) {
@@ -372,7 +482,7 @@ export class CashRegisterRepository {
     }
   }
 
-  static async update(id: string, data: any): Promise<CajaType | null> {
+  static async update(id: string, data: Record<string, unknown>): Promise<CajaType | null> {
     try {
       await BaseRepository.update(query, 'cajas', 'id_caja', id, data);
       return await this.getById(id);
@@ -408,10 +518,7 @@ export class CashRegisterRepository {
     return montoCierreCaja(caja, saldosClientes);
   }
 
-  static calcularSaldosDevolucionClientes(
-    caja: CajaType | Record<string, any>,
-    saldosClientes: number
-  ) {
+  static calcularSaldosDevolucionClientes(caja: CajaType | CajaEfectivo, saldosClientes: number) {
     return calcularDevolucionSaldoClientes(caja, saldosClientes);
   }
 
@@ -419,7 +526,7 @@ export class CashRegisterRepository {
   static async saldosPendientesClientes(trx?: TransactionQuery | typeof query): Promise<number> {
     const qFunc = trx || query;
     try {
-      const [row] = await qFunc<any[]>(
+      const [row] = await qFunc<{ saldo_pendiente: number | string | null }[]>(
         'SELECT COALESCE(SUM(saldo), 0) as saldo_pendiente FROM clientes WHERE saldo > 0'
       );
       return Number(row?.saldo_pendiente || 0);
@@ -462,7 +569,7 @@ export class CashRegisterRepository {
    */
   static async segundosParaReenviarAviso(cajaId: string): Promise<number> {
     try {
-      const [row] = await query<any[]>(
+      const [row] = await query<{ faltan: number | string | null }[]>(
         `SELECT GREATEST(0, CEIL(EXTRACT(EPOCH FROM (
                   (ultimo_aviso_en + (interval '1 second' * ?)) - CAST(? AS timestamp)
                 )))) AS faltan
@@ -512,9 +619,9 @@ export class CashRegisterRepository {
    * de clientes—, para que el administrador vea en pantalla lo mismo que leyó en el chat
    * antes de autorizar o rechazar.
    */
-  static async getSolicitudCierreByToken(token: string): Promise<any | null> {
+  static async getSolicitudCierreByToken(token: string): Promise<SolicitudCierrePorToken | null> {
     try {
-      const rows = await query<any[]>(
+      const rows = await query<SolicitudCierrePorToken[]>(
         `SELECT s.id, s.caja_id, s.token, s.estado, s.monto_cierre_calculado,
                 s.saldo_clientes_descontado, s.saldo_clientes_por_devolver,
                 s.solicitado_por, s.motivo,
@@ -597,7 +704,7 @@ export class CashRegisterRepository {
       // Todo en una transacción: reclamar la pendiente con `FOR UPDATE` y crear la nueva
       // juntas evita que dos pedidos simultáneos dejen dos solicitudes vivas del mismo turno.
       await withTransaction(async trx => {
-        const pendientes = await trx<any[]>(
+        const pendientes = await trx<{ id: string; estancada: boolean }[]>(
           `SELECT id,
                   (fecha_solicitud <= (CAST(? AS timestamp) - (interval '1 second' * ?))) AS estancada
            FROM solicitudes_cierre_caja
@@ -740,7 +847,7 @@ export class CashRegisterRepository {
       const resultado = await enUnaUnidad(unidad =>
         unidad.ejecutar(async contexto => {
           const trx = resolverTransaccion(contexto);
-          const rows = await trx<any[]>(
+          const rows = await trx<{ id: string; caja_id: string }[]>(
             `SELECT id, caja_id FROM solicitudes_cierre_caja
            WHERE token = ? AND estado = 'pendiente'
            FOR UPDATE`,
@@ -769,7 +876,7 @@ export class CashRegisterRepository {
             };
           }
 
-          const caja = await BaseRepository.findOne<any>(
+          const caja = await BaseRepository.findOne<CajaFila>(
             trx,
             'cajas',
             'id_caja',
@@ -868,7 +975,7 @@ export class CashRegisterRepository {
     }
     const qFunc = resolverTransaccion(options.contexto);
     try {
-      const caja = await BaseRepository.findOne<any>(qFunc, 'cajas', 'id_caja', id);
+      const caja = await BaseRepository.findOne<CajaFila>(qFunc, 'cajas', 'id_caja', id);
       if (!caja || Number(caja.estado) !== 1) throw new NotFoundError('Caja abierta');
 
       // Los saldos que los clientes todavía tienen cargados no están en el cajón:

@@ -52,7 +52,7 @@ export async function prepararVentaPedido(
   id: string,
   tiempo: number,
   contexto: import('@/lib/transaction/contract').ContextoOperacion,
-  cobro: Record<string, any> = {}
+  cobro: Record<string, unknown> = {}
 ) {
   const venta = await OrderRepository.paraVenta(id, tiempo, contexto);
   return aplicarCobroAPedido(venta, cobro);

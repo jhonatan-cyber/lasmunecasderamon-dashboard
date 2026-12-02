@@ -32,7 +32,7 @@ export const POST = async (request: Request) => {
       });
 
       let refreshToken: string | null = null;
-      const userData = (result as any).user as Record<string, unknown> | undefined;
+      const userData = result.user;
       const sid = (result as { sid?: string }).sid;
       if (userData && userData.id && sid) {
         try {

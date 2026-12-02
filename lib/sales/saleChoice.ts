@@ -4,6 +4,7 @@
 import type { SaleOption, SaleType } from '@/types/sale-options';
 import { parseSavedOptions } from '@/components/bar/transfer/transferOptions';
 import { preciosCortoAnfitriona, esCortoAnfitriona } from './hostessShortPrices';
+import type { ProductoDeVenta } from './productConfiguration';
 
 /** Forma de venta elegida: botella entera o shot, a precio de cliente o de anfitriona. */
 export type SaleChoice =
@@ -44,7 +45,10 @@ export interface VentaProductoResuelta {
  * vende; si el producto no ofrece esa forma (sin precio de anfitriona, sin shot), cae a la
  * más parecida en vez de romper.
  */
-export function resolverVentaProducto(producto: any, eleccion?: SaleChoice): VentaProductoResuelta {
+export function resolverVentaProducto(
+  producto: ProductoDeVenta,
+  eleccion?: SaleChoice
+): VentaProductoResuelta {
   // `opciones_venta` puede venir como array o como el JSON que guarda
   // Configuraciones; sin parsear, el selector desaparecería del todo.
   const opcionesVenta: SaleOption[] = parseSavedOptions(producto?.opciones_venta) ?? [];
@@ -149,7 +153,10 @@ export function resolverVentaProducto(producto: any, eleccion?: SaleChoice): Ven
  * la venta únicamente por cortos. La elección de botella se descarta aunque
  * esté configurada.
  */
-export function resolverVentaEnBar(producto: any, eleccion?: SaleChoice): VentaProductoResuelta {
+export function resolverVentaEnBar(
+  producto: ProductoDeVenta,
+  eleccion?: SaleChoice
+): VentaProductoResuelta {
   const stockBar = producto?.stock_bar;
   if (stockBar == null || Number(stockBar) > 0) return resolverVentaProducto(producto, eleccion);
   const soloCortos = (parseSavedOptions(producto?.opciones_venta) ?? []).filter(
@@ -159,7 +166,7 @@ export function resolverVentaEnBar(producto: any, eleccion?: SaleChoice): VentaP
 }
 
 /** Presentación listable en bar: con unidades selladas o con ml abiertos y corto configurado. */
-export function puedeVenderseEnBar(producto: any): boolean {
+export function puedeVenderseEnBar(producto: ProductoDeVenta): boolean {
   const stockBar = producto?.stock_bar;
   if (stockBar == null || Number(stockBar) > 0) return true;
   if (Number(producto?.ml_abierta ?? 0) <= 0) return false;

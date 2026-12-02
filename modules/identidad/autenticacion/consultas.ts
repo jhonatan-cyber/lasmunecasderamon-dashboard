@@ -22,6 +22,26 @@ import { enviarWhatsApp, enviarEmailRecuperacionContrasena } from '@/modules/com
 import { normalizeWhatsAppPhone } from '@/lib/utils/whatsappPhone';
 import { sendNotificationToAll } from '@/lib/api/sseService';
 
+/** Columnas de usuarios que usa el flujo de autenticación. */
+type UsuarioAuthFila = {
+  id_usuario: string;
+  nick: string;
+  /** Columna legada: solo existe si el SELECT la trae. */
+  username?: string | null;
+  nombre: string;
+  apellido: string;
+  email: string;
+  password: string;
+  rol_id: string;
+  rol_nombre: string;
+  foto: string | null;
+  telefono: string | null;
+  direccion: string | null;
+  estado_civil: string | null;
+  two_factor_enabled?: number | boolean | null;
+  force_password_change?: number | string | null;
+};
+
 const ADMIN_PERMS: UserPermissions = {
   roles: { read: true, write: true, delete: true },
   users: { read: true, write: true, delete: true },
@@ -86,12 +106,12 @@ export async function getUserPermissions(
     // La traducción catálogo → matriz es la compartida (`lib/constants/route-permissions`):
     // la misma que usa `lib/middleware/auth` para poblar la matriz que consumen las rutas.
     perms.forEach(perm => {
-      const moduleName = toMatrixModule(perm.module as string);
-      const modulePerms = (userPerms as any)[moduleName];
+      const moduleName = toMatrixModule(perm.module as string) as keyof UserPermissions;
+      const modulePerms = userPerms[moduleName];
       if (!modulePerms) return;
 
-      for (const flag of matrixFlagsFor(modulePerms, perm.action)) {
-        modulePerms[flag] = true;
+      for (const flag of matrixFlagsFor(modulePerms as Record<string, boolean>, perm.action)) {
+        (modulePerms as Record<string, boolean>)[flag] = true;
       }
     });
 
@@ -103,7 +123,7 @@ export async function getUserPermissions(
   }
 }
 
-async function mapAuthenticatedUser(user: any) {
+async function mapAuthenticatedUser(user: UsuarioAuthFila) {
   const permissions = await getUserPermissions(user.id_usuario, user.rol_id, user.rol_nombre);
   return {
     id: user.id_usuario,
@@ -149,14 +169,14 @@ function getSystemDateTime() {
  */
 export async function loginUser(creds: { email?: string; password?: string }, ip?: string) {
   try {
-    let user: any = null;
+    let user: UsuarioAuthFila | null = null;
 
     if (creds.email && creds.password) {
       const normalizedIdentifier = String(creds.email).trim();
       const nickIdentifier = normalizedIdentifier.includes('@')
         ? normalizedIdentifier.split('@')[0]
         : normalizedIdentifier;
-      const users = await query<any[]>(
+      const users = await query<UsuarioAuthFila[]>(
         `SELECT u.*, r.nombre as rol_nombre
        FROM usuarios u
        LEFT JOIN roles r ON u.rol_id = r.id_rol
@@ -367,7 +387,7 @@ export async function resetPassword(
 
     // Modo auto: detectar el rol del RUT y aplicar el método correcto
     if (modo === 'auto') {
-      const adminUsers = await query<any[]>(
+      const adminUsers = await query<{ id_usuario: string }[]>(
         `SELECT u.id_usuario, u.run, u.telefono
        FROM usuarios u
        INNER JOIN roles r ON r.id_rol = u.rol_id
@@ -531,7 +551,7 @@ export async function getAuthLogs(filters: {
 }) {
   let sql = `SELECT l.*, (CAST(u.nombre AS text) || CAST(' ' AS text) || CAST(u.apellido AS text)) as usuario_nombre, u.nick as usuario_nick, r.nombre as usuario_rol
              FROM logins l INNER JOIN usuarios u ON l.usuario_id = u.id_usuario INNER JOIN roles r ON u.rol_id = r.id_rol WHERE 1=1`;
-  const params: any[] = [];
+  const params: unknown[] = [];
   if (filters.estado) {
     sql += ' AND l.estado = ?';
     params.push(
@@ -552,7 +572,7 @@ export async function getAuthLogs(filters: {
   }
   sql += ' ORDER BY l.last_login DESC';
   try {
-    return await query(sql, params);
+    return await query<Record<string, unknown>[]>(sql, params);
   } catch (err) {
     logger.error('[AuthQueries] Error en getAuthLogs:', { filters, err });
     throw new DatabaseError('Error al obtener logs de autenticación', err);
@@ -561,7 +581,9 @@ export async function getAuthLogs(filters: {
 
 export async function checkUsersExist() {
   try {
-    const users = await query<any[]>('SELECT COUNT(*) as count FROM usuarios');
+    const users = await query<{ count: string | number }[]>(
+      'SELECT COUNT(*) as count FROM usuarios'
+    );
     return Number(users[0].count) > 0;
   } catch (err) {
     logger.error('[AuthQueries] Error en checkUsersExist:', { err });
@@ -588,7 +610,7 @@ export async function registerFirstUser(data: {
     const id = generateUUID();
 
     let adminRoleId = '';
-    const roles = await query<any[]>('SELECT id_rol FROM roles WHERE nombre = ?', [
+    const roles = await query<{ id_rol: string }[]>('SELECT id_rol FROM roles WHERE nombre = ?', [
       'Administrador'
     ]);
     if (roles.length > 0) {
@@ -609,7 +631,10 @@ export async function registerFirstUser(data: {
       [id, data.ci, data.nombre, data.apellido, data.email, hashedPassword, adminRoleId, now]
     );
 
-    const res = await query<any[]>('SELECT * FROM usuarios WHERE id_usuario = ?', [id]);
+    const res = await query<Record<string, unknown>[]>(
+      'SELECT * FROM usuarios WHERE id_usuario = ?',
+      [id]
+    );
     return { success: true, data: res[0] };
   } catch (err) {
     logger.error('[AuthQueries] Error en registerFirstUser:', { err });
@@ -620,7 +645,7 @@ export async function registerFirstUser(data: {
 
 export async function checkSession(userId: string) {
   try {
-    const users = await query<any[]>(
+    const users = await query<UsuarioAuthFila[]>(
       `SELECT u.*, r.nombre as rol_nombre FROM usuarios u LEFT JOIN roles r ON u.rol_id = r.id_rol WHERE u.id_usuario = ?`,
       [userId]
     );

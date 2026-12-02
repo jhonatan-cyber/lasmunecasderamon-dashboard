@@ -31,7 +31,7 @@ interface AltaEquipoCreacion {
  * romper la creación. El frontend muestra el resultado en un toast.
  */
 async function altaEnEquipoAlCrear(
-  body: any,
+  body: Record<string, unknown>,
   user: { id?: string | number; name?: string; lastName?: string } | null | undefined,
   fotoFilename: string
 ): Promise<AltaEquipoCreacion | null> {
@@ -121,7 +121,7 @@ export const POST = withRoute(
   { auth: true, audit: true, module: 'users', action: 'write' },
   async (request: Request) => {
     const contentType = request.headers.get('content-type') || '';
-    let body: any;
+    let body: Record<string, unknown>;
     let fotoFilename = 'default.png';
 
     if (contentType.includes('multipart/form-data')) {
@@ -129,7 +129,7 @@ export const POST = withRoute(
       body = Object.fromEntries(formData.entries());
       const foto = formData.get('foto');
 
-      if (foto && typeof foto !== 'string' && 'arrayBuffer' in (foto as any)) {
+      if (foto && typeof foto !== 'string' && 'arrayBuffer' in foto) {
         const file = foto as unknown as File;
         if (file.size > 0) {
           const buffer = Buffer.from(await file.arrayBuffer());
@@ -168,7 +168,10 @@ export const POST = withRoute(
       foto: fotoFilename,
       body: { ...body, password: '***' }
     });
-    const result = await UserService.createUser(body, fotoFilename);
+    // `body` viene de FormData o JSON sin forma declarada: el módulo la valida con su
+    // schema, así que la frontera se anota acá en vez de dejar el handler sin tipo.
+    type EntradaDeUsuario = Parameters<typeof UserService.createUser>[0];
+    const result = await UserService.createUser(body as unknown as EntradaDeUsuario, fotoFilename);
 
     // Si el formulario lo pidió, la persona se da de alta en el lector ahora
     // mismo (código + foto + cara por NetSDK). Nunca falla la creación: el
@@ -239,9 +242,9 @@ export const PATCH = withRoute(
 
 export const PUT = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (request: Request, { user }: { params: any; user: any }) => {
+  async (request: Request, { user }) => {
     const contentType = request.headers.get('content-type') || '';
-    let body: any;
+    let body: Record<string, unknown>;
     let id: string | null = null;
     let fotoFilename: string | null = null;
     if (contentType.includes('multipart/form-data')) {
@@ -250,7 +253,7 @@ export const PUT = withRoute(
       body = Object.fromEntries(formData.entries());
       const foto = formData.get('foto');
 
-      if (foto && typeof foto !== 'string' && 'arrayBuffer' in (foto as any)) {
+      if (foto && typeof foto !== 'string' && 'arrayBuffer' in foto) {
         const file = foto as unknown as File;
         if (file.size > 0) {
           const buffer = Buffer.from(await file.arrayBuffer());
@@ -293,7 +296,7 @@ export const PUT = withRoute(
     if (
       user.id?.toString() !== id.toString() &&
       user.role?.toLowerCase() !== 'administrador' &&
-      !(user.permissions as any)?.users?.write
+      !user.permissions.users.write
     ) {
       return NextResponse.json(
         { success: false, message: 'Permisos insuficientes' },
@@ -302,8 +305,7 @@ export const PUT = withRoute(
     }
 
     const canManageUsers =
-      user.role?.toLowerCase() === 'administrador' ||
-      (user.permissions as any)?.users?.write === true;
+      user.role?.toLowerCase() === 'administrador' || user.permissions.users.write === true;
     if (!canManageUsers) {
       const { UserProfileUpdateSchema } = await import('@/lib/business/schemas/user');
       body = UserProfileUpdateSchema.parse({
@@ -317,9 +319,10 @@ export const PUT = withRoute(
       foto: fotoFilename,
       body: { ...body, password: '***' }
     });
+    type ActualizacionDeUsuario = Parameters<typeof UserService.updateUser>[1];
     const { user: userData, newTempPassword } = await UserService.updateUser(
       id,
-      body,
+      body as unknown as ActualizacionDeUsuario,
       fotoFilename
     );
     // La ruta edita tanto el perfil propio como usuarios de otros: avisa al módulo `users`

@@ -33,7 +33,7 @@ export class UserService {
     if (
       bodyToValidate.foto &&
       typeof bodyToValidate.foto !== 'string' &&
-      'arrayBuffer' in (bodyToValidate.foto as any)
+      'arrayBuffer' in (bodyToValidate.foto as object)
     ) {
       delete bodyToValidate.foto;
     }
@@ -62,7 +62,7 @@ export class UserService {
     if (
       bodyToValidate.foto &&
       typeof bodyToValidate.foto !== 'string' &&
-      'arrayBuffer' in (bodyToValidate.foto as any)
+      'arrayBuffer' in (bodyToValidate.foto as object)
     ) {
       delete bodyToValidate.foto;
     }

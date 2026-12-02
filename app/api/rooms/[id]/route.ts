@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute, withRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { RoomService } from '@/modules/operacion';
 
-export const GET = withPublicRoute(
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+export const GET = withRoute<{ id: string }>(
+  { auth: true, module: 'rooms', action: 'read' },
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const data = (await RoomService.getAll()).find(r => r.id === id);
     if (!data)
@@ -12,9 +13,9 @@ export const GET = withPublicRoute(
   }
 );
 
-export const PUT = withRoute(
+export const PUT = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'rooms', action: 'write' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const body = await request.json();
     await RoomService.update(id, body);
@@ -22,9 +23,9 @@ export const PUT = withRoute(
   }
 );
 
-export const PATCH = withRoute(
+export const PATCH = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'rooms', action: 'write' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const { action } = await request.json();
     await RoomService.updateStatus(id, action);
@@ -32,9 +33,9 @@ export const PATCH = withRoute(
   }
 );
 
-export const DELETE = withRoute(
+export const DELETE = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'rooms', action: 'delete' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const result = await RoomService.delete(id);
     return NextResponse.json(result);

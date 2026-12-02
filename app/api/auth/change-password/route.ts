@@ -7,7 +7,7 @@ import { changePasswordSchema } from '@/lib/validations/auth';
 
 export const POST = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (request: Request, { user }: { user: any }) => {
+  async (request: Request, { user }) => {
     try {
       const body = await request.json();
       const parsed = changePasswordSchema.safeParse(body);

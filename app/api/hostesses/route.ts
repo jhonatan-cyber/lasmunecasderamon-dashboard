@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { UserService } from '@/modules/identidad';
 
-export const GET = withPublicRoute(async () => {
+export const GET = withRoute({ auth: true, access: 'authenticated' }, async () => {
   const { data } = await UserService.getAll({
     anfitrionas: '1',
     status: 'active',

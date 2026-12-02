@@ -28,13 +28,33 @@ export async function registrarAsistencia(entrada: EntradaAsistencia, actor?: Ac
   return repositorio.registerAttendance(validated, actor, ip);
 }
 
-/** Marcas de un usuario, opcionalmente filtradas por tipo y rango de fechas. */
+/** Marcas de un usuario con `tipo = 'detalle'`: una fila por marca. */
+export function listarAsistenciasDeUsuario(
+  usuarioId: string,
+  tipo: 'detalle',
+  fechaInicio?: string,
+  fechaFin?: string
+): Promise<repositorio.AsistenciaDetalleFila[]>;
+/** Marcas de un usuario sin `tipo`: una fila por usuario con sus totales. */
+export function listarAsistenciasDeUsuario(
+  usuarioId: string,
+  tipo?: undefined,
+  fechaInicio?: string,
+  fechaFin?: string
+): Promise<repositorio.AsistenciaResumenFila[]>;
+/** Cualquier otro `tipo` no promete una forma concreta. */
+export function listarAsistenciasDeUsuario(
+  usuarioId: string,
+  tipo?: string,
+  fechaInicio?: string,
+  fechaFin?: string
+): Promise<repositorio.AsistenciaDeUsuarioFila[]>;
 export async function listarAsistenciasDeUsuario(
   usuarioId: string,
   tipo?: string,
   fechaInicio?: string,
   fechaFin?: string
-) {
+): Promise<repositorio.AsistenciaDeUsuarioFila[]> {
   return repositorio.getAttendanceByUser(usuarioId, tipo, fechaInicio, fechaFin);
 }
 

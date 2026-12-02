@@ -1,8 +1,13 @@
 import { NextResponse } from 'next/server';
-import { GratificacionService } from '@/modules/personal';
+import { withPublicRoute } from '@/lib/api/withRoute';
 import { ApiResponse } from '@/lib/api/api-response';
+import { GratificacionService } from '@/modules/personal';
 
-export async function GET(request: Request) {
+/**
+ * Detalle de una solicitud de gratificación por token, para la página pública de
+ * confirmación. Pública por diseño; el wrapper aporta límite de tasa y request id.
+ */
+export const GET = withPublicRoute(async (request: Request) => {
   try {
     const { searchParams } = new URL(request.url);
     const token = searchParams.get('token');
@@ -16,4 +21,4 @@ export async function GET(request: Request) {
   } catch (error) {
     return ApiResponse.error(error);
   }
-}
+});

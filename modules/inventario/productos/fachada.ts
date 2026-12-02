@@ -150,8 +150,8 @@ export class ProductService {
 
     const foto = fotoName || body.foto || 'default.png';
     const presentaciones = parsePresentaciones(
-      (body as any).presentaciones,
-      (body as any).presentacion_fotos
+      (body as Record<string, unknown>).presentaciones,
+      (body as { presentacion_fotos?: (string | null)[] }).presentacion_fotos
     );
     await assertBarcodesAvailable(presentaciones);
     const created = await crearProducto(validated, foto, presentaciones);
@@ -218,8 +218,8 @@ export class ProductService {
 
     const foto = fotoName || body.foto || currentProduct?.foto || 'default.png';
     const presentacionesNuevas = parsePresentaciones(
-      (body as any).presentaciones,
-      (body as any).presentacion_fotos
+      (body as Record<string, unknown>).presentaciones,
+      (body as { presentacion_fotos?: (string | null)[] }).presentacion_fotos
     );
     await assertBarcodesAvailable(presentacionesNuevas);
     return await actualizarProducto(id, { ...validated }, foto, presentacionesNuevas);
@@ -498,8 +498,8 @@ export class ProductService {
       throw new ValidationError('No se puede traspasar una presentación desactivada al bar');
     // Si ya hay configuración guardada (precio, comisión), reutilizarla sin pedirla manual.
     if (!options && sinPrecioManual) {
-      const guardadas = Array.isArray((presentacion as any).opciones_venta)
-        ? ((presentacion as any).opciones_venta as {
+      const guardadas = Array.isArray(presentacion.opciones_venta)
+        ? (presentacion.opciones_venta as {
             tipo: string;
             precio: unknown;
             comision: unknown;
@@ -514,12 +514,12 @@ export class ProductService {
           }))
         );
         if (reparsed.success) options = reparsed.data;
-      } else if (Number((presentacion as any).precio_venta ?? 0) > 0) {
+      } else if (Number(presentacion.precio_venta ?? 0) > 0) {
         options = [
           {
             tipo: 'botella' as const,
-            precio: Number((presentacion as any).precio_venta ?? 0),
-            comision: Number((presentacion as any).comision ?? 0)
+            precio: Number(presentacion.precio_venta ?? 0),
+            comision: Number(presentacion.comision ?? 0)
           }
         ];
       } else {

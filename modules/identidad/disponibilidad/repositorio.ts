@@ -122,7 +122,14 @@ export async function ocuparAnfitrionasServicio(ids: string[], contexto: Context
  * Llamada desde la ruta de liberar anfitriona para validar antes de liberar.
  */
 export async function verificarAnfitrionaOcupada(userId: string): Promise<void> {
-  const usuario = await query<any[]>(
+  const usuario = await query<
+    {
+      id_usuario: string;
+      estado_servicio: number | string | null;
+      estado: number | string;
+      rol_nombre: string | null;
+    }[]
+  >(
     `SELECT u.id_usuario, u.estado_servicio, u.estado, r.nombre as rol_nombre
      FROM usuarios u
      LEFT JOIN roles r ON u.rol_id = r.id_rol
@@ -143,7 +150,7 @@ export async function verificarAnfitrionaOcupada(userId: string): Promise<void> 
   const estaOcupadaPorEstado = Number(row.estado_servicio) === 1;
   if (estaOcupadaPorEstado) return;
 
-  const activos = await query<any[]>(
+  const activos = await query<{ total: string | number }[]>(
     `SELECT COUNT(*) as total FROM detalle_servicios ds
      JOIN servicios s ON s.id_servicio = ds.servicio_id
      WHERE ds.usuario_id = ? AND ds.liberado_en IS NULL AND s.estado IN (2, 3)`,

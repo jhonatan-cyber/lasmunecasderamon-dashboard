@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { CalendarService } from '@/modules/agenda';
 import { jsonWithNormalizedDates } from '@/lib/api/date-response';
 import { ValidationError } from '@/lib/errors/errors';
 
-export const GET = withPublicRoute(async (request: Request) => {
+export const GET = withRoute({ auth: true, access: 'authenticated' }, async (request: Request) => {
   const { searchParams } = new URL(request.url);
   const startDate = searchParams.get('startDate');
   const endDate = searchParams.get('endDate');

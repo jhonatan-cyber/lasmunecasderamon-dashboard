@@ -97,8 +97,11 @@ function stubCatalogo(
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     const ok = (data: unknown) => ({ ok: true, json: async () => ({ success: true, data }) });
-    if (url === '/api/hostesses/available')
-      return ok([{ id_usuario: 22, nombre: 'Ana', apellido: 'Prueba' }]);
+    if (url === '/api/hostesses')
+      return ok([
+        { id: 'anfitriona-ana', name: 'Ana', lastName: 'Prueba' },
+        { id: 'anfitriona-lucia', name: 'Lucia', lastName: 'Presente' }
+      ]);
     if (url === '/api/rooms?status=1')
       return ok([{ id_habitacion: 'room-1', nombre: 'Suite', numero: '1', estado: 1 }]);
     if (url.includes('solo_cover=true')) return ok(covers);
@@ -708,8 +711,8 @@ describe('EntregaCoversDialog', () => {
 
   it('conserva y envía una configuración independiente por cada entrada', async () => {
     const fetchMock = stubCatalogo([
-      bebida('Whisky', 'Licores', 2000),
-      bebida('Ron', 'Licores', 2000)
+      { ...bebida('Whisky', 'Licores', 2000), precio_venta: 40000 },
+      { ...bebida('Ron', 'Licores', 2000), precio_venta: 40000 }
     ]);
     renderDialog(3, 5000, 10000);
 
@@ -731,9 +734,21 @@ describe('EntregaCoversDialog', () => {
     fireEvent.change(screen.getByLabelText('Monto adicional de esta entrada'), {
       target: { value: '1000' }
     });
+    const productoSeleccionado = screen.getByText('Whisky · 750 ml');
+    const anfitrionaLabel = screen.getByText('Anfitriona (opcional)');
+    const habitacionLabel = screen.getByText('Habitación (opcional)');
+    expect(
+      productoSeleccionado.compareDocumentPosition(anfitrionaLabel) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      productoSeleccionado.compareDocumentPosition(habitacionLabel) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     fireEvent.click(
       screen.getByRole('combobox', { name: 'Anfitriona opcional para esta entrada' })
     );
+    expect(await screen.findByRole('option', { name: 'Lucia Presente' })).toBeInTheDocument();
     fireEvent.click(await screen.findByRole('option', { name: 'Ana Prueba' }));
     const selectorHabitacion = await screen.findByRole('button', {
       name: /Habitación \(opcional\)/
@@ -758,7 +773,7 @@ describe('EntregaCoversDialog', () => {
         {
           entrada_id: 't-0',
           monto_adicional: 1000,
-          anfitriona_id: '22',
+          anfitriona_id: 'anfitriona-ana',
           habitacion_id: 'room-1',
           unidades: [{ presentacion_id: 'p-Whisky', tipo_entrega: 'corte', acompanamientos: null }]
         },
@@ -778,6 +793,36 @@ describe('EntregaCoversDialog', () => {
         }
       ]
     });
+  });
+
+  it('muestra anfitriona y habitación solo cuando el producto las requiere', async () => {
+    stubCatalogo([
+      { ...bebida('Whisky', 'Licores', 2000), precio_venta: 8000 },
+      { ...bebida('Ron', 'Licores', 2000), precio_venta: 25000 },
+      { ...bebida('Tequila', 'Licores', 2000), precio_venta: 35000 }
+    ]);
+    renderDialog(2, 60000, 10000);
+    fireEvent.click(screen.getByRole('radio', { name: 'Entrega individual' }));
+    await abrirCategoria('Licores');
+
+    // Sin productos seleccionados no hay selects de servicio.
+    expect(screen.queryByText('Anfitriona (opcional)')).not.toBeInTheDocument();
+    expect(screen.queryByText('Habitación (opcional)')).not.toBeInTheDocument();
+
+    // Producto simple: ninguno.
+    fireEvent.click(await screen.findByRole('button', { name: /Whisky/ }));
+    expect(screen.queryByText('Anfitriona (opcional)')).not.toBeInTheDocument();
+    expect(screen.queryByText('Habitación (opcional)')).not.toBeInTheDocument();
+
+    // Producto que admite anfitriona pero no exige habitación.
+    fireEvent.click(screen.getByRole('button', { name: /Ron/ }));
+    expect(await screen.findByText('Anfitriona (opcional)')).toBeInTheDocument();
+    expect(screen.queryByText('Habitación (opcional)')).not.toBeInTheDocument();
+
+    // Producto sobre el umbral de habitación: aparecen ambos.
+    fireEvent.click(screen.getByRole('button', { name: /Tequila/ }));
+    expect(await screen.findByText('Habitación (opcional)')).toBeInTheDocument();
+    expect(screen.getByText('Anfitriona (opcional)')).toBeInTheDocument();
   });
 
   it('conserva una selección independiente al cambiar entre entradas individuales', async () => {

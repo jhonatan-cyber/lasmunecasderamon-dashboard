@@ -8,7 +8,7 @@ import { entregarGrupoEntradas, obtenerSolicitudCover } from '@/modules/entradas
 import { SaleService } from '@/workflows/ventas';
 import { notificarEntradaActualizada } from '@/lib/notifications/entradaNotificationUtils';
 
-export const PATCH = withRoute(
+export const PATCH = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'entradas', action: 'authorize_cover' },
   async (_request, { params, user }) => {
     // La solicitud la responde caja o administración; el barman solo la envía.

@@ -17,8 +17,11 @@ export const GET = withRoute(
     } = await DashboardCache.getOrFetch(
       DASHBOARD_CACHE_KEYS.SALES_BY_MONTH(offset),
       async () => {
-        const rows: { mes: string; cantidad_ventas: number; total_ventas: number }[] =
-          await StatsService.getSalesByMonth(offset);
+        const rows: {
+          mes: string;
+          cantidad_ventas: number | string;
+          total_ventas: number | string;
+        }[] = await StatsService.getSalesByMonth(offset);
         const now = new Date();
         now.setMonth(now.getMonth() - offset * 12);
         const fallbackYear = now.getFullYear();

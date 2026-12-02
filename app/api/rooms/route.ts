@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute, withRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { RoomService } from '@/modules/operacion';
 import { RoomSchema } from '@/lib/business/schemas/room';
 import { validateOrResponse } from '@/lib/api/validate';
 
-export const GET = withPublicRoute(async (request: Request) => {
+export const GET = withRoute({ auth: true, access: 'authenticated' }, async (request: Request) => {
   const { searchParams } = new URL(request.url);
   const id = searchParams.get('id');
   const status = searchParams.get('status') || undefined;

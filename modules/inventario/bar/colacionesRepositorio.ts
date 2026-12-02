@@ -19,7 +19,17 @@ function inicioDelDia(): string {
 
 /** Colaciones del día, de la más reciente a la más antigua. */
 export async function listarColacionesServidasHoy(): Promise<ColacionServidaHoy[]> {
-  const rows = await query<any[]>(
+  const rows = await query<
+    {
+      id: string;
+      ml: number | string | null;
+      fecha_crea: string | Date | null;
+      producto_nombre: string | null;
+      producto_foto: string | null;
+      presentacion_nombre: string | null;
+      registrado_por: string | null;
+    }[]
+  >(
     `SELECT m.id, m.ml, m.fecha_crea,
             pr.nombre AS producto_nombre,
             COALESCE(p.foto, pr.foto) AS producto_foto,

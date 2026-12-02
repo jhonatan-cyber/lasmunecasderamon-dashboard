@@ -1,16 +1,19 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute, withRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { AccountService } from '@/modules/operacion';
 import { CuentaCreateSchema } from '@/lib/business/schemas';
 import { validateOrResponse } from '@/lib/api/validate';
 
-export const GET = withPublicRoute(async (request: Request) => {
-  const { searchParams } = new URL(request.url);
-  const tipo = searchParams.get('tipo') || undefined;
-  const estado = searchParams.get('estado') || undefined;
-  const data = await AccountService.getAll(tipo, estado);
-  return NextResponse.json({ success: true, data });
-});
+export const GET = withRoute(
+  { auth: true, module: 'accounts', action: 'read' },
+  async (request: Request) => {
+    const { searchParams } = new URL(request.url);
+    const tipo = searchParams.get('tipo') || undefined;
+    const estado = searchParams.get('estado') || undefined;
+    const data = await AccountService.getAll(tipo, estado);
+    return NextResponse.json({ success: true, data });
+  }
+);
 
 export const POST = withRoute(
   { auth: true, audit: true, module: 'finances', action: 'write' },

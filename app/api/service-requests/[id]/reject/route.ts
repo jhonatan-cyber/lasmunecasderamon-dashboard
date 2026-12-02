@@ -4,9 +4,9 @@ import { ValidationError } from '@/lib/errors/errors';
 import { ServiceRequestService } from '@/modules/operacion';
 import { sendNotificationToAll } from '@/lib/api/sseService';
 
-export const PATCH = withRoute(
+export const PATCH = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'orders', action: 'process' },
-  async (request: Request, { params, user }: { params: Promise<{ id: string }>; user: any }) => {
+  async (request: Request, { params, user }) => {
     const { id } = await params;
     const body = await request.json();
     const motivo = String(body?.motivo_rechazo || '').trim();
@@ -20,7 +20,7 @@ export const PATCH = withRoute(
     sendNotificationToAll('service_request_processed', {
       id_solicitud: id,
       estado: 'rechazada'
-    } as any);
+    });
 
     return NextResponse.json({ success: true, data: result });
   }

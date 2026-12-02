@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { CommissionService } from '@/modules/personal';
 
-export const GET = withPublicRoute(
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+export const GET = withRoute<{ id: string }>(
+  { auth: true, module: 'commissions', action: 'read' },
+  async (request: Request, { params }) => {
     const id = (await params).id;
     if (!id || id === 'undefined')
       return NextResponse.json(

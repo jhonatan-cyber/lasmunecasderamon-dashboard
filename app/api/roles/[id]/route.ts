@@ -4,15 +4,13 @@ import { RoleService } from '@/modules/identidad';
 import { sendNotificationToAll } from '@/lib/api/sseService';
 import { RoleWriteSchema } from '@/lib/business/schemas/role';
 
-export const GET = withPublicRoute(
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    const id = (await params).id;
-    const data = await RoleService.getById(id);
-    if (!data)
-      return NextResponse.json({ success: false, message: 'Role not found' }, { status: 404 });
-    return NextResponse.json({ success: true, data });
-  }
-);
+export const GET = withPublicRoute<{ id: string }>(async (request: Request, { params }) => {
+  const id = (await params).id;
+  const data = await RoleService.getById(id);
+  if (!data)
+    return NextResponse.json({ success: false, message: 'Role not found' }, { status: 404 });
+  return NextResponse.json({ success: true, data });
+});
 
 async function actualizarRol(id: string, body: { nombre: string; descripcion: string }) {
   const role = await RoleService.getById(id);
@@ -61,9 +59,9 @@ async function cambiarEstadoRol(id: string, estado: 0 | 1) {
 // El PUT también activa y desactiva: el guard vive en un único `withRoute` (módulo/acción
 // del gate) y el conmutador de `?action` solo elige el caso, sin leer el cuerpo JSON en
 // las operaciones de estado.
-export const PUT = withRoute(
+export const PUT = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'roles', action: 'write' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const action = new URL(request.url).searchParams.get('action');
     if (action === 'activate') return cambiarEstadoRol(id, 1);
@@ -72,9 +70,9 @@ export const PUT = withRoute(
   }
 );
 
-export const DELETE = withRoute(
+export const DELETE = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'roles', action: 'delete' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const role = await RoleService.getById(id);
     if (!role)

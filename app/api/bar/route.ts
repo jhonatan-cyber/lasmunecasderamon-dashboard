@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute, withRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { ProductService } from '@/modules/inventario';
 
-export const GET = withPublicRoute(async (request: Request) => {
+export const GET = withRoute({ auth: true, access: 'authenticated' }, async (request: Request) => {
   const params = new URL(request.url).searchParams;
   const productoId = params.get('producto_id') || undefined;
   const data =
@@ -14,7 +14,7 @@ export const GET = withPublicRoute(async (request: Request) => {
 
 export const POST = withRoute(
   { auth: true, audit: true, module: 'products', action: 'write' },
-  async (request: Request, context: any) => {
+  async (request: Request, context) => {
     const payload = await request.json();
 
     if (!payload.producto_id || !payload.presentacion_id || payload.cantidad === undefined) {

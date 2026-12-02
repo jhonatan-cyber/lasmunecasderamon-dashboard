@@ -370,10 +370,13 @@ export async function listarEntradas(fecha?: string): Promise<EntradaCliente[]> 
 }
 
 export function listarEntradasCajaAbierta(): Promise<EntradaCliente[]> {
+  // El módulo Entradas muestra solo lo entregado como cover. Las entradas que se
+  // entregaron con aporte adicional (`monto_bebida_adicional > 0`) ya quedaron
+  // registradas como venta, así que se excluyen para no duplicarlas.
   return consultarEntradas(
     `e.caja_id = (
       SELECT id_caja FROM cajas WHERE estado = 1 ORDER BY fecha_apertura DESC LIMIT 1
-    )`,
+    ) AND e.monto_bebida_adicional = 0`,
     []
   );
 }

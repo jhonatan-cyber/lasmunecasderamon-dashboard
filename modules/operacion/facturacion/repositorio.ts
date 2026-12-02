@@ -67,7 +67,7 @@ export async function consultarHabitacion(
   bloquear = false
 ) {
   const trx = resolverTransaccion(contexto);
-  const rows = await trx<any[]>(
+  const rows = await trx<Record<string, unknown>[]>(
     `SELECT precio, tiempo, estado, comision_anfitriona FROM habitaciones WHERE id_habitacion = ?${bloquear ? ' FOR UPDATE' : ''}`,
     [habitacionId]
   );

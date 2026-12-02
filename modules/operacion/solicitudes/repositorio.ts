@@ -10,6 +10,26 @@ import { enUnaUnidad } from '@/lib/transaction/contract';
 import { resolverTransaccion } from '@/lib/transaction/infrastructure';
 import { ejecutarEfectosConfirmados } from '@/lib/transaction/effects';
 import { obtenerServicioDetallado } from '../servicios/servicio';
+import type { ServiceType } from '@/lib/business/schemas';
+
+/** Campos que viajan al alta de una solicitud de servicio. */
+export interface SolicitudServicioInput {
+  cliente_id?: string | null;
+  habitacion_id?: string | null;
+  precio_servicio?: number | string | null;
+  precio_habitacion?: number | string | null;
+  comision_anfitriona?: number | string | null;
+  anfitrionas_ids?: unknown;
+  num_clientes?: number | string | null;
+  metodo_pago?: string | null;
+  tiempo?: number | string | null;
+  total?: number | string | null;
+  iva?: number | string | null;
+  codigo?: string | null;
+  device_date?: string;
+  baucher_foto?: string | null;
+  producto_incluido_presentacion_id?: string | null;
+}
 
 export class ServiceRequestRepository {
   static async getAll(estado?: string) {
@@ -22,13 +42,13 @@ export class ServiceRequestRepository {
       LEFT JOIN clientes c ON ss.cliente_id = c.id_cliente
       LEFT JOIN habitaciones h ON ss.habitacion_id = h.id_habitacion
     `;
-      const params: any[] = [];
+      const params: unknown[] = [];
       if (estado) {
         sql += ' WHERE ss.estado = ?';
         params.push(estado);
       }
       sql += ' ORDER BY ss.fecha_solicitud DESC';
-      const res = await query<any[]>(sql, params);
+      const res = await query<Record<string, unknown>[]>(sql, params);
       return res.map(s => ({
         ...s,
         anfitrionas_ids:
@@ -40,7 +60,7 @@ export class ServiceRequestRepository {
     }
   }
 
-  static async create(data: any, solicitadoPor: string) {
+  static async create(data: SolicitudServicioInput, solicitadoPor: string) {
     // Una solicitud es el primer paso de un privado/servicio: no puede nacer
     // sobre una habitación que solo sirve para ventas.
     if (data.habitacion_id) {
@@ -100,11 +120,15 @@ export class ServiceRequestRepository {
       );
       solicitudCreada = true;
 
-      const info = await query<any[]>(
+      const info = await query<Record<string, unknown>[]>(
         `SELECT h.nombre as habitacion_nombre, (CAST(c.nombre AS text) || CAST(' ' AS text) || CAST(c.apellido AS text)) as cliente_nombre FROM habitaciones h LEFT JOIN clientes c ON ? = c.id_cliente WHERE h.id_habitacion = ?`,
         [data.cliente_id, data.habitacion_id]
       );
-      return { id, ...info[0] };
+      return {
+        id,
+        habitacion_nombre: info[0]?.habitacion_nombre ?? null,
+        cliente_nombre: info[0]?.cliente_nombre ?? null
+      };
     } catch (err) {
       // La foto se escribe antes que la fila: si el alta no llegó a la base, el
       // archivo queda huérfano y hay que borrarlo. Con la solicitud creada se
@@ -121,10 +145,10 @@ export class ServiceRequestRepository {
 
   static async getPendingCount() {
     try {
-      const res = await query<any[]>(
+      const res = await query<{ count: string | number }[]>(
         "SELECT COUNT(*) as count FROM solicitudes_servicios WHERE estado = 'pendiente'"
       );
-      return res[0]?.count || 0;
+      return Number(res[0]?.count || 0);
     } catch (err) {
       logger.error('[ServiceRequestRepository] Error en getPendingCount:', { err });
       throw new DatabaseError('Error al obtener conteo de solicitudes pendientes', err);
@@ -133,7 +157,7 @@ export class ServiceRequestRepository {
 
   static async getPendingServiceRequests(limit: number = 5) {
     try {
-      const rows = await query<any[]>(
+      const rows = await query<Record<string, unknown>[]>(
         `SELECT ss.*, (CAST(u_sol.nombre AS text) || CAST(' ' AS text) || CAST(u_sol.apellido AS text)) as solicitado_por_nombre, u_sol.nick as solicitado_por_nick,
              (CAST(c.nombre AS text) || CAST(' ' AS text) || CAST(c.apellido AS text)) as cliente_nombre, h.nombre as habitacion_nombre
       FROM solicitudes_servicios ss
@@ -173,9 +197,9 @@ export class ServiceRequestRepository {
     }
   }
 
-  static async getById(id: string) {
+  static async getById(id: string): Promise<Record<string, unknown>> {
     try {
-      const rows = await query<any[]>(
+      const rows = await query<Record<string, unknown>[]>(
         `
       SELECT ss.*, (CAST(u_sol.nombre AS text) || CAST(' ' AS text) || CAST(u_sol.apellido AS text)) as solicitado_por_nombre, u_sol.nick as solicitado_por_nick,
              (CAST(c.nombre AS text) || CAST(' ' AS text) || CAST(c.apellido AS text)) as cliente_nombre, h.nombre as habitacion_nombre
@@ -217,7 +241,7 @@ export class ServiceRequestRepository {
     const resultado = await enUnaUnidad(unidad =>
       unidad.ejecutar(async contexto => {
         const trx = resolverTransaccion(contexto);
-        const rows = await trx<any[]>(
+        const rows = await trx<Record<string, unknown>[]>(
           'SELECT * FROM solicitudes_servicios WHERE id_solicitud = ? FOR UPDATE',
           [id]
         );
@@ -255,7 +279,9 @@ export class ServiceRequestRepository {
             habitacion_id: targetHabitacionId,
             producto_incluido_presentacion_id:
               Number(room?.comision_anfitriona || 0) > 0
-                ? productoIncluido || solicitud.producto_incluido_presentacion_id || null
+                ? productoIncluido ||
+                  (solicitud.producto_incluido_presentacion_id as string | null | undefined) ||
+                  null
                 : null,
             precio_habitacion: Number(solicitud.precio_habitacion || 0),
             precio_servicio: Number(solicitud.precio_servicio || 0),
@@ -263,7 +289,7 @@ export class ServiceRequestRepository {
             sub_total: Math.max(0, total - iva),
             total,
             tiempo: Number(solicitud.tiempo || 0),
-            metodo_pago: solicitud.metodo_pago,
+            metodo_pago: solicitud.metodo_pago as ServiceType['metodo_pago'],
             usuarios: anfitrionasIds.map(String)
           },
           processedBy,
@@ -304,7 +330,7 @@ export class ServiceRequestRepository {
     return enUnaUnidad(unidad =>
       unidad.ejecutar(async contexto => {
         const trx = resolverTransaccion(contexto);
-        const rows = await trx<any[]>(
+        const rows = await trx<Record<string, unknown>[]>(
           'SELECT estado, total FROM solicitudes_servicios WHERE id_solicitud = ? FOR UPDATE',
           [id]
         );

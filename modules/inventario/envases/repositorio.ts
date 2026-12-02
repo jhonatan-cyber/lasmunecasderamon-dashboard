@@ -12,6 +12,16 @@ import { query, type TransactionQuery } from '@/lib/database/db';
 import { fechaDevolucionLegible, mapearEnvase } from '../helpers';
 import { ESTADO_UNIDAD_ACTIVA, ESTADO_UNIDAD_VENDIDA } from '../estados';
 import type { EnvaseFila } from '../tipos';
+
+/** Fila de devolución con los nombres de quien entregó y confirmó. */
+interface FilaDevolucionEnvase extends EnvaseFila {
+  usuario_nombre?: string | null;
+  usuario_apellido?: string | null;
+  usuario_nick?: string | null;
+  confirmado_nombre?: string | null;
+  confirmado_apellido?: string | null;
+  confirmado_nick?: string | null;
+}
 import type {
   DevolucionEnvaseRegistro,
   DevolucionEnvaseResultado,
@@ -36,7 +46,7 @@ async function buscarEnvase(
     ? ['codigo_barras', 'codigo']
     : ['codigo', 'codigo_barras'];
   for (const campo of campos) {
-    const filas = await trx<any[]>(
+    const filas = await trx<EnvaseFila[]>(
       `SELECT u.id, u.producto_id, u.presentacion_id, u.codigo, u.codigo_barras, u.estado, u.ml_restante, u.ml_merma,
               u.ubicacion, u.fecha_devolucion, u.devuelto_por,
               u.fecha_confirmacion, u.confirmado_por, u.abierta_por_shots,
@@ -217,7 +227,7 @@ export async function verificarYMarcarEnvase(
 
   const ahora = getNowInBusinessTimezone();
   const mlMerma = fila.estado === ESTADO_UNIDAD_VENDIDA ? 0 : Number(fila.ml_restante ?? 0);
-  const marcadas = await trx<any[]>(
+  const marcadas = await trx<{ id: string }[]>(
     `UPDATE inventario_unidades
         SET fecha_devolucion = ?, devuelto_por = ?, estado = ?, ml_merma = ?, ml_restante = 0
       WHERE id = ? AND estado = ? AND fecha_devolucion IS NULL
@@ -292,7 +302,7 @@ export async function confirmarRecepcionEnvase(
   }
 
   const ahora = getNowInBusinessTimezone();
-  const confirmadas = await trx<any[]>(
+  const confirmadas = await trx<{ id: string }[]>(
     `UPDATE inventario_unidades
         SET fecha_confirmacion = ?, confirmado_por = ?
       WHERE id = ? AND fecha_devolucion IS NOT NULL AND fecha_confirmacion IS NULL
@@ -320,7 +330,7 @@ export async function listarDevoluciones(
   limite: number = 100
 ): Promise<DevolucionEnvaseRegistro[]> {
   const tope = Math.min(Math.max(Math.floor(Number(limite) || 100), 1), 500);
-  const rows = await query<any[]>(
+  const rows = await query<FilaDevolucionEnvase[]>(
     `SELECT u.id, u.codigo, u.codigo_barras, u.estado, u.ml_merma, u.fecha_devolucion, u.devuelto_por,
             u.fecha_confirmacion, u.confirmado_por,
             p.nombre AS producto_nombre, pr.nombre AS presentacion_nombre, c.folio AS compra_folio,

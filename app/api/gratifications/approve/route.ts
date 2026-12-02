@@ -1,8 +1,13 @@
 import { NextResponse } from 'next/server';
+import { withPublicRoute } from '@/lib/api/withRoute';
 import { GratificacionService } from '@/modules/personal';
 import { ApiResponse } from '@/lib/api/api-response';
 
-export async function PUT(request: Request) {
+/**
+ * Aprueba o rechaza una gratificación desde el enlace de un solo uso.
+ * Pública por diseño (token en la URL, sin sesión).
+ */
+export const PUT = withPublicRoute(async (request: Request) => {
   try {
     const { token, accion } = await request.json();
 
@@ -26,4 +31,4 @@ export async function PUT(request: Request) {
   } catch (error) {
     return ApiResponse.error(error);
   }
-}
+});

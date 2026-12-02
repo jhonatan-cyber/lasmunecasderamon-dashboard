@@ -2,9 +2,9 @@ import { NextResponse } from 'next/server';
 import { withRoute } from '@/lib/api/withRoute';
 import { restaurarRespaldo } from '@/modules/configuracion';
 
-export const POST = withRoute(
+export const POST = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'settings', action: 'write' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
 
     const resultado = await restaurarRespaldo(id);

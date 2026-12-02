@@ -54,7 +54,9 @@ export async function leerConfiguracionChampana(
 ): Promise<ConfiguracionChampana[]> {
   if (ids.length === 0) return [];
   const trx = resolverTransaccion(contexto);
-  const productos = await trx<any[]>(
+  const productos = await trx<
+    { id_producto: string; max_anfitrionas: number | null; categoria: string | null }[]
+  >(
     `SELECT P.id_producto, P.max_anfitrionas, C.nombre AS categoria
        FROM productos P
        LEFT JOIN categorias C ON C.id_categoria = P.categoria_id
@@ -65,7 +67,7 @@ export async function leerConfiguracionChampana(
     .filter(producto => esCategoriaChampagne(producto.categoria))
     .map(producto => String(producto.id_producto));
   const tiers = idsChampana.length
-    ? await trx<any[]>(
+    ? await trx<{ producto_id: string; anfitrionas: number | string }[]>(
         `SELECT producto_id, anfitrionas
            FROM producto_champagne_tiers
           WHERE producto_id IN (${idsChampana.map(() => '?').join(',')})`,

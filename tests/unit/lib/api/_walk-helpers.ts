@@ -55,7 +55,11 @@ export function exportedMethods(source: string): ExportedMethod[] {
   const re = /export\s+(?:const|async\s+function)\s+(GET|POST|PUT|PATCH|DELETE|HEAD)\b/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(source))) {
-    out.push({ method: m[1], snippet: source.slice(m.index, m.index + 600) });
+    // El recorte llega hasta el export siguiente: una ventana fija de 600 caracteres se
+    // metía en el handler de al lado y le copiaba su config a este. Así, un GET pelado
+    // seguido de un POST con `module` se clasificaba como si tuviera permiso propio.
+    const next = source.indexOf('export ', m.index + 10);
+    out.push({ method: m[1], snippet: source.slice(m.index, next === -1 ? source.length : next) });
   }
   return out;
 }
@@ -76,8 +80,9 @@ export type GuardLevel =
  * que se verifican con la lista blanca de la política.
  */
 export function classifyGuard(method: string, snippet: string): GuardLevel {
+  // Las rutas dinámicas anotan sus segmentos: `withRoute<{ id: string }>(...)`.
   const callMatch = new RegExp(
-    `export\\s+(?:const|async\\s+function)\\s+${method}\\b[^=]*=\\s*([A-Za-z_$][\\w$]*)\\s*\\(`
+    `export\\s+(?:const|async\\s+function)\\s+${method}\\b[^=]*=\\s*([A-Za-z_$][\\w$]*)\\s*(?:<[\\s\\S]*?>)?\\s*\\(`
   ).exec(snippet);
   const wrapper = callMatch?.[1];
 
@@ -85,7 +90,8 @@ export function classifyGuard(method: string, snippet: string): GuardLevel {
   if (!wrapper || wrapper === 'async' || wrapper === 'function') return 'bare';
   if (wrapper === 'withPublicRoute') return 'withPublicRoute';
   if (wrapper === 'withRoute') {
-    const cfg = snippet.slice(snippet.indexOf('withRoute('));
+    const inicioConfig = snippet.search(/withRoute\s*(?:<[\s\S]*?>)?\s*\(/);
+    const cfg = inicioConfig === -1 ? snippet : snippet.slice(inicioConfig);
     if (/auth\s*:\s*true/.test(cfg)) {
       if (/module\s*:/.test(cfg)) return 'withRoute:permission';
       if (/access\s*:\s*'administrator'/.test(cfg)) return 'withRoute:administrator';

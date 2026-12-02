@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { ServiceRequestService } from '@/modules/operacion';
 import { contarPedidosPendientes } from '@/modules/operacion';
 import { logger } from '@/lib/utils/logger';
 
-export const GET = withPublicRoute(async () => {
+export const GET = withRoute({ auth: true, access: 'authenticated' }, async () => {
   const serviciosCount = await ServiceRequestService.getPendingCount();
 
   const pedidosCount = await contarPedidosPendientes();

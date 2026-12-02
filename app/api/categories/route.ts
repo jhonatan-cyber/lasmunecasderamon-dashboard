@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute, withRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { CategoryService } from '@/modules/inventario';
 import { ValidationError } from '@/lib/errors/errors';
 
@@ -8,18 +8,21 @@ import { ValidationError } from '@/lib/errors/errors';
 // de permisos (`categories.create/edit/activate/deactivate`). Con el guard anterior
 // (`products.write`) el botón «Editar» de la UI aparecía para quien tuviera
 // `categories.edit` y la API le respondía 403.
-export const GET = withPublicRoute(async (request: Request) => {
-  const { searchParams } = new URL(request.url);
-  const data = await CategoryService.getAll(searchParams.get('for_sale') === '1');
-  return NextResponse.json(
-    { success: true, data },
-    {
-      headers: {
-        'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=59'
+export const GET = withRoute(
+  { auth: true, module: 'categories', action: 'read' },
+  async (request: Request) => {
+    const { searchParams } = new URL(request.url);
+    const data = await CategoryService.getAll(searchParams.get('for_sale') === '1');
+    return NextResponse.json(
+      { success: true, data },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=59'
+        }
       }
-    }
-  );
-});
+    );
+  }
+);
 
 export const POST = withRoute(
   { auth: true, audit: true, module: 'categories', action: 'write' },

@@ -84,7 +84,6 @@ const PUBLIC_API_POLICY: Record<string, string> = {
     'pantalla de login: booleano hasUsers para ofrecer el registro del primer administrador',
   '/api/auth/change-password': 'cambio de contraseña desde el login',
   '/api/health': 'sondeo de infraestructura',
-  '/api/test-auth': 'diagnóstico de sesión; solo devuelve lo que getAuth resuelva',
   '/api/whatsapp/webhook': 'webhook de WhatsApp, verificado por firma',
   '/api/whatsapp/status':
     'estado de entrega de WhatsApp; exige firma de Twilio y Account SID configurado',
@@ -141,39 +140,10 @@ const SESSION_WRAPPED_POLICY: Record<string, string> = {
   '/api/orders/check-active-room': 'polling del modal de pedidos; GET equivalente exige sesión',
   '/api/csp-violation': 'report-uri de CSP; el navegador no envía el flujo autenticado',
   '/api/ping': 'telemetría de montaje del cliente; solo escribe un log',
-  // Lecturas operativas para UI autenticada: el middleware exige token, el handler lee
-  // la sesión para filtrar. Convención legacy documentada (ver encabezado).
-  '/api/hostesses/available': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/hostesses': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/attendance/[id]/detail': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/attendance/today': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/attendance': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/attendance/stats': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/audit-logs': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/bar/movements': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/bar/shots': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/bar': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/calendar/data': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/calendar': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/cashregister/[id]': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/cashregister/status': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/categories': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/clients/[id]': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/clients/history': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/clients': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/commissions/[id]/details': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/commissions': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/cron/check-timers': 'convención legacy: cron interno, sesión por middleware',
-  '/api/accounts/[id]': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/accounts': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/waiters': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/orders/detail': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/orders': 'convención legacy: lectura operativa, sesión por middleware',
+  '/api/notifications/sse':
+    'stream SSE: lee la sesión al abrir y no puede pasar por withRoute (normaliza la respuesta)',
+  '/api/orders/sse': 'stream SSE de pedidos: lee la sesión al abrir y no puede pasar por withRoute',
   '/api/payroll': 'GET con payroll.view en el middleware; el POST usa withRoute payroll.write',
-  '/api/permissions': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/products/[id]/tiers': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/products/for-sale': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/products': 'convención legacy: lectura operativa, sesión por middleware',
   '/api/reports/cash-register':
     'GET con reports.view en el middleware (handler solo arma la respuesta)',
   '/api/reports/commissions':
@@ -186,19 +156,36 @@ const SESSION_WRAPPED_POLICY: Record<string, string> = {
   '/api/roles/[id]/users': 'GET con roles.view en el middleware (handler solo arma la respuesta)',
   '/api/roles/admin/permissions':
     'GET con roles.view en el middleware (handler solo arma la respuesta)',
-  '/api/roles': 'GET con roles.view en el middleware; el POST usa withRoute roles.write',
-  '/api/rooms/[id]': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/rooms': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/sales/[id]': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/sales': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/sales/stats': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/services/[id]': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/services/by-dates': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/services': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/service-requests/pending-count': 'convención legacy: sesión por middleware',
-  '/api/service-requests': 'convención legacy: sesión por middleware',
-  '/api/tips/[id]': 'convención legacy: lectura operativa, sesión por middleware',
-  '/api/users/[id]/permissions': 'convención legacy: lectura operativa, sesión por middleware'
+  '/api/roles': 'GET con roles.view en el middleware; el POST usa withRoute roles.write'
+};
+
+/**
+ * Rutas que declaran `access: 'authenticated'`: cualquier sesión válida, sin permiso de
+ * módulo. Es el nivel más laxo que existe y por eso se documenta una por una.
+ *
+ * Antes esta lista era el residuo de una convención legacy: 41 lecturas operativas que
+ * solo exigían sesión porque el handler no declaraba nada. La migración las repartió —
+ * las que tienen módulo en la matriz declaran su par (`sales.read`, `clients.read`…) y
+ * las que no (servicios, calendario, catálogos compartidos) quedaron acá con su motivo.
+ * Lo que resta en `authenticated` es una decisión, no un olvido.
+ */
+const SESSION_ONLY_POLICY: Record<string, string> = {
+  '/api/bar':
+    'catálogo del bar: el formulario de privados lo usa la anfitriona, que no tiene products.view',
+  '/api/calendar': 'calendario personal de cualquier rol',
+  '/api/calendar/data': 'calendario personal de cualquier rol',
+  '/api/cron/check-timers': 'cron interno: no hay usuario que autorizar',
+  '/api/hostesses': 'padrón de anfitrionas para ventas, pedidos y covers',
+  '/api/hostesses/available': 'padrón de anfitrionas para asignar servicios',
+  '/api/permissions': 'catálogo de permisos: lo leen la pantalla de roles y la de ajustes',
+  '/api/rooms': 'catálogo de habitaciones que el modal de covers usa desde la barra',
+  '/api/service-requests': 'la campana del header la consulta cualquier rol',
+  '/api/service-requests/pending-count': 'contador de la campana del header, cualquier rol',
+  '/api/services': 'servicios propios y ajenos según rol; el POST ya valida el rol en el handler',
+  '/api/services/[id]': 'detalle que la anfitriona consulta de su propio servicio',
+  '/api/services/by-dates': 'rango de servicios para las pantallas de rol',
+  '/api/users/[id]/permissions': 'cada sesión lee sus propios permisos (el proxy lo permite)',
+  '/api/waiters': 'listado de personal para los formularios personales'
 };
 
 /** Toda la política pública sumada, para los tests de paridad con el middleware. */
@@ -330,6 +317,41 @@ describe('matriz de autorización de la API', () => {
       if (!protegida) violaciones.push(`${method} ${route} (${guard})`);
     }
     expect(violaciones, `Escrituras sin guard: ${violaciones.join('; ')}`).toEqual([]);
+  });
+
+  it('ningún handler queda sin nivel de acceso declarado', () => {
+    // El caso que abrió esta regla: 41 lecturas dependían de que el middleware exigiera
+    // sesión, sin declarar nada en el handler. Ahora cada una dice module/action,
+    // `administrator`, `authenticated` o está en la política pública con su motivo.
+    // `withRoute:public` es un withRoute con `auth: true` pero sin `module` ni `access`:
+    // la sesión se exige, pero el nivel quedó sin declarar. Cuenta como hueco.
+    const sinNivel = routes
+      .filter(r => r.guard === 'bare' || r.guard === 'withRoute:public')
+      .filter(
+        r =>
+          PUBLIC_API_POLICY[r.route] === undefined &&
+          KIOSK_POLICY[r.route] === undefined &&
+          SESSION_WRAPPED_POLICY[r.route] === undefined
+      )
+      .map(r => `${r.method} ${r.route}`);
+    expect(
+      sinNivel,
+      `Rutas sin nivel declarado: ${sinNivel.join('; ')} — declarales module/action, ` +
+        `access o su motivo en la política pública`
+    ).toEqual([]);
+  });
+
+  it('cada ruta de sesión declarada tiene motivo y sigue siendo de sesión', () => {
+    for (const [route, motivo] of Object.entries(SESSION_ONLY_POLICY)) {
+      expect(motivo.length, `${route}: el motivo es demasiado corto`).toBeGreaterThan(10);
+      const handlers = (routeIndex.get(route) ?? []).filter(
+        h => h.guard === 'withRoute:authenticated'
+      );
+      expect(
+        handlers.length,
+        `${route} declara access authenticated en la política pero el handler ya no lo usa`
+      ).toBeGreaterThan(0);
+    }
   });
 
   it('cada withPublicRoute está en la política: nada de públicos accidentales', () => {

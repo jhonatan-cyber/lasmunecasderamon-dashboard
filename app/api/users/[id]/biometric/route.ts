@@ -3,9 +3,9 @@ import { withRoute } from '@/lib/api/withRoute';
 import { UserService } from '@/modules/identidad';
 import { desenrolarUsuario } from '@/modules/asistencia';
 
-export const DELETE = withRoute(
+export const DELETE = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'users', action: 'write' },
-  async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (_request: Request, { params }) => {
     const resultado = await desenrolarUsuario((await params).id);
     return NextResponse.json(
       { success: resultado.ok, message: resultado.mensaje, data: resultado },
@@ -21,17 +21,17 @@ export const DELETE = withRoute(
  * que el equipo va a reportar y que modalidades quedaron listas. El GET tambien
  * devuelve la ultima verificacion recibida, para confirmar que el codigo funciona.
  */
-export const GET = withRoute(
+export const GET = withRoute<{ id: string }>(
   { auth: true, module: 'users', action: 'read' },
-  async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (_request: Request, { params }) => {
     const id = (await params).id;
     return NextResponse.json({ success: true, data: await UserService.getBiometricStatus(id) });
   }
 );
 
-export const PUT = withRoute(
+export const PUT = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'users', action: 'write' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const body = await request.json();
     const data = await UserService.updateBiometric(id, body);
@@ -43,9 +43,9 @@ export const PUT = withRoute(
  * Genera el código numérico de la persona (User ID que el lector reporta) solo
  * si todavía no tiene uno: primera vez que se enrola, no hace falta escribirlo.
  */
-export const POST = withRoute(
+export const POST = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'users', action: 'write' },
-  async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (_request: Request, { params }) => {
     const id = (await params).id;
     const data = await UserService.asignarCodigoBiometrico(id);
     return NextResponse.json({

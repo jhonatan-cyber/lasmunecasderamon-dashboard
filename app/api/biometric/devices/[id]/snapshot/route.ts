@@ -3,9 +3,9 @@ import { fotoEnVivoDelEquipo } from '@/modules/asistencia';
 
 export const dynamic = 'force-dynamic';
 
-export const GET = withRoute(
+export const GET = withRoute<{ id: string }>(
   { auth: true, access: 'administrator' },
-  async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (_request: Request, { params }) => {
     const { id } = await params;
     const foto = await fotoEnVivoDelEquipo(id);
     const bytes = Buffer.from(foto.base64, 'base64');

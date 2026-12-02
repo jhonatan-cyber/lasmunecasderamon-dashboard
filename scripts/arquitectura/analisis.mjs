@@ -171,7 +171,7 @@ const MODULO_POR_RUTA = [
   [/^app\/api\/(clients)/, 'clientes'],
   [/^app\/api\/(notifications|audit-logs|error-logs)/, 'comunicaciones'],
   [/^app\/api\/(calendar|events)/, 'agenda'],
-  [/^app\/api\/(settings|monitoring|reports|test-auth|clients)/, 'infraestructura']
+  [/^app\/api\/(settings|monitoring|reports|clients)/, 'infraestructura']
 ];
 
 function moduloDe(rel) {
@@ -421,7 +421,13 @@ for (const [rel, n] of grafo) {
 /* ───────────── Contratos HTTP y permisos ───────────── */
 
 const RE_ROUTE = /app\/api\/(.*?)\/route\.ts$/;
-const RE_WITHROUTE = /withRoute\s*\(\s*\{([\s\S]{0,400}?)\}/g;
+// Los comentarios entre `withRoute(` y la config son legítimos (p. ej. el vaciado de
+// base explica por qué no audita) y escondían el módulo: sin esta tolerancia la ruta
+// aparecía como `publico` aunque declarara su par.
+// Las rutas dinámicas declaran sus segmentos antes de la config:
+// `withRoute<{ id: string }>({ ... })`.
+const RE_WITHROUTE =
+  /withRoute\s*(?:<[^>]*>)?\s*\(\s*(?:\/\/[^\n]*\n\s*)*\{([\s\S]{0,400}?)\}/g;
 const RE_ACCESO = /access:\s*'([^']+)'/;
 const RE_MODULO = /module:\s*'([^']+)'/;
 const RE_ACCION = /action:\s*'([^']+)'/;

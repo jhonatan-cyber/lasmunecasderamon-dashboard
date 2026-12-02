@@ -5,11 +5,53 @@
  * movido 1:1 desde `lib/repositories/inventory/MovimientoQueries.ts`.
  */
 import { query } from '@/lib/database/db';
+import type { SaleOption } from '@/types/sale-options';
 import { getTopeSimple } from '../bar/configuracion';
 import { completarOpciones } from '../helpers';
 
-export async function listarMovimientos(presentacionId: string, limit = 20): Promise<any[]> {
-  return await query<any[]>(
+/** Fila del historial con los nombres y la configuración de venta resueltos. */
+export interface MovimientoInventario {
+  id: string;
+  tipo: string;
+  producto_id: string | null;
+  presentacion_id: string | null;
+  /** `integer` en la base. */
+  cantidad: number | string;
+  ml?: number | string | null;
+  precio_venta: number | string | null;
+  comision: number | string | null;
+  usuario_id: string | null;
+  /** `timestamp` en la base: el driver lo devuelve como Date. */
+  fecha_crea: string | Date;
+  nota?: string | null;
+  aceptado_por?: string | null;
+  fecha_aceptacion?: string | Date | null;
+  /** Nombres que traen los joins (`NULL` si el registro se borró). */
+  producto_nombre?: string | null;
+  producto_foto?: string | null;
+  producto_codigo?: string | null;
+  presentacion_nombre?: string | null;
+  codigo_barras?: string | null;
+  usuario_nombre?: string | null;
+  usuario_nick?: string | null;
+  aceptado_nombre?: string | null;
+  categoria_nombre?: string | null;
+  pres_precio?: number | string | null;
+  pres_comision?: number | string | null;
+  producto_precio?: number | string | null;
+  producto_comision?: number | string | null;
+  ml_shot?: number | string | null;
+  ml_shot_anfitriona?: number | string | null;
+  opciones_venta?: SaleOption[];
+  /** Detalle por botella que arma el SQL de colaciones (JSON). */
+  unidades_consumidas?: UnidadConsumidaMovimiento[];
+}
+
+export async function listarMovimientos(
+  presentacionId: string,
+  limit = 20
+): Promise<MovimientoInventario[]> {
+  return await query<MovimientoInventario[]>(
     `SELECT * FROM inventario_movimientos WHERE presentacion_id = ? ORDER BY fecha_crea DESC LIMIT ?`,
     [presentacionId, limit]
   );
@@ -39,7 +81,7 @@ export interface FiltroHistorialMovimientos {
 }
 
 export interface ResultadoHistorialMovimientos {
-  movimientos: any[];
+  movimientos: MovimientoInventario[];
   total: number;
   /** Límite efectivo, para que el paginador calcule con el mismo valor. */
   limite: number;
@@ -133,7 +175,7 @@ export async function buscarMovimientosRecientes(
   );
   const total = Number(conteo[0]?.total ?? 0);
 
-  const rows = await query<any[]>(
+  const rows = await query<MovimientoInventario[]>(
     `SELECT m.*, pr.nombre AS producto_nombre, pr.foto AS producto_foto,
         pr.codigo AS producto_codigo, p.codigo_barras AS codigo_barras,
         p.nombre AS presentacion_nombre,
@@ -169,7 +211,7 @@ export async function buscarMovimientosRecientes(
     movimientos: rows.map(row => ({
       ...row,
       unidades_consumidas: Array.isArray(row.unidades_consumidas)
-        ? (row.unidades_consumidas as UnidadConsumidaMovimiento[]).map(unidad => ({
+        ? (row.unidades_consumidas ?? []).map(unidad => ({
             unidad_id: String(unidad.unidad_id),
             codigo: String(unidad.codigo ?? ''),
             codigo_barras: unidad.codigo_barras ?? null,
@@ -197,7 +239,9 @@ export async function buscarMovimientosRecientes(
 }
 
 /** Últimos movimientos, del más reciente al más antiguo. */
-export async function listarMovimientosRecientes(limit = LIMITE_HISTORIAL): Promise<any[]> {
+export async function listarMovimientosRecientes(
+  limit = LIMITE_HISTORIAL
+): Promise<MovimientoInventario[]> {
   const resultado = await buscarMovimientosRecientes({ limit });
   return resultado.movimientos;
 }

@@ -26,7 +26,7 @@ export class ServiceService {
   }
 
   static async getAll(params: Record<string, string | undefined>) {
-    return await listarServicios(params as any);
+    return await listarServicios(params);
   }
 
   static async getById(id: string | number) {

@@ -4,7 +4,7 @@ import { enUnaUnidad } from '@/lib/transaction/contract';
 import { verificarAnfitrionaOcupada, actualizarDisponibilidad } from '@/modules/identidad';
 import { sendNotificationToAll } from '@/lib/api/sseService';
 
-export const POST = withRoute(
+export const POST = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'users', action: 'write' },
   async (request, { params }) => {
     const { id } = await params;
@@ -13,8 +13,8 @@ export const POST = withRoute(
     // Verificar que el usuario es anfitriona y está ocupada
     await verificarAnfitrionaOcupada(userId);
 
-    await enUnaUnidad(async (unidad) => {
-      await unidad.ejecutar(async (contexto) => {
+    await enUnaUnidad(async unidad => {
+      await unidad.ejecutar(async contexto => {
         // Liberar la anfitriona
         await actualizarDisponibilidad([userId], contexto);
       });

@@ -2,9 +2,9 @@ import { NextResponse } from 'next/server';
 import { withRoute } from '@/lib/api/withRoute';
 import { descubrirIpDispositivo } from '@/modules/asistencia';
 
-export const POST = withRoute(
+export const POST = withRoute<{ id: string }>(
   { auth: true, access: 'administrator', audit: true },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const { id } = await params;
     const body = await request.json().catch(() => ({}));
     const forzar = body?.forzar !== false;

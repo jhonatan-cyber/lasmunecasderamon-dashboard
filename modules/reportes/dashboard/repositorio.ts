@@ -1,5 +1,5 @@
 import { type StatsGeneralType } from '@/lib/business/schemas';
-import { StatsQueries } from '@/modules/reportes/dashboard/consultas';
+import { StatsQueries, type CajaGeneralStats } from '@/modules/reportes/dashboard/consultas';
 
 export class StatsRepository {
   static async getDashboardAlerts() {
@@ -22,7 +22,7 @@ export class StatsRepository {
     return await StatsQueries.getHabitacionesStats(cajaId);
   }
 
-  static async getCajaGeneralStats(): Promise<any> {
+  static async getCajaGeneralStats(): Promise<CajaGeneralStats> {
     return await StatsQueries.getCajaGeneralStats();
   }
 

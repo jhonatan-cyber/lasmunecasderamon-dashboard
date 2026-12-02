@@ -48,7 +48,7 @@ const TIPOS: TipoSolicitud[] = [
   'anulacion_servicio',
   'anulacion_cuenta'
 ];
-type Fila = Record<string, any>;
+type Fila = Record<string, unknown>;
 
 // Los tokens de enlaces públicos no salen del servidor MCP.
 function sinTokens(fila: Fila) {
@@ -59,23 +59,25 @@ function sinTokens(fila: Fila) {
 async function pendientes(tipo: TipoSolicitud): Promise<Fila[]> {
   switch (tipo) {
     case 'anticipo':
-      return (await listarAnticipos({ estado: 2, limit: 50 })).data;
+      return (await listarAnticipos({ estado: 2, limit: 50 })).data.map(f => ({ ...f }));
     case 'devolucion':
-      return (await listarSolicitudes(null)).filter(s => s.estado === 'pendiente');
+      return (await listarSolicitudes(null))
+        .filter(s => s.estado === 'pendiente')
+        .map(f => ({ ...f }));
     case 'gratificacion':
-      return (await GratificacionService.getAll()).filter(s => s.estado === 2);
+      return (await GratificacionService.getAll()).filter(s => s.estado === 2).map(f => ({ ...f }));
     case 'servicio':
-      return ServiceRequestService.getAll('pendiente');
+      return (await ServiceRequestService.getAll('pendiente')).map(f => ({ ...f }));
     case 'transferencia':
-      return listarTransferencias(true);
+      return (await listarTransferencias(true)).map(f => ({ ...f }));
     case 'cierre_caja':
-      return listarSolicitudesCierrePendientes();
+      return (await listarSolicitudesCierrePendientes()).map(f => ({ ...f }));
     case 'anulacion_venta':
-      return listarSolicitudesPendientes();
+      return (await listarSolicitudesPendientes()).map(f => ({ ...f }));
     case 'anulacion_servicio':
-      return listarSolicitudesAnulacionServiciosPendientes();
+      return (await listarSolicitudesAnulacionServiciosPendientes()).map(f => ({ ...f }));
     case 'anulacion_cuenta':
-      return listarSolicitudesCuentasPendientes();
+      return (await listarSolicitudesCuentasPendientes()).map(f => ({ ...f }));
   }
 }
 
@@ -299,7 +301,12 @@ export async function ejecutarSolicitud(
         await ServiceService.processAnulacion(id, adminId, status);
       else
         await procesarAnulacionCuentaCanal(
-          { id_cuenta: fila.id_cuenta, solicitud_id: id, monto: Number(fila.monto), adminId },
+          {
+            id_cuenta: String(fila.id_cuenta),
+            solicitud_id: id,
+            monto: Number(fila.monto),
+            adminId
+          },
           decision === 'aprobar' ? 'confirmar' : 'rechazar'
         );
       return { id, estado: status };

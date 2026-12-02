@@ -3,18 +3,18 @@ import { withRoute } from '@/lib/api/withRoute';
 import { OrderService } from '@/modules/operacion';
 import { ValidationError } from '@/lib/errors/errors';
 
-export const DELETE = withRoute(
+export const DELETE = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'orders', action: 'delete' },
-  async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (_request: Request, { params }) => {
     const id = (await params).id;
     await OrderService.delete(id);
     return NextResponse.json({ success: true, message: 'Pedido eliminado correctamente' });
   }
 );
 
-export const PUT = withRoute(
+export const PUT = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'orders', action: 'write' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const { estado } = await request.json();
 

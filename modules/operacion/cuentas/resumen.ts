@@ -9,7 +9,10 @@ export type CuentaAnulacionRow = {
   approved_by_nombre: string | null;
 };
 
-export const buildFinancialSummary = (cuenta: any, solicitudes: CuentaAnulacionRow[]) => {
+export const buildFinancialSummary = (
+  cuenta: { total?: number | string | null } | null,
+  solicitudes: CuentaAnulacionRow[]
+) => {
   const totalActual = Number(cuenta?.total || 0);
   const totalAnuladoAprobado = solicitudes
     .filter(item => item.estado === 'aprobado')

@@ -7,7 +7,7 @@ import { ValidationError } from '@/lib/errors/errors';
 // GET: el handler ya limita a datos propios salvo para el administrador.
 export const GET = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (request: Request, { user }: { params: any; user: any }) => {
+  async (request: Request, { user }) => {
     const { searchParams } = new URL(request.url);
     const userIdInQuery = searchParams.get('userId');
     const isAdmin = user.role?.toLowerCase() === 'administrador';

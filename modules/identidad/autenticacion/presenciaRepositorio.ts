@@ -21,7 +21,17 @@ export interface PersonalPresencia {
  */
 export async function listarPersonalConPresencia(): Promise<PersonalPresencia[]> {
   try {
-    const rows = await query<any[]>(
+    const rows = await query<
+      {
+        id_usuario: string;
+        nombre: string;
+        apellido: string;
+        nick: string;
+        foto: string | null;
+        rol: string;
+        en_local: number | string;
+      }[]
+    >(
       `SELECT u.id_usuario, u.nombre, u.apellido, u.nick, u.foto, r.nombre AS rol,
               CASE WHEN EXISTS (
                 SELECT 1 FROM logins l
@@ -56,9 +66,10 @@ export async function listarPersonalConPresencia(): Promise<PersonalPresencia[]>
 export async function fijarPresenciaLocal(usuarioId: string, presente: boolean): Promise<void> {
   try {
     if (presente) {
-      const filas = await query<any[]>('SELECT id_login FROM logins WHERE usuario_id = ? LIMIT 1', [
-        usuarioId
-      ]);
+      const filas = await query<{ id_login: string }[]>(
+        'SELECT id_login FROM logins WHERE usuario_id = ? LIMIT 1',
+        [usuarioId]
+      );
       if (filas.length) {
         await query('UPDATE logins SET estado = 1, en_local = 1 WHERE usuario_id = ?', [usuarioId]);
         return;
@@ -82,7 +93,7 @@ export async function fijarPresenciaLocal(usuarioId: string, presente: boolean):
  */
 export async function fijarPresenciaDeTodoElPersonal(presente: boolean): Promise<number> {
   try {
-    const filas = await query<any[]>(
+    const filas = await query<{ id_usuario: string }[]>(
       `SELECT u.id_usuario FROM usuarios u
         INNER JOIN roles r ON r.id_rol = u.rol_id
        WHERE u.estado = 1 AND LOWER(BTRIM(r.nombre)) <> 'administrador'`

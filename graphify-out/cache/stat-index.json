@@ -1141,8 +1141,8 @@
   },
   "AGENTS.md": {
     "size": 14703,
-    "mtime_ns": 1795737237328484200,
-    "indexed_at_ns": 1795812570121933500,
+    "mtime_ns": 1795777223344098600,
+    "indexed_at_ns": 1795855705380957000,
     "word_count": 1849,
     "hashes": {
       "AGENTS.md": "eabbb81bd23b849f333891874d7c986210c2d3828d90ac0a70672a6dc56e0b06"
@@ -1150,8 +1150,8 @@
   },
   "API.md": {
     "size": 9522,
-    "mtime_ns": 1794703364916108300,
-    "indexed_at_ns": 1795812570126045100,
+    "mtime_ns": 1794792708544439200,
+    "indexed_at_ns": 1795855705388837900,
     "word_count": 1035,
     "hashes": {
       "API.md": "6caa0f56cf74fd7ba81b78998402d2cdd962c83fba1a6e032a46b9a798b591ab"
@@ -1159,8 +1159,8 @@
   },
   "ARCHITECTURE.md": {
     "size": 11937,
-    "mtime_ns": 1794703365006563500,
-    "indexed_at_ns": 1795812570129861100,
+    "mtime_ns": 1794792708544439200,
+    "indexed_at_ns": 1795855705394047000,
     "word_count": 1257,
     "hashes": {
       "ARCHITECTURE.md": "551a808fe4f01e2887667c29886cc0290ceab33d51148d7b2861e3027bfe567e"
@@ -1168,8 +1168,8 @@
   },
   "MONITORING.md": {
     "size": 4829,
-    "mtime_ns": 1794703365065258900,
-    "indexed_at_ns": 1795812570133498800,
+    "mtime_ns": 1794792708544439200,
+    "indexed_at_ns": 1795855705397858000,
     "word_count": 579,
     "hashes": {
       "MONITORING.md": "9efaceeed5b3c02f2007b5485ebb361f3fd12de7a4b72bffc89ee7b84b8317c9"
@@ -1177,8 +1177,8 @@
   },
   "README.md": {
     "size": 11447,
-    "mtime_ns": 1795736974039544800,
-    "indexed_at_ns": 1795812570136579500,
+    "mtime_ns": 1795777223344603600,
+    "indexed_at_ns": 1795855705400693000,
     "word_count": 1395,
     "hashes": {
       "README.md": "b8565ca4fc3bcb32560c8f0e98758cc7da80e594bf5e64ce3ba612af29d4affd"
@@ -1186,8 +1186,8 @@
   },
   "SQL_OPTIMIZATION.md": {
     "size": 3279,
-    "mtime_ns": 1794703365084892400,
-    "indexed_at_ns": 1795812570138971900,
+    "mtime_ns": 1794792708544439200,
+    "indexed_at_ns": 1795855705404027900,
     "word_count": 448,
     "hashes": {
       "SQL_OPTIMIZATION.md": "7884d3d58ed85ee02d965328cabec4bcc31b5f19d5c69fe8ce65815622a37617"
@@ -1267,1520 +1267,1520 @@
   },
   "app/access-denied/loading.tsx": {
     "size": 163,
-    "mtime_ns": 1791553208143241400,
-    "indexed_at_ns": 1795811665807607700,
+    "mtime_ns": 1791681429305797700,
+    "indexed_at_ns": 1795855685062668000,
     "word_count": 17
   },
   "app/access-denied/page.tsx": {
     "size": 168,
-    "mtime_ns": 1791035944390931100,
-    "indexed_at_ns": 1795811665872785000,
+    "mtime_ns": 1776664916154053300,
+    "indexed_at_ns": 1795855685064855300,
     "word_count": 15
   },
   "app/accounts/loading.tsx": {
-    "size": 158,
-    "mtime_ns": 1791035944392711800,
-    "indexed_at_ns": 1795811665972129000,
+    "size": 163,
+    "mtime_ns": 1786270598596138300,
+    "indexed_at_ns": 1795855685066587800,
     "word_count": 17
   },
   "app/accounts/new/loading.tsx": {
-    "size": 162,
-    "mtime_ns": 1791035944392711800,
-    "indexed_at_ns": 1795811666041941600,
+    "size": 167,
+    "mtime_ns": 1786270598597144300,
+    "indexed_at_ns": 1795855685068513200,
     "word_count": 17
   },
   "app/accounts/new/page.tsx": {
     "size": 6262,
-    "mtime_ns": 1794936864278033000,
-    "indexed_at_ns": 1795811666091493600,
+    "mtime_ns": 1794999379936379500,
+    "indexed_at_ns": 1795855685070362600,
     "word_count": 416
   },
   "app/accounts/page.tsx": {
     "size": 333,
-    "mtime_ns": 1792599412057976900,
-    "indexed_at_ns": 1795811666163873000,
+    "mtime_ns": 1792713675929130200,
+    "indexed_at_ns": 1795855685072249600,
     "word_count": 31
   },
   "app/advances/loading.tsx": {
-    "size": 158,
-    "mtime_ns": 1791035944394500200,
-    "indexed_at_ns": 1795811666213249500,
+    "size": 163,
+    "mtime_ns": 1786270598597144300,
+    "indexed_at_ns": 1795855685074638100,
     "word_count": 17
   },
   "app/advances/page.tsx": {
     "size": 6687,
-    "mtime_ns": 1794937942442435500,
-    "indexed_at_ns": 1795811666274752800,
+    "mtime_ns": 1794999379937382800,
+    "indexed_at_ns": 1795855685077252200,
     "word_count": 492
   },
   "app/api/accounts/[id]/charge-with-sale/route.ts": {
     "size": 1896,
-    "mtime_ns": 1792626949870421600,
-    "indexed_at_ns": 1795811666319803100,
+    "mtime_ns": 1792713675931131200,
+    "indexed_at_ns": 1795855685080450300,
     "word_count": 246
   },
   "app/api/accounts/[id]/charge/route.ts": {
     "size": 1070,
-    "mtime_ns": 1791320040631818400,
-    "indexed_at_ns": 1795811666363998700,
+    "mtime_ns": 1792713675932130700,
+    "indexed_at_ns": 1795855685082810100,
     "word_count": 116
   },
   "app/api/accounts/[id]/route.ts": {
     "size": 1885,
-    "mtime_ns": 1791226019571791100,
-    "indexed_at_ns": 1795811666392577600,
+    "mtime_ns": 1792713675932130700,
+    "indexed_at_ns": 1795855685087557900,
     "word_count": 250
   },
   "app/api/accounts/[id]/stop/route.ts": {
     "size": 504,
-    "mtime_ns": 1791226019573827000,
-    "indexed_at_ns": 1795811666439441100,
+    "mtime_ns": 1792713675933135100,
+    "indexed_at_ns": 1795855685089520400,
     "word_count": 64
   },
   "app/api/accounts/cancellation-request/route.ts": {
     "size": 664,
-    "mtime_ns": 1791202601014962600,
-    "indexed_at_ns": 1795811666476525700,
+    "mtime_ns": 1792713675934132500,
+    "indexed_at_ns": 1795855685091606200,
     "word_count": 80
   },
   "app/api/accounts/cancellation/route.ts": {
     "size": 1771,
-    "mtime_ns": 1791228147825426800,
-    "indexed_at_ns": 1795811666520662200,
+    "mtime_ns": 1792713675934132500,
+    "indexed_at_ns": 1795855685093695300,
     "word_count": 184
   },
   "app/api/accounts/process-cancellation/route.ts": {
     "size": 1132,
-    "mtime_ns": 1791225805055650600,
-    "indexed_at_ns": 1795811666567620600,
+    "mtime_ns": 1792713675935131200,
+    "indexed_at_ns": 1795855685095847400,
     "word_count": 117
   },
   "app/api/accounts/route.ts": {
     "size": 1175,
-    "mtime_ns": 1794591334702376900,
-    "indexed_at_ns": 1795811666602350700,
+    "mtime_ns": 1794792708545446600,
+    "indexed_at_ns": 1795855685098000600,
     "word_count": 137
   },
   "app/api/advances/[id]/route.ts": {
     "size": 1636,
-    "mtime_ns": 1792026229083406100,
-    "indexed_at_ns": 1795811666661332900,
+    "mtime_ns": 1792713675936130900,
+    "indexed_at_ns": 1795855685100575500,
     "word_count": 202
   },
   "app/api/advances/approve/route.ts": {
     "size": 1067,
-    "mtime_ns": 1794236988598290300,
-    "indexed_at_ns": 1795811666716466300,
+    "mtime_ns": 1792713675936130900,
+    "indexed_at_ns": 1795855685102873500,
     "word_count": 138
   },
   "app/api/advances/balances/route.ts": {
     "size": 962,
-    "mtime_ns": 1791202600973415700,
-    "indexed_at_ns": 1795811666789631300,
+    "mtime_ns": 1792713675937131900,
+    "indexed_at_ns": 1795855685104901200,
     "word_count": 120
   },
   "app/api/advances/by-dates/route.ts": {
     "size": 1022,
-    "mtime_ns": 1791093362813131600,
-    "indexed_at_ns": 1795811666830808800,
+    "mtime_ns": 1792713675938131600,
+    "indexed_at_ns": 1795855685110740100,
     "word_count": 118
   },
   "app/api/advances/max/route.ts": {
     "size": 1007,
-    "mtime_ns": 1794711151450414700,
-    "indexed_at_ns": 1795811666898700900,
+    "mtime_ns": 1794792708545446600,
+    "indexed_at_ns": 1795855685113471500,
     "word_count": 96
   },
   "app/api/advances/request-details/route.ts": {
     "size": 1100,
-    "mtime_ns": 1791202600974700400,
-    "indexed_at_ns": 1795811666937724300,
+    "mtime_ns": 1792713675939130400,
+    "indexed_at_ns": 1795855685115903400,
     "word_count": 129
   },
   "app/api/advances/requests/route.ts": {
     "size": 1035,
-    "mtime_ns": 1791984019452369100,
-    "indexed_at_ns": 1795811666978077200,
+    "mtime_ns": 1792713675939130400,
+    "indexed_at_ns": 1795855685118933500,
     "word_count": 126
   },
   "app/api/advances/route.ts": {
     "size": 2286,
-    "mtime_ns": 1792026228184429800,
-    "indexed_at_ns": 1795811667018933900,
+    "mtime_ns": 1792713675940131600,
+    "indexed_at_ns": 1795855685121429800,
     "word_count": 267
   },
   "app/api/advances/user/route.ts": {
     "size": 445,
-    "mtime_ns": 1791093362777070300,
-    "indexed_at_ns": 1795811667068653500,
+    "mtime_ns": 1792713675940131600,
+    "indexed_at_ns": 1795855685124161800,
     "word_count": 58
   },
   "app/api/attendance/[id]/detail/route.ts": {
     "size": 547,
-    "mtime_ns": 1791110913131862600,
-    "indexed_at_ns": 1795811667106140800,
+    "mtime_ns": 1792713675941131400,
+    "indexed_at_ns": 1795855685126986400,
     "word_count": 72
   },
   "app/api/attendance/bulk/route.ts": {
     "size": 727,
-    "mtime_ns": 1791110913122863700,
-    "indexed_at_ns": 1795811667138877100,
+    "mtime_ns": 1792713675941131400,
+    "indexed_at_ns": 1795855685129064500,
     "word_count": 86
   },
   "app/api/attendance/by-dates/route.ts": {
     "size": 1043,
-    "mtime_ns": 1791110913129863600,
-    "indexed_at_ns": 1795811667172971700,
+    "mtime_ns": 1791139769138115000,
+    "indexed_at_ns": 1795855685131275800,
     "word_count": 119
   },
   "app/api/attendance/qr/route.ts": {
     "size": 944,
-    "mtime_ns": 1791553642074821700,
-    "indexed_at_ns": 1795811667213281900,
+    "mtime_ns": 1791681429305797700,
+    "indexed_at_ns": 1795855685133366500,
     "word_count": 120
   },
   "app/api/attendance/ranking/route.ts": {
     "size": 1087,
-    "mtime_ns": 1791305758991034800,
-    "indexed_at_ns": 1795811667239700900,
+    "mtime_ns": 1791418345788403000,
+    "indexed_at_ns": 1795855685135371500,
     "word_count": 122
   },
   "app/api/attendance/register/route.ts": {
     "size": 821,
-    "mtime_ns": 1791553657824761000,
-    "indexed_at_ns": 1795811667284469800,
+    "mtime_ns": 1791681429306797700,
+    "indexed_at_ns": 1795855685137147400,
     "word_count": 89
   },
   "app/api/attendance/route.ts": {
     "size": 1385,
-    "mtime_ns": 1791110913113858100,
-    "indexed_at_ns": 1795811667323769800,
+    "mtime_ns": 1791139769140641300,
+    "indexed_at_ns": 1795855685138898400,
     "word_count": 172
   },
   "app/api/attendance/stats/route.ts": {
     "size": 342,
-    "mtime_ns": 1791110913123854100,
-    "indexed_at_ns": 1795811667352602300,
+    "mtime_ns": 1791139769141147500,
+    "indexed_at_ns": 1795855685141076800,
     "word_count": 39
   },
   "app/api/attendance/today/route.ts": {
     "size": 316,
-    "mtime_ns": 1791110913119857800,
-    "indexed_at_ns": 1795811667383527900,
+    "mtime_ns": 1792713675942131300,
+    "indexed_at_ns": 1795855685143118200,
     "word_count": 38
   },
   "app/api/attendance/user/route.ts": {
     "size": 712,
-    "mtime_ns": 1791110913125857700,
-    "indexed_at_ns": 1795811667434690200,
+    "mtime_ns": 1791139769141147500,
+    "indexed_at_ns": 1795855685144883300,
     "word_count": 86
   },
   "app/api/audit-logs/route.ts": {
     "size": 530,
-    "mtime_ns": 1791224836713966100,
-    "indexed_at_ns": 1795811667468469700,
+    "mtime_ns": 1791246578726930700,
+    "indexed_at_ns": 1795855685146687300,
     "word_count": 62
   },
   "app/api/auth/change-password/route.ts": {
     "size": 2172,
-    "mtime_ns": 1794123947492985000,
-    "indexed_at_ns": 1795811667503458000,
+    "mtime_ns": 1794122372896647800,
+    "indexed_at_ns": 1795855685148479700,
     "word_count": 245
   },
   "app/api/auth/check-session/route.ts": {
     "size": 418,
-    "mtime_ns": 1791226019427809300,
-    "indexed_at_ns": 1795811667540397300,
+    "mtime_ns": 1791246578726930700,
+    "indexed_at_ns": 1795855685150910400,
     "word_count": 54
   },
   "app/api/auth/check-users/route.ts": {
     "size": 312,
-    "mtime_ns": 1791226019431472000,
-    "indexed_at_ns": 1795811667582733700,
+    "mtime_ns": 1791246578726930700,
+    "indexed_at_ns": 1795855685153087200,
     "word_count": 38
   },
   "app/api/auth/check/route.ts": {
     "size": 313,
-    "mtime_ns": 1791035944459842400,
-    "indexed_at_ns": 1795811667618429600,
+    "mtime_ns": 1790135802520582900,
+    "indexed_at_ns": 1795855685155286100,
     "word_count": 47
   },
   "app/api/auth/login/route.ts": {
     "size": 2392,
-    "mtime_ns": 1795438961919182200,
-    "indexed_at_ns": 1795811667657195200,
+    "mtime_ns": 1795380330531286800,
+    "indexed_at_ns": 1795855685157173700,
     "word_count": 252
   },
   "app/api/auth/logout/route.ts": {
     "size": 1035,
-    "mtime_ns": 1794123947495307300,
-    "indexed_at_ns": 1795811667701183700,
+    "mtime_ns": 1794122372897648500,
+    "indexed_at_ns": 1795855685159064300,
     "word_count": 114
   },
   "app/api/auth/logs/route.ts": {
     "size": 637,
-    "mtime_ns": 1791553738691418900,
-    "indexed_at_ns": 1795811667735015800,
+    "mtime_ns": 1791681429307796700,
+    "indexed_at_ns": 1795855685161165500,
     "word_count": 69
   },
   "app/api/auth/me/route.ts": {
     "size": 1159,
-    "mtime_ns": 1793151048112265300,
-    "indexed_at_ns": 1795811667766688500,
+    "mtime_ns": 1793152004350305300,
+    "indexed_at_ns": 1795855685163651900,
     "word_count": 113
   },
   "app/api/auth/refresh/route.ts": {
     "size": 3094,
-    "mtime_ns": 1794123947496795100,
-    "indexed_at_ns": 1795811667799780200,
+    "mtime_ns": 1794122372899157200,
+    "indexed_at_ns": 1795855685165262400,
     "word_count": 314
   },
   "app/api/auth/register-first-user/route.ts": {
     "size": 354,
-    "mtime_ns": 1791226019446409400,
-    "indexed_at_ns": 1795811667837159400,
+    "mtime_ns": 1791246578728938100,
+    "indexed_at_ns": 1795855685166981100,
     "word_count": 40
   },
   "app/api/auth/reset-password/route.ts": {
     "size": 491,
-    "mtime_ns": 1795226443358963300,
-    "indexed_at_ns": 1795811667902793800,
+    "mtime_ns": 1795226948268918700,
+    "indexed_at_ns": 1795855685168975500,
     "word_count": 51
   },
   "app/api/bar/containers/confirm/route.ts": {
     "size": 909,
-    "mtime_ns": 1791553805838633900,
-    "indexed_at_ns": 1795811667935624600,
+    "mtime_ns": 1791681429308797700,
+    "indexed_at_ns": 1795855685170967000,
     "word_count": 109
   },
   "app/api/bar/containers/route.ts": {
     "size": 2360,
-    "mtime_ns": 1791574028290277700,
-    "indexed_at_ns": 1795811667968115400,
+    "mtime_ns": 1791681429308797700,
+    "indexed_at_ns": 1795855685173321000,
     "word_count": 249
   },
   "app/api/bar/containers/summary/route.ts": {
     "size": 483,
-    "mtime_ns": 1791553819858099100,
-    "indexed_at_ns": 1795811668008742900,
+    "mtime_ns": 1791681429309800300,
+    "indexed_at_ns": 1795855685175870800,
     "word_count": 52
   },
   "app/api/bar/movements/route.ts": {
     "size": 2307,
-    "mtime_ns": 1792513160969246600,
-    "indexed_at_ns": 1795811668039622700,
+    "mtime_ns": 1792713675943134900,
+    "indexed_at_ns": 1795855685178322000,
     "word_count": 285
   },
   "app/api/bar/reorder/route.ts": {
     "size": 892,
-    "mtime_ns": 1792759444366475100,
-    "indexed_at_ns": 1795811668083155800,
+    "mtime_ns": 1792731656376814900,
+    "indexed_at_ns": 1795855685180541200,
     "word_count": 106
   },
   "app/api/bar/route.ts": {
     "size": 1525,
-    "mtime_ns": 1792242208396474500,
-    "indexed_at_ns": 1795811668108941300,
+    "mtime_ns": 1792222815815544500,
+    "indexed_at_ns": 1795855685182544300,
     "word_count": 152
   },
   "app/api/bar/shots/route.ts": {
     "size": 316,
-    "mtime_ns": 1791226019465273900,
-    "indexed_at_ns": 1795811668113331700,
+    "mtime_ns": 1791246578729935500,
+    "indexed_at_ns": 1795855685184587800,
     "word_count": 38
   },
   "app/api/biometric/devices/[id]/credentials/route.ts": {
     "size": 1674,
-    "mtime_ns": 1791554028524199700,
-    "indexed_at_ns": 1795811668140265100,
+    "mtime_ns": 1791681429309800300,
+    "indexed_at_ns": 1795855685186983800,
     "word_count": 216
   },
   "app/api/biometric/devices/[id]/discover/route.ts": {
     "size": 851,
-    "mtime_ns": 1791553862833319500,
-    "indexed_at_ns": 1795811668192801400,
+    "mtime_ns": 1791681429309800300,
+    "indexed_at_ns": 1795855685189239800,
     "word_count": 110
   },
   "app/api/biometric/devices/[id]/poller/route.ts": {
     "size": 747,
-    "mtime_ns": 1791553867949310900,
-    "indexed_at_ns": 1795811668220771100,
+    "mtime_ns": 1791681429310797600,
+    "indexed_at_ns": 1795855685191345900,
     "word_count": 94
   },
   "app/api/biometric/devices/[id]/resync/route.ts": {
     "size": 367,
-    "mtime_ns": 1790951258368529900,
-    "indexed_at_ns": 1795811668251864200,
+    "mtime_ns": 1791139769144684600,
+    "indexed_at_ns": 1795855685193297500,
     "word_count": 53
   },
   "app/api/biometric/devices/[id]/route.ts": {
     "size": 680,
-    "mtime_ns": 1791553890371421100,
-    "indexed_at_ns": 1795811668269006700,
+    "mtime_ns": 1791681429310797600,
+    "indexed_at_ns": 1795855685195476200,
     "word_count": 89
   },
   "app/api/biometric/devices/[id]/snapshot/route.ts": {
     "size": 667,
-    "mtime_ns": 1791553878057327900,
-    "indexed_at_ns": 1795811668298311400,
+    "mtime_ns": 1791681429311799300,
+    "indexed_at_ns": 1795855685197400900,
     "word_count": 78
   },
   "app/api/biometric/devices/[id]/video/route.ts": {
     "size": 422,
-    "mtime_ns": 1791110456981245200,
-    "indexed_at_ns": 1795811668360781700,
+    "mtime_ns": 1791139769146196600,
+    "indexed_at_ns": 1795855685199223400,
     "word_count": 60
   },
   "app/api/biometric/devices/route.ts": {
     "size": 1238,
-    "mtime_ns": 1794674238480745300,
-    "indexed_at_ns": 1795811668386330400,
+    "mtime_ns": 1794792708546445200,
+    "indexed_at_ns": 1795855685202460400,
     "word_count": 142
   },
   "app/api/biometric/reception/route.ts": {
     "size": 1662,
-    "mtime_ns": 1794591369624830400,
-    "indexed_at_ns": 1795811668432507000,
+    "mtime_ns": 1794792708546445200,
+    "indexed_at_ns": 1795855685204562100,
     "word_count": 181
   },
   "app/api/biometric/records/[id]/photo/route.ts": {
     "size": 753,
-    "mtime_ns": 1791558560561191600,
-    "indexed_at_ns": 1795811668474800200,
+    "mtime_ns": 1792713675944132700,
+    "indexed_at_ns": 1795855685206807200,
     "word_count": 93
   },
   "app/api/biometric/records/poll/route.ts": {
     "size": 1113,
-    "mtime_ns": 1791558568186621300,
-    "indexed_at_ns": 1795811668504289800,
+    "mtime_ns": 1791681429312797100,
+    "indexed_at_ns": 1795855685208568400,
     "word_count": 139
   },
   "app/api/biometric/status/route.ts": {
     "size": 415,
-    "mtime_ns": 1791558580653634400,
-    "indexed_at_ns": 1795811668560911100,
+    "mtime_ns": 1791681429312797100,
+    "indexed_at_ns": 1795855685210115300,
     "word_count": 54
   },
   "app/api/biometrico/identificar/route.ts": {
     "size": 1683,
-    "mtime_ns": 1793528958199497400,
-    "indexed_at_ns": 1795811668595607800,
+    "mtime_ns": 1793656860311400100,
+    "indexed_at_ns": 1795855685211778200,
     "word_count": 201
   },
   "app/api/calendar/data/route.ts": {
     "size": 847,
-    "mtime_ns": 1791224836780253900,
-    "indexed_at_ns": 1795811668624324300,
+    "mtime_ns": 1791246578732441800,
+    "indexed_at_ns": 1795855685213539000,
     "word_count": 94
   },
   "app/api/calendar/route.ts": {
     "size": 652,
-    "mtime_ns": 1791224836783889000,
-    "indexed_at_ns": 1795811668656681600,
+    "mtime_ns": 1791246578732945000,
+    "indexed_at_ns": 1795855685219910400,
     "word_count": 76
   },
   "app/api/cash-register/bar-sales/route.ts": {
     "size": 1027,
-    "mtime_ns": 1795537396042482800,
-    "indexed_at_ns": 1795811668865579700,
+    "mtime_ns": 1795584201393177600,
+    "indexed_at_ns": 1795855685229862300,
     "word_count": 107
   },
   "app/api/cash-register/champagne-sales/route.ts": {
     "size": 1040,
-    "mtime_ns": 1795537396071767200,
-    "indexed_at_ns": 1795811668937551600,
+    "mtime_ns": 1795584201394176500,
+    "indexed_at_ns": 1795855685238389700,
     "word_count": 111
   },
   "app/api/cash-register/hostess-drinks/route.ts": {
     "size": 1040,
-    "mtime_ns": 1795537396091905400,
-    "indexed_at_ns": 1795811668962656900,
+    "mtime_ns": 1795584201394176500,
+    "indexed_at_ns": 1795855685242647100,
     "word_count": 107
   },
   "app/api/cash-register/sales-by-product/route.ts": {
     "size": 1032,
-    "mtime_ns": 1795537396111142200,
-    "indexed_at_ns": 1795811669005401900,
+    "mtime_ns": 1795584201394176500,
+    "indexed_at_ns": 1795855685247170000,
     "word_count": 107
   },
   "app/api/cash-register/stats/route.ts": {
     "size": 1297,
-    "mtime_ns": 1795556499398471300,
-    "indexed_at_ns": 1795811669051319300,
+    "mtime_ns": 1795584201394176500,
+    "indexed_at_ns": 1795855685249011500,
     "word_count": 125
   },
   "app/api/cashregister/[id]/route.ts": {
     "size": 893,
-    "mtime_ns": 1791226019497561300,
-    "indexed_at_ns": 1795811669132738800,
+    "mtime_ns": 1791246578732945000,
+    "indexed_at_ns": 1795855685250663500,
     "word_count": 119
   },
   "app/api/cashregister/[id]/whatsapp/route.ts": {
     "size": 3180,
-    "mtime_ns": 1792612647017438700,
-    "indexed_at_ns": 1795811669167533400,
+    "mtime_ns": 1791681429313799200,
+    "indexed_at_ns": 1795855685252517600,
     "word_count": 412
   },
   "app/api/cashregister/closing-pdf/route.ts": {
     "size": 1314,
-    "mtime_ns": 1791493963217364300,
-    "indexed_at_ns": 1795811669218340900,
+    "mtime_ns": 1792713675947131600,
+    "indexed_at_ns": 1795855685255048200,
     "word_count": 145
   },
   "app/api/cashregister/closing-request/route.ts": {
     "size": 1056,
-    "mtime_ns": 1791226019511211000,
-    "indexed_at_ns": 1795811669243777800,
+    "mtime_ns": 1792713675948132500,
+    "indexed_at_ns": 1795855685256838100,
     "word_count": 148
   },
   "app/api/cashregister/closing/resend/route.ts": {
     "size": 1219,
-    "mtime_ns": 1790628399218899200,
-    "indexed_at_ns": 1795811669271726800,
+    "mtime_ns": 1792713675949130800,
+    "indexed_at_ns": 1795855685259002100,
     "word_count": 147
   },
   "app/api/cashregister/closing/route.ts": {
     "size": 1843,
-    "mtime_ns": 1794253688418875500,
-    "indexed_at_ns": 1795811669307094800,
+    "mtime_ns": 1794363871367161700,
+    "indexed_at_ns": 1795855685261162600,
     "word_count": 226
   },
   "app/api/cashregister/pdf-report/route.ts": {
     "size": 2499,
-    "mtime_ns": 1794520376211661600,
-    "indexed_at_ns": 1795811669337268500,
+    "mtime_ns": 1794792708546445200,
+    "indexed_at_ns": 1795855685265424100,
     "word_count": 266
   },
   "app/api/cashregister/process-closing/route.ts": {
     "size": 1562,
-    "mtime_ns": 1791490319348287800,
-    "indexed_at_ns": 1795811669373539500,
+    "mtime_ns": 1792713675950131300,
+    "indexed_at_ns": 1795855685267621000,
     "word_count": 179
   },
   "app/api/cashregister/route.ts": {
     "size": 2600,
-    "mtime_ns": 1792618630738166200,
-    "indexed_at_ns": 1795811669414938000,
+    "mtime_ns": 1792713675950131300,
+    "indexed_at_ns": 1795855685271332900,
     "word_count": 317
   },
   "app/api/cashregister/status/route.ts": {
     "size": 1003,
-    "mtime_ns": 1791224836803829800,
-    "indexed_at_ns": 1795811669448466000,
+    "mtime_ns": 1791246578733949300,
+    "indexed_at_ns": 1795855685274642700,
     "word_count": 103
   },
   "app/api/cashregister/withdrawals/route.ts": {
     "size": 1288,
-    "mtime_ns": 1791226019504922500,
-    "indexed_at_ns": 1795811669476944500,
+    "mtime_ns": 1792713675951130800,
+    "indexed_at_ns": 1795855685285220700,
     "word_count": 147
   },
   "app/api/categories/[id]/route.ts": {
     "size": 2417,
-    "mtime_ns": 1791807030925614100,
-    "indexed_at_ns": 1795811669516036600,
+    "mtime_ns": 1791768737154681500,
+    "indexed_at_ns": 1795855685287875200,
     "word_count": 304
   },
   "app/api/categories/reorder/route.ts": {
     "size": 848,
-    "mtime_ns": 1791226019519534100,
-    "indexed_at_ns": 1795811669563093400,
+    "mtime_ns": 1791246578734950000,
+    "indexed_at_ns": 1795855685293202800,
     "word_count": 97
   },
   "app/api/categories/route.ts": {
     "size": 3731,
-    "mtime_ns": 1791807030926815000,
-    "indexed_at_ns": 1795811669593103200,
+    "mtime_ns": 1791768676824593000,
+    "indexed_at_ns": 1795855685300674700,
     "word_count": 443
   },
   "app/api/cleaning/route.ts": {
     "size": 1251,
-    "mtime_ns": 1791815766274781900,
-    "indexed_at_ns": 1795811669635007300,
+    "mtime_ns": 1792033677207762300,
+    "indexed_at_ns": 1795855685302629300,
     "word_count": 146
   },
   "app/api/clients/[id]/route.ts": {
     "size": 1657,
-    "mtime_ns": 1791225574386167200,
-    "indexed_at_ns": 1795811669690682100,
+    "mtime_ns": 1791246578735949100,
+    "indexed_at_ns": 1795855685304997700,
     "word_count": 218
   },
   "app/api/clients/history/route.ts": {
     "size": 586,
-    "mtime_ns": 1791225574393295300,
-    "indexed_at_ns": 1795811669734425800,
+    "mtime_ns": 1791246578736952100,
+    "indexed_at_ns": 1795855685307008700,
     "word_count": 72
   },
   "app/api/clients/prepaid/route.ts": {
     "size": 986,
-    "mtime_ns": 1791225574395306400,
-    "indexed_at_ns": 1795811669768378000,
+    "mtime_ns": 1792713675951130800,
+    "indexed_at_ns": 1795855685308811500,
     "word_count": 110
   },
   "app/api/clients/return/approve/route.ts": {
     "size": 1361,
-    "mtime_ns": 1792694103973656900,
-    "indexed_at_ns": 1795811669811027100,
+    "mtime_ns": 1792713675952132100,
+    "indexed_at_ns": 1795855685310896800,
     "word_count": 147
   },
   "app/api/clients/return/reminder/route.ts": {
     "size": 2371,
-    "mtime_ns": 1791228148024433500,
-    "indexed_at_ns": 1795811669836249200,
+    "mtime_ns": 1792713675952132100,
+    "indexed_at_ns": 1795855685312870300,
     "word_count": 253
   },
   "app/api/clients/return/requests/route.ts": {
     "size": 663,
-    "mtime_ns": 1791202600994736900,
-    "indexed_at_ns": 1795811669870764900,
+    "mtime_ns": 1792713675953131200,
+    "indexed_at_ns": 1795855685314954700,
     "word_count": 86
   },
   "app/api/clients/return/route.ts": {
     "size": 1151,
-    "mtime_ns": 1791225574386167200,
-    "indexed_at_ns": 1795811669905113000,
+    "mtime_ns": 1792713675953131200,
+    "indexed_at_ns": 1795855685316959800,
     "word_count": 134
   },
   "app/api/clients/route.ts": {
     "size": 2783,
-    "mtime_ns": 1791225574397297900,
-    "indexed_at_ns": 1795811669935827300,
+    "mtime_ns": 1791246578737456500,
+    "indexed_at_ns": 1795855685319006400,
     "word_count": 335
   },
   "app/api/code/current/route.ts": {
     "size": 1164,
-    "mtime_ns": 1791227020741266300,
-    "indexed_at_ns": 1795811669978913800,
+    "mtime_ns": 1792713675954133200,
+    "indexed_at_ns": 1795855685322377800,
     "word_count": 137
   },
   "app/api/commissions/[id]/details/route.ts": {
     "size": 594,
-    "mtime_ns": 1791226019542566700,
-    "indexed_at_ns": 1795811670051340600,
+    "mtime_ns": 1791246578738461800,
+    "indexed_at_ns": 1795855685325693200,
     "word_count": 79
   },
   "app/api/commissions/[id]/route.ts": {
     "size": 890,
-    "mtime_ns": 1791226019546110000,
-    "indexed_at_ns": 1795811670083982400,
+    "mtime_ns": 1791246578738461800,
+    "indexed_at_ns": 1795855685328011400,
     "word_count": 118
   },
   "app/api/commissions/route.ts": {
     "size": 1093,
-    "mtime_ns": 1791226019549141000,
-    "indexed_at_ns": 1795811670126800100,
+    "mtime_ns": 1791246578738461800,
+    "indexed_at_ns": 1795855685335378800,
     "word_count": 131
   },
   "app/api/commissions/user/route.ts": {
     "size": 1752,
-    "mtime_ns": 1791226019553191800,
-    "indexed_at_ns": 1795811670174081700,
+    "mtime_ns": 1791246578739460700,
+    "indexed_at_ns": 1795855685337685800,
     "word_count": 215
   },
   "app/api/configurations/route.ts": {
     "size": 3612,
-    "mtime_ns": 1791202600998224000,
-    "indexed_at_ns": 1795811670204600100,
+    "mtime_ns": 1791179979022705900,
+    "indexed_at_ns": 1795855685339985800,
     "word_count": 404
   },
   "app/api/cron/check-timers/route.ts": {
     "size": 2176,
-    "mtime_ns": 1792242208396474500,
-    "indexed_at_ns": 1795811670257378200,
+    "mtime_ns": 1792234027754111700,
+    "indexed_at_ns": 1795855685343678400,
     "word_count": 273
   },
   "app/api/csp-violation/route.ts": {
     "size": 1497,
-    "mtime_ns": 1791202601000962700,
-    "indexed_at_ns": 1795811670292042400,
+    "mtime_ns": 1791179979038755800,
+    "indexed_at_ns": 1795855685347329000,
     "word_count": 144
   },
   "app/api/dashboard/composite/route.ts": {
     "size": 1130,
-    "mtime_ns": 1795622339177476900,
-    "indexed_at_ns": 1795811670334339400,
+    "mtime_ns": 1795601763181479000,
+    "indexed_at_ns": 1795855685365543900,
     "word_count": 107
   },
   "app/api/error-logs/route.ts": {
     "size": 677,
-    "mtime_ns": 1791224836881387000,
-    "indexed_at_ns": 1795811670386554300,
+    "mtime_ns": 1791246578741972000,
+    "indexed_at_ns": 1795855685368854700,
     "word_count": 89
   },
   "app/api/events/detail/[id]/route.ts": {
     "size": 1332,
-    "mtime_ns": 1791381773194938300,
-    "indexed_at_ns": 1795811670429567800,
+    "mtime_ns": 1791418345790402100,
+    "indexed_at_ns": 1795855685372843700,
     "word_count": 169
   },
   "app/api/events/stats/route.ts": {
     "size": 428,
-    "mtime_ns": 1791224836887202200,
-    "indexed_at_ns": 1795811670468463800,
+    "mtime_ns": 1791246578742979800,
+    "indexed_at_ns": 1795855685407926100,
     "word_count": 58
   },
   "app/api/events/user/route.ts": {
     "size": 655,
-    "mtime_ns": 1791224836887202200,
-    "indexed_at_ns": 1795811670495954600,
+    "mtime_ns": 1791246578742979800,
+    "indexed_at_ns": 1795855685416189700,
     "word_count": 81
   },
   "app/api/gratifications/[id]/route.ts": {
     "size": 1370,
-    "mtime_ns": 1791226019596548900,
-    "indexed_at_ns": 1795811670525962800,
+    "mtime_ns": 1792713675954133200,
+    "indexed_at_ns": 1795855685427388700,
     "word_count": 188
   },
   "app/api/gratifications/approve/route.ts": {
     "size": 876,
-    "mtime_ns": 1791226019600571300,
-    "indexed_at_ns": 1795811670590471700,
+    "mtime_ns": 1792713675955142200,
+    "indexed_at_ns": 1795855685429425700,
     "word_count": 93
   },
   "app/api/gratifications/me/route.ts": {
     "size": 433,
-    "mtime_ns": 1791226019604101300,
-    "indexed_at_ns": 1795811670621689600,
+    "mtime_ns": 1792713675955142200,
+    "indexed_at_ns": 1795855685431267800,
     "word_count": 58
   },
   "app/api/gratifications/request-details/route.ts": {
     "size": 609,
-    "mtime_ns": 1791226019609213500,
-    "indexed_at_ns": 1795811670648535600,
+    "mtime_ns": 1792713675956139300,
+    "indexed_at_ns": 1795855685433253200,
     "word_count": 66
   },
   "app/api/gratifications/route.ts": {
     "size": 2605,
-    "mtime_ns": 1794714216384459800,
-    "indexed_at_ns": 1795811670679887700,
+    "mtime_ns": 1794792708547447300,
+    "indexed_at_ns": 1795855685435413100,
     "word_count": 309
   },
   "app/api/health/route.ts": {
     "size": 291,
-    "mtime_ns": 1791202601017351400,
-    "indexed_at_ns": 1795811670713543900,
+    "mtime_ns": 1791196647089317100,
+    "indexed_at_ns": 1795855685437224200,
     "word_count": 33
   },
   "app/api/hostesses/[id]/release/route.ts": {
     "size": 1002,
-    "mtime_ns": 1794711151451407200,
-    "indexed_at_ns": 1795811670752505900,
+    "mtime_ns": 1794792708547447300,
+    "indexed_at_ns": 1795855685439199600,
     "word_count": 111
   },
   "app/api/hostesses/[id]/status/route.ts": {
     "size": 540,
-    "mtime_ns": 1791226019381962500,
-    "indexed_at_ns": 1795811670788256400,
+    "mtime_ns": 1792713675957142700,
+    "indexed_at_ns": 1795855685441163900,
     "word_count": 73
   },
   "app/api/hostesses/available/route.ts": {
     "size": 317,
-    "mtime_ns": 1791226019384020000,
-    "indexed_at_ns": 1795811670829268600,
+    "mtime_ns": 1792713675957142700,
+    "indexed_at_ns": 1795855685442843900,
     "word_count": 38
   },
   "app/api/hostesses/route.ts": {
     "size": 391,
-    "mtime_ns": 1792694104658385500,
-    "indexed_at_ns": 1795811670855442200,
+    "mtime_ns": 1792713675958139500,
+    "indexed_at_ns": 1795855685444371800,
     "word_count": 49
   },
   "app/api/images/products/[filename]/route.ts": {
     "size": 2661,
-    "mtime_ns": 1791293558531201300,
-    "indexed_at_ns": 1795811670891866300,
+    "mtime_ns": 1791418345790402100,
+    "indexed_at_ns": 1795855685449217000,
     "word_count": 286
   },
   "app/api/images/users/[filename]/route.ts": {
     "size": 1351,
-    "mtime_ns": 1791807030927814100,
-    "indexed_at_ns": 1795811670940452000,
+    "mtime_ns": 1791747079998949100,
+    "indexed_at_ns": 1795855685455341600,
     "word_count": 155
   },
   "app/api/kiosk/attendance/challenge/route.ts": {
     "size": 1357,
-    "mtime_ns": 1791202601024918500,
-    "indexed_at_ns": 1795811670979824000,
+    "mtime_ns": 1791179727563630900,
+    "indexed_at_ns": 1795855685457758400,
     "word_count": 180
   },
   "app/api/kiosk/board/route.ts": {
     "size": 2338,
-    "mtime_ns": 1792308893606916100,
-    "indexed_at_ns": 1795811671012080900,
+    "mtime_ns": 1792290794369897200,
+    "indexed_at_ns": 1795855685460114600,
     "word_count": 270
   },
   "app/api/kiosk/devices/[id]/route.ts": {
     "size": 430,
-    "mtime_ns": 1791110456943188100,
-    "indexed_at_ns": 1795811671052636100,
+    "mtime_ns": 1791139769151239000,
+    "indexed_at_ns": 1795855685462232000,
     "word_count": 60
   },
   "app/api/kiosk/devices/route.ts": {
     "size": 366,
-    "mtime_ns": 1791110456940137600,
-    "indexed_at_ns": 1795811671077436700,
+    "mtime_ns": 1791139769151239000,
+    "indexed_at_ns": 1795855685464244000,
     "word_count": 50
   },
   "app/api/kiosk/session/route.ts": {
     "size": 2628,
-    "mtime_ns": 1791110456941136300,
-    "indexed_at_ns": 1795811671094261700,
+    "mtime_ns": 1791139769152244200,
+    "indexed_at_ns": 1795855685485456800,
     "word_count": 278
   },
   "app/api/mcp/admin/requests/route.ts": {
     "size": 2170,
-    "mtime_ns": 1791311422138246600,
-    "indexed_at_ns": 1795811671126879300,
+    "mtime_ns": 1792713675958139500,
+    "indexed_at_ns": 1795855685487883400,
     "word_count": 221
   },
   "app/api/mcp/admin/session/route.ts": {
     "size": 362,
-    "mtime_ns": 1791311422077662700,
-    "indexed_at_ns": 1795811671172526800,
+    "mtime_ns": 1791418345790402100,
+    "indexed_at_ns": 1795855685492530600,
     "word_count": 46
   },
   "app/api/meals/route.ts": {
     "size": 3071,
-    "mtime_ns": 1795091554788061000,
-    "indexed_at_ns": 1795811671203685900,
+    "mtime_ns": 1795049101054212600,
+    "indexed_at_ns": 1795855685497285700,
     "word_count": 365
   },
   "app/api/meals/rule/route.ts": {
     "size": 870,
-    "mtime_ns": 1792457726638973500,
-    "indexed_at_ns": 1795811671249071800,
+    "mtime_ns": 1792713675960140000,
+    "indexed_at_ns": 1795855685505770700,
     "word_count": 96
   },
   "app/api/monitoring/slow-queries/route.ts": {
     "size": 1291,
-    "mtime_ns": 1791226019626574800,
-    "indexed_at_ns": 1795811671276911100,
+    "mtime_ns": 1791246578745488400,
+    "indexed_at_ns": 1795855685507755200,
     "word_count": 154
   },
   "app/api/notifications/assistance/accept/route.ts": {
     "size": 934,
-    "mtime_ns": 1791224836918690900,
-    "indexed_at_ns": 1795811671323633600,
+    "mtime_ns": 1791246578745488400,
+    "indexed_at_ns": 1795855685509376000,
     "word_count": 105
   },
   "app/api/notifications/assistance/route.ts": {
     "size": 1234,
-    "mtime_ns": 1791224836921139400,
-    "indexed_at_ns": 1795811671371232900,
+    "mtime_ns": 1791246578745488400,
+    "indexed_at_ns": 1795855685510985400,
     "word_count": 131
   },
   "app/api/notifications/kiosk/route.ts": {
     "size": 1808,
-    "mtime_ns": 1792612647602219200,
-    "indexed_at_ns": 1795811671404187400,
+    "mtime_ns": 1792713675960140000,
+    "indexed_at_ns": 1795855685512804100,
     "word_count": 237
   },
   "app/api/notifications/pending-count/route.ts": {
     "size": 465,
-    "mtime_ns": 1791224836927274400,
-    "indexed_at_ns": 1795811671429289700,
+    "mtime_ns": 1791246578746487800,
+    "indexed_at_ns": 1795855685515346400,
     "word_count": 59
   },
   "app/api/notifications/pending/route.ts": {
     "size": 476,
-    "mtime_ns": 1791224836932000400,
-    "indexed_at_ns": 1795811671455131900,
+    "mtime_ns": 1791246578746487800,
+    "indexed_at_ns": 1795855685517942300,
     "word_count": 59
   },
   "app/api/notifications/route.ts": {
     "size": 1820,
-    "mtime_ns": 1792158249067175300,
-    "indexed_at_ns": 1795811671478741200,
+    "mtime_ns": 1792199573746659900,
+    "indexed_at_ns": 1795855685519907600,
     "word_count": 216
   },
   "app/api/notifications/sse/route.ts": {
     "size": 361,
-    "mtime_ns": 1793151048113527100,
-    "indexed_at_ns": 1795811671503673000,
+    "mtime_ns": 1793152004351991300,
+    "indexed_at_ns": 1795855685521587000,
     "word_count": 48
   },
   "app/api/orders/[id]/baucher/route.ts": {
     "size": 2342,
-    "mtime_ns": 1793151048114951100,
-    "indexed_at_ns": 1795811671538004600,
+    "mtime_ns": 1793152004351991300,
+    "indexed_at_ns": 1795855685523550900,
     "word_count": 308
   },
   "app/api/orders/[id]/route.ts": {
     "size": 1079,
-    "mtime_ns": 1791226019637442000,
-    "indexed_at_ns": 1795811671569015100,
+    "mtime_ns": 1791246578746487800,
+    "indexed_at_ns": 1795855685525457300,
     "word_count": 142
   },
   "app/api/orders/check-active-room/route.ts": {
     "size": 748,
-    "mtime_ns": 1791202601032612400,
-    "indexed_at_ns": 1795811671618310400,
+    "mtime_ns": 1791180619807602500,
+    "indexed_at_ns": 1795855685532917100,
     "word_count": 77
   },
   "app/api/orders/detail/route.ts": {
     "size": 518,
-    "mtime_ns": 1791226019640256500,
-    "indexed_at_ns": 1795811671656887700,
+    "mtime_ns": 1791246578747488300,
+    "indexed_at_ns": 1795855685537365300,
     "word_count": 66
   },
   "app/api/orders/route.ts": {
     "size": 1500,
-    "mtime_ns": 1791226019643960100,
-    "indexed_at_ns": 1795811671690062300,
+    "mtime_ns": 1791246578747992900,
+    "indexed_at_ns": 1795855685539997200,
     "word_count": 189
   },
   "app/api/orders/sse/route.ts": {
     "size": 380,
-    "mtime_ns": 1793151048116966400,
-    "indexed_at_ns": 1795811671727183000,
+    "mtime_ns": 1793152004352997800,
+    "indexed_at_ns": 1795855685541905200,
     "word_count": 45
   },
   "app/api/orders/user/route.ts": {
     "size": 432,
-    "mtime_ns": 1791226019648426700,
-    "indexed_at_ns": 1795811671751325500,
+    "mtime_ns": 1791246578747992900,
+    "indexed_at_ns": 1795855685543842100,
     "word_count": 58
   },
   "app/api/overtime/by-dates/route.ts": {
     "size": 1070,
-    "mtime_ns": 1791075621395075000,
-    "indexed_at_ns": 1795811671777647300,
+    "mtime_ns": 1791139769153252600,
+    "indexed_at_ns": 1795855685545718500,
     "word_count": 122
   },
   "app/api/overtime/route.ts": {
     "size": 1437,
-    "mtime_ns": 1791075621360396000,
-    "indexed_at_ns": 1795811671818535200,
+    "mtime_ns": 1791139769153252600,
+    "indexed_at_ns": 1795855685547535500,
     "word_count": 183
   },
   "app/api/overtime/user/route.ts": {
     "size": 449,
-    "mtime_ns": 1791075621375981600,
-    "indexed_at_ns": 1795811671864174200,
+    "mtime_ns": 1791139769153252600,
+    "indexed_at_ns": 1795855685549145500,
     "word_count": 58
   },
   "app/api/payroll/route.ts": {
     "size": 1742,
-    "mtime_ns": 1792816156514964400,
-    "indexed_at_ns": 1795811671893383300,
+    "mtime_ns": 1792819458903276500,
+    "indexed_at_ns": 1795855685551153900,
     "word_count": 224
   },
   "app/api/permissions/[id]/route.ts": {
     "size": 1416,
-    "mtime_ns": 1794591356509663000,
-    "indexed_at_ns": 1795811671924102000,
+    "mtime_ns": 1794792708548445200,
+    "indexed_at_ns": 1795855685553028000,
     "word_count": 169
   },
   "app/api/permissions/invalidate-cache/route.ts": {
     "size": 758,
-    "mtime_ns": 1790267879908696800,
-    "indexed_at_ns": 1795811671967995300,
+    "mtime_ns": 1791179546936922500,
+    "indexed_at_ns": 1795855685555040700,
     "word_count": 92
   },
   "app/api/permissions/route.ts": {
     "size": 1102,
-    "mtime_ns": 1794591347181441400,
-    "indexed_at_ns": 1795811672032215300,
+    "mtime_ns": 1794792708548445200,
+    "indexed_at_ns": 1795855685557409700,
     "word_count": 129
   },
   "app/api/permissions/setup-cashier/route.ts": {
     "size": 4259,
-    "mtime_ns": 1791202601034147500,
-    "indexed_at_ns": 1795811672077065600,
+    "mtime_ns": 1792713675961138900,
+    "indexed_at_ns": 1795855685559278900,
     "word_count": 572
   },
   "app/api/ping/route.ts": {
     "size": 522,
-    "mtime_ns": 1791305125765674600,
-    "indexed_at_ns": 1795811672113214600,
+    "mtime_ns": 1791418345791910000,
+    "indexed_at_ns": 1795855685562517100,
     "word_count": 60
   },
   "app/api/products/[id]/route.ts": {
     "size": 2094,
-    "mtime_ns": 1795702669936802300,
-    "indexed_at_ns": 1795811672149189700,
+    "mtime_ns": 1795679374859650300,
+    "indexed_at_ns": 1795855685564854000,
     "word_count": 243
   },
   "app/api/products/[id]/tiers/route.ts": {
     "size": 922,
-    "mtime_ns": 1792815991963992300,
-    "indexed_at_ns": 1795811672185665300,
+    "mtime_ns": 1792819458903784200,
+    "indexed_at_ns": 1795855685567201200,
     "word_count": 123
   },
   "app/api/products/expired/route.ts": {
     "size": 1757,
-    "mtime_ns": 1793998502433361000,
-    "indexed_at_ns": 1795811672219271400,
+    "mtime_ns": 1794080701766541600,
+    "indexed_at_ns": 1795855685571374900,
     "word_count": 215
   },
   "app/api/products/for-sale/route.ts": {
     "size": 906,
-    "mtime_ns": 1792455920036224800,
-    "indexed_at_ns": 1795811672269761300,
+    "mtime_ns": 1792713675961138900,
+    "indexed_at_ns": 1795855685574151400,
     "word_count": 84
   },
   "app/api/products/presentations/route.ts": {
     "size": 6577,
-    "mtime_ns": 1795712571672008300,
-    "indexed_at_ns": 1795811672283382200,
+    "mtime_ns": 1795777223345611900,
+    "indexed_at_ns": 1795855685577074900,
     "word_count": 690
   },
   "app/api/products/reorder/route.ts": {
     "size": 782,
-    "mtime_ns": 1791226019681764500,
-    "indexed_at_ns": 1795811672324758800,
+    "mtime_ns": 1791246578749999700,
+    "indexed_at_ns": 1795855685580337300,
     "word_count": 89
   },
   "app/api/products/route.ts": {
     "size": 7510,
-    "mtime_ns": 1795702669937818200,
-    "indexed_at_ns": 1795811672377812800,
+    "mtime_ns": 1795679374857642900,
+    "indexed_at_ns": 1795855685583426800,
     "word_count": 857
   },
   "app/api/products/stock-reconciliation/route.ts": {
     "size": 1375,
-    "mtime_ns": 1795622339177476900,
-    "indexed_at_ns": 1795811672388338800,
+    "mtime_ns": 1795601763231929800,
+    "indexed_at_ns": 1795855685586199400,
     "word_count": 142
   },
   "app/api/products/units/printed/route.ts": {
     "size": 783,
-    "mtime_ns": 1791202601039233200,
-    "indexed_at_ns": 1795811672429743400,
+    "mtime_ns": 1791166356940748900,
+    "indexed_at_ns": 1795855685588272200,
     "word_count": 93
   },
   "app/api/products/units/route.ts": {
     "size": 3123,
-    "mtime_ns": 1794503591435430200,
-    "indexed_at_ns": 1795811672483214700,
+    "mtime_ns": 1794792708549448200,
+    "indexed_at_ns": 1795855685590646400,
     "word_count": 368
   },
   "app/api/public/users/route.ts": {
     "size": 1281,
-    "mtime_ns": 1792612647637311900,
-    "indexed_at_ns": 1795811672518318900,
+    "mtime_ns": 1792713675963139300,
+    "indexed_at_ns": 1795855685592914600,
     "word_count": 200
   },
   "app/api/purchases/[id]/codes/route.ts": {
     "size": 465,
-    "mtime_ns": 1795014516586323700,
-    "indexed_at_ns": 1795811672557801700,
+    "mtime_ns": 1794999380286470200,
+    "indexed_at_ns": 1795855685594834100,
     "word_count": 66
   },
   "app/api/purchases/catalog/route.ts": {
     "size": 354,
-    "mtime_ns": 1791548365591063100,
-    "indexed_at_ns": 1795811672597982300,
+    "mtime_ns": 1791681429315796700,
+    "indexed_at_ns": 1795855685596900800,
     "word_count": 46
   },
   "app/api/purchases/replenishment/route.ts": {
     "size": 319,
-    "mtime_ns": 1792242208396474500,
-    "indexed_at_ns": 1795811672653379300,
+    "mtime_ns": 1792234027754111700,
+    "indexed_at_ns": 1795855685598745500,
     "word_count": 41
   },
   "app/api/purchases/route.ts": {
     "size": 1119,
-    "mtime_ns": 1791548182543231500,
-    "indexed_at_ns": 1795811672685144200,
+    "mtime_ns": 1791681429315796700,
+    "indexed_at_ns": 1795855685600674500,
     "word_count": 128
   },
   "app/api/quinchos/[id]/route.ts": {
     "size": 727,
-    "mtime_ns": 1792759444366475100,
-    "indexed_at_ns": 1795811672747613300,
+    "mtime_ns": 1792745053983119400,
+    "indexed_at_ns": 1795855685602900300,
     "word_count": 86
   },
   "app/api/quinchos/route.ts": {
     "size": 1154,
-    "mtime_ns": 1792759444366475100,
-    "indexed_at_ns": 1795811672790949100,
+    "mtime_ns": 1792745731613005700,
+    "indexed_at_ns": 1795855685605361100,
     "word_count": 134
   },
   "app/api/reports/cash-register/route.ts": {
     "size": 573,
-    "mtime_ns": 1791224867339869900,
-    "indexed_at_ns": 1795811672823075800,
+    "mtime_ns": 1791246578750997900,
+    "indexed_at_ns": 1795855685610681700,
     "word_count": 64
   },
   "app/api/reports/commissions/route.ts": {
     "size": 583,
-    "mtime_ns": 1791224867320899400,
-    "indexed_at_ns": 1795811672860128000,
+    "mtime_ns": 1791246578750997900,
+    "indexed_at_ns": 1795855685613329900,
     "word_count": 64
   },
   "app/api/reports/sales/route.ts": {
     "size": 566,
-    "mtime_ns": 1791224867298233500,
-    "indexed_at_ns": 1795811672899582800,
+    "mtime_ns": 1791246578750997900,
+    "indexed_at_ns": 1795855685615089000,
     "word_count": 64
   },
   "app/api/reviews/route.ts": {
     "size": 1265,
-    "mtime_ns": 1794123947497800700,
-    "indexed_at_ns": 1795811672948525300,
+    "mtime_ns": 1794122372899157200,
+    "indexed_at_ns": 1795855685616763300,
     "word_count": 141
   },
   "app/api/roles/[id]/permissions/route.ts": {
     "size": 941,
-    "mtime_ns": 1791202601054183900,
-    "indexed_at_ns": 1795811673013477300,
+    "mtime_ns": 1791179546893787100,
+    "indexed_at_ns": 1795855685619194500,
     "word_count": 118
   },
   "app/api/roles/[id]/route.ts": {
     "size": 3925,
-    "mtime_ns": 1792181199371983400,
-    "indexed_at_ns": 1795811673044661100,
+    "mtime_ns": 1792199573746659900,
+    "indexed_at_ns": 1795855685621437100,
     "word_count": 498
   },
   "app/api/roles/[id]/users/route.ts": {
     "size": 419,
-    "mtime_ns": 1791226019711602400,
-    "indexed_at_ns": 1795811673135117200,
+    "mtime_ns": 1791246578752502200,
+    "indexed_at_ns": 1795855685623795600,
     "word_count": 56
   },
   "app/api/roles/admin/permissions/route.ts": {
     "size": 313,
-    "mtime_ns": 1791226019713848000,
-    "indexed_at_ns": 1795811673173413100,
+    "mtime_ns": 1791246578752502200,
+    "indexed_at_ns": 1795855685625701800,
     "word_count": 38
   },
   "app/api/roles/route.ts": {
     "size": 916,
-    "mtime_ns": 1792173099782711000,
-    "indexed_at_ns": 1795811673211951000,
+    "mtime_ns": 1792199573747658100,
+    "indexed_at_ns": 1795855685627534100,
     "word_count": 114
   },
   "app/api/roles/setup/route.ts": {
     "size": 1658,
-    "mtime_ns": 1791226019719853300,
-    "indexed_at_ns": 1795811673249649500,
+    "mtime_ns": 1791246578753035600,
+    "indexed_at_ns": 1795855685629496200,
     "word_count": 225
   },
   "app/api/rooms/[id]/route.ts": {
     "size": 1625,
-    "mtime_ns": 1791226019721883100,
-    "indexed_at_ns": 1795811673292033900,
+    "mtime_ns": 1791246578753035600,
+    "indexed_at_ns": 1795855685631485400,
     "word_count": 228
   },
   "app/api/rooms/reorder/route.ts": {
     "size": 444,
-    "mtime_ns": 1791226019723884400,
-    "indexed_at_ns": 1795811673343117400,
+    "mtime_ns": 1791246578754041500,
+    "indexed_at_ns": 1795855685633248800,
     "word_count": 55
   },
   "app/api/rooms/route.ts": {
     "size": 3108,
-    "mtime_ns": 1791226019727466300,
-    "indexed_at_ns": 1795811673368016800,
+    "mtime_ns": 1791246578754041500,
+    "indexed_at_ns": 1795855685634930100,
     "word_count": 378
   },
   "app/api/sales/[id]/baucher/route.ts": {
     "size": 2317,
-    "mtime_ns": 1793977496805383200,
-    "indexed_at_ns": 1795811673422947800,
+    "mtime_ns": 1794080701766541600,
+    "indexed_at_ns": 1795855685636757100,
     "word_count": 307
   },
   "app/api/sales/[id]/route.ts": {
     "size": 1833,
-    "mtime_ns": 1792184765586954400,
-    "indexed_at_ns": 1795811673467524000,
+    "mtime_ns": 1792199573747658100,
+    "indexed_at_ns": 1795855685638530300,
     "word_count": 243
   },
   "app/api/sales/cancellation-request/route.ts": {
     "size": 872,
-    "mtime_ns": 1791202601099451100,
-    "indexed_at_ns": 1795811673514612900,
+    "mtime_ns": 1792713675963139300,
+    "indexed_at_ns": 1795855685641122800,
     "word_count": 102
   },
   "app/api/sales/cancellation/route.ts": {
     "size": 2730,
-    "mtime_ns": 1794236988601477800,
-    "indexed_at_ns": 1795811673566572200,
+    "mtime_ns": 1792713675963139300,
+    "indexed_at_ns": 1795855685642879300,
     "word_count": 278
   },
   "app/api/sales/process-cancellation/route.ts": {
     "size": 1112,
-    "mtime_ns": 1794236988602906200,
-    "indexed_at_ns": 1795811673614685200,
+    "mtime_ns": 1792713675964139000,
+    "indexed_at_ns": 1795855685644635700,
     "word_count": 117
   },
   "app/api/sales/route.ts": {
     "size": 2027,
-    "mtime_ns": 1792816156567012300,
-    "indexed_at_ns": 1795811673674362400,
+    "mtime_ns": 1792819458904289400,
+    "indexed_at_ns": 1795855685646401100,
     "word_count": 251
   },
   "app/api/sales/stats/route.ts": {
     "size": 650,
-    "mtime_ns": 1791224837037769900,
-    "indexed_at_ns": 1795811673748195600,
+    "mtime_ns": 1791246578755040800,
+    "indexed_at_ns": 1795855685648484400,
     "word_count": 71
   },
   "app/api/service-requests/[id]/approve/route.ts": {
     "size": 1127,
-    "mtime_ns": 1794674315826686300,
-    "indexed_at_ns": 1795811673799386800,
+    "mtime_ns": 1794792708549448200,
+    "indexed_at_ns": 1795855685651438100,
     "word_count": 116
   },
   "app/api/service-requests/[id]/reject/route.ts": {
     "size": 979,
-    "mtime_ns": 1794674328376728800,
-    "indexed_at_ns": 1795811673846876400,
+    "mtime_ns": 1794792708549448200,
+    "indexed_at_ns": 1795855685655055200,
     "word_count": 118
   },
   "app/api/service-requests/pending-count/route.ts": {
     "size": 743,
-    "mtime_ns": 1791226019774122900,
-    "indexed_at_ns": 1795811673896702800,
+    "mtime_ns": 1792713675965141100,
+    "indexed_at_ns": 1795855685657332100,
     "word_count": 75
   },
   "app/api/service-requests/route.ts": {
     "size": 3035,
-    "mtime_ns": 1795045622670987800,
-    "indexed_at_ns": 1795811673936160000,
+    "mtime_ns": 1795046917485892100,
+    "indexed_at_ns": 1795855685659403900,
     "word_count": 372
   },
   "app/api/services/[id]/hostesses/route.ts": {
     "size": 730,
-    "mtime_ns": 1791983417258096800,
-    "indexed_at_ns": 1795811674002202100,
+    "mtime_ns": 1792713675966139300,
+    "indexed_at_ns": 1795855685661520700,
     "word_count": 85
   },
   "app/api/services/[id]/route.ts": {
     "size": 2714,
-    "mtime_ns": 1791983417257061400,
-    "indexed_at_ns": 1795811674080037400,
+    "mtime_ns": 1792713675967140000,
+    "indexed_at_ns": 1795855685663282500,
     "word_count": 295
   },
   "app/api/services/by-dates/route.ts": {
     "size": 620,
-    "mtime_ns": 1791225805098023500,
-    "indexed_at_ns": 1795811674137337900,
+    "mtime_ns": 1792713675967140000,
+    "indexed_at_ns": 1795855685665045300,
     "word_count": 71
   },
   "app/api/services/cancellation-request/route.ts": {
     "size": 1751,
-    "mtime_ns": 1791984153717260200,
-    "indexed_at_ns": 1795811674178760600,
+    "mtime_ns": 1792713675968138800,
+    "indexed_at_ns": 1795855685666629400,
     "word_count": 205
   },
   "app/api/services/cancellation/route.ts": {
     "size": 2094,
-    "mtime_ns": 1794236988602906200,
-    "indexed_at_ns": 1795811674225105400,
+    "mtime_ns": 1792713675968138800,
+    "indexed_at_ns": 1795855685668234300,
     "word_count": 201
   },
   "app/api/services/process-cancellation/route.ts": {
     "size": 1115,
-    "mtime_ns": 1794236988606458200,
-    "indexed_at_ns": 1795811674269920600,
+    "mtime_ns": 1792713675969140000,
+    "indexed_at_ns": 1795855685669849200,
     "word_count": 113
   },
   "app/api/services/route.ts": {
     "size": 1799,
-    "mtime_ns": 1791983639735853700,
-    "indexed_at_ns": 1795811674332283900,
+    "mtime_ns": 1792713675969646900,
+    "indexed_at_ns": 1795855685671319200,
     "word_count": 176
   },
   "app/api/services/temporary/route.ts": {
     "size": 1697,
-    "mtime_ns": 1791983639738410900,
-    "indexed_at_ns": 1795811674378193900,
+    "mtime_ns": 1792713675969646900,
+    "indexed_at_ns": 1795855685672871900,
     "word_count": 149
   },
   "app/api/services/user/route.ts": {
     "size": 436,
-    "mtime_ns": 1791225805104502000,
-    "indexed_at_ns": 1795811674422540500,
+    "mtime_ns": 1792713675970656300,
+    "indexed_at_ns": 1795855685674476700,
     "word_count": 58
   },
   "app/api/settings/backup/[id]/download/route.ts": {
     "size": 1113,
-    "mtime_ns": 1791202601066676300,
-    "indexed_at_ns": 1795811674473561400,
+    "mtime_ns": 1791179979515428900,
+    "indexed_at_ns": 1795855685676810000,
     "word_count": 121
   },
   "app/api/settings/backup/[id]/restore/route.ts": {
     "size": 879,
-    "mtime_ns": 1791202601068694900,
-    "indexed_at_ns": 1795811674517040200,
+    "mtime_ns": 1791179979520604200,
+    "indexed_at_ns": 1795855685682189600,
     "word_count": 107
   },
   "app/api/settings/backup/route.ts": {
     "size": 839,
-    "mtime_ns": 1791202601069812900,
-    "indexed_at_ns": 1795811674576962400,
+    "mtime_ns": 1791179979523112600,
+    "indexed_at_ns": 1795855685684813700,
     "word_count": 111
   },
   "app/api/settings/database-clean/route.ts": {
     "size": 931,
-    "mtime_ns": 1792175557220606800,
-    "indexed_at_ns": 1795811674627888600,
+    "mtime_ns": 1792199573748656800,
+    "indexed_at_ns": 1795855685689404400,
     "word_count": 107
   },
   "app/api/settings/presence/route.ts": {
     "size": 1855,
-    "mtime_ns": 1792180563817774600,
-    "indexed_at_ns": 1795811674679438700,
+    "mtime_ns": 1792199573749656600,
+    "indexed_at_ns": 1795855685698242000,
     "word_count": 216
   },
   "app/api/stats/dashboard-summary/route.ts": {
     "size": 1041,
-    "mtime_ns": 1795556179048937300,
-    "indexed_at_ns": 1795811674712071000,
+    "mtime_ns": 1795584201395176300,
+    "indexed_at_ns": 1795855685703260700,
     "word_count": 114
   },
   "app/api/stats/logged-users/route.ts": {
     "size": 902,
-    "mtime_ns": 1795556499298448700,
-    "indexed_at_ns": 1795811674765863900,
+    "mtime_ns": 1795584201395176300,
+    "indexed_at_ns": 1795855685707454600,
     "word_count": 97
   },
   "app/api/stats/sales-by-month/route.ts": {
     "size": 1874,
-    "mtime_ns": 1795556499087597000,
-    "indexed_at_ns": 1795811674806169800,
+    "mtime_ns": 1795584201396176800,
+    "indexed_at_ns": 1795855685709147700,
     "word_count": 200
   },
   "app/api/stats/sales-by-week/route.ts": {
     "size": 2429,
-    "mtime_ns": 1795556499209128100,
-    "indexed_at_ns": 1795811674839386700,
+    "mtime_ns": 1795584201396176800,
+    "indexed_at_ns": 1795855685710818700,
     "word_count": 247
   },
   "app/api/sync-operations/route.ts": {
     "size": 1530,
-    "mtime_ns": 1791807030927814100,
-    "indexed_at_ns": 1795811674877934800,
+    "mtime_ns": 1791758366907356100,
+    "indexed_at_ns": 1795855685712527200,
     "word_count": 174
   },
   "app/api/test-auth/route.ts": {
     "size": 285,
-    "mtime_ns": 1791035944745757800,
-    "indexed_at_ns": 1795811674942752000,
+    "mtime_ns": 1791179979583828800,
+    "indexed_at_ns": 1795855685714326800,
     "word_count": 38
   },
   "app/api/tickets/[id]/anular/route.ts": {
     "size": 4408,
-    "mtime_ns": 1794593172135078900,
-    "indexed_at_ns": 1795811675011395400,
+    "mtime_ns": 1794792708549448200,
+    "indexed_at_ns": 1795855685717408200,
     "word_count": 469
   },
   "app/api/tickets/[id]/baucher/route.ts": {
     "size": 2233,
-    "mtime_ns": 1793151048122510300,
-    "indexed_at_ns": 1795811675068811800,
+    "mtime_ns": 1793152004353998700,
+    "indexed_at_ns": 1795855685719532800,
     "word_count": 288
   },
   "app/api/tickets/[id]/entregar/route.ts": {
     "size": 3756,
-    "mtime_ns": 1794253688635358100,
-    "indexed_at_ns": 1795811675108235400,
+    "mtime_ns": 1794363871367161700,
+    "indexed_at_ns": 1795855685721759300,
     "word_count": 403
   },
   "app/api/tickets/cancellation-request/route.ts": {
     "size": 963,
-    "mtime_ns": 1794591712502794400,
-    "indexed_at_ns": 1795811675120587300,
+    "mtime_ns": 1794792708550445800,
+    "indexed_at_ns": 1795855685724532100,
     "word_count": 126
   },
   "app/api/tickets/cortesia-solicitudes/[id]/approve/route.ts": {
     "size": 143,
-    "mtime_ns": 1794253615113420400,
-    "indexed_at_ns": 1795811675163390200,
+    "mtime_ns": 1794363871368666300,
+    "indexed_at_ns": 1795855685735826200,
     "word_count": 12
   },
   "app/api/tickets/cortesia-solicitudes/[id]/reject/route.ts": {
     "size": 141,
-    "mtime_ns": 1794253615710446700,
-    "indexed_at_ns": 1795811675190976200,
+    "mtime_ns": 1794363871368666300,
+    "indexed_at_ns": 1795855685740010200,
     "word_count": 12
   },
   "app/api/tickets/cortesia-solicitudes/route.ts": {
     "size": 240,
-    "mtime_ns": 1794253614626117000,
-    "indexed_at_ns": 1795811675213498900,
+    "mtime_ns": 1794363871368666300,
+    "indexed_at_ns": 1795855685750540300,
     "word_count": 34
   },
   "app/api/tickets/cover-solicitudes/[id]/approve/route.ts": {
     "size": 2821,
-    "mtime_ns": 1795226477640349000,
-    "indexed_at_ns": 1795811675245048500,
+    "mtime_ns": 1795050839024888000,
+    "indexed_at_ns": 1795855685755914700,
     "word_count": 258
   },
   "app/api/tickets/cover-solicitudes/[id]/reject/route.ts": {
     "size": 1328,
-    "mtime_ns": 1795226494077010200,
-    "indexed_at_ns": 1795811675255180800,
+    "mtime_ns": 1795050839271271200,
+    "indexed_at_ns": 1795855685757894500,
     "word_count": 153
   },
   "app/api/tickets/cover-solicitudes/route.ts": {
     "size": 1304,
-    "mtime_ns": 1795091554794307400,
-    "indexed_at_ns": 1795811675282802000,
+    "mtime_ns": 1795050838807609200,
+    "indexed_at_ns": 1795855685759754600,
     "word_count": 152
   },
   "app/api/tickets/entregar-grupo/route.ts": {
     "size": 1843,
-    "mtime_ns": 1794544860374770700,
-    "indexed_at_ns": 1795811675299071700,
+    "mtime_ns": 1794792708551444900,
+    "indexed_at_ns": 1795855685762468900,
     "word_count": 170
   },
   "app/api/tickets/pendientes/route.ts": {
     "size": 694,
-    "mtime_ns": 1792694105298364200,
-    "indexed_at_ns": 1795811675312767400,
+    "mtime_ns": 1792713675972654200,
+    "indexed_at_ns": 1795855685765074800,
     "word_count": 86
   },
   "app/api/tickets/process-cancellation/route.ts": {
     "size": 2433,
-    "mtime_ns": 1794591677431438900,
-    "indexed_at_ns": 1795811675345457100,
+    "mtime_ns": 1794792708551444900,
+    "indexed_at_ns": 1795855685768352700,
     "word_count": 256
   },
   "app/api/tickets/route.ts": {
     "size": 3553,
-    "mtime_ns": 1795702669939203600,
-    "indexed_at_ns": 1795811675377611400,
+    "mtime_ns": 1795665511809417700,
+    "indexed_at_ns": 1795855685771308100,
     "word_count": 374
   },
   "app/api/timers/active/route.ts": {
     "size": 1176,
-    "mtime_ns": 1792242208396474500,
-    "indexed_at_ns": 1795811675406288300,
+    "mtime_ns": 1792222815818543800,
+    "indexed_at_ns": 1795855685778151800,
     "word_count": 131
   },
   "app/api/tips/[id]/route.ts": {
     "size": 707,
-    "mtime_ns": 1791226019789992600,
-    "indexed_at_ns": 1795811675455601200,
+    "mtime_ns": 1791246578760551400,
+    "indexed_at_ns": 1795855685780419400,
     "word_count": 93
   },
   "app/api/tips/route.ts": {
     "size": 1691,
-    "mtime_ns": 1791226019793903000,
-    "indexed_at_ns": 1795811675480745400,
+    "mtime_ns": 1791246578760551400,
+    "indexed_at_ns": 1795855685782227900,
     "word_count": 218
   },
   "app/api/tips/user/route.ts": {
     "size": 427,
-    "mtime_ns": 1791226019793903000,
-    "indexed_at_ns": 1795811675507452400,
+    "mtime_ns": 1791246578760551400,
+    "indexed_at_ns": 1795855685787732500,
     "word_count": 58
   },
   "app/api/transfers/[id]/accept/route.ts": {
     "size": 693,
-    "mtime_ns": 1792499607334844200,
-    "indexed_at_ns": 1795811675552118500,
+    "mtime_ns": 1791166356942772100,
+    "indexed_at_ns": 1795855685796391500,
     "word_count": 83
   },
   "app/api/transfers/pending/route.ts": {
     "size": 341,
-    "mtime_ns": 1791202601088280900,
-    "indexed_at_ns": 1795811675579894600,
+    "mtime_ns": 1791166356942772100,
+    "indexed_at_ns": 1795855685798427800,
     "word_count": 43
   },
   "app/api/transfers/route.ts": {
     "size": 1348,
-    "mtime_ns": 1792499596504617400,
-    "indexed_at_ns": 1795811675617511000,
+    "mtime_ns": 1792033677210779300,
+    "indexed_at_ns": 1795855685803703200,
     "word_count": 158
   },
   "app/api/users/[id]/biometric/capture/route.ts": {
     "size": 1548,
-    "mtime_ns": 1791226019805813600,
-    "indexed_at_ns": 1795811675660530800,
+    "mtime_ns": 1792713675973652800,
+    "indexed_at_ns": 1795855685806316800,
     "word_count": 197
   },
   "app/api/users/[id]/biometric/captures/route.ts": {
     "size": 1108,
-    "mtime_ns": 1793151048128541200,
-    "indexed_at_ns": 1795811675697784400,
+    "mtime_ns": 1793152004354997400,
+    "indexed_at_ns": 1795855685808363400,
     "word_count": 147
   },
   "app/api/users/[id]/biometric/devices/route.ts": {
     "size": 1549,
-    "mtime_ns": 1791226019808656200,
-    "indexed_at_ns": 1795811675745517600,
+    "mtime_ns": 1791246578761552000,
+    "indexed_at_ns": 1795855685811156400,
     "word_count": 217
   },
   "app/api/users/[id]/biometric/route.ts": {
     "size": 2266,
-    "mtime_ns": 1793372101096242800,
-    "indexed_at_ns": 1795811675775889400,
+    "mtime_ns": 1791246578761552000,
+    "indexed_at_ns": 1795855685814685100,
     "word_count": 331
   },
   "app/api/users/[id]/biometric/sync/route.ts": {
     "size": 861,
-    "mtime_ns": 1790977705974207200,
-    "indexed_at_ns": 1795811675838086500,
+    "mtime_ns": 1791139769155270400,
+    "indexed_at_ns": 1795855685817366900,
     "word_count": 129
   },
   "app/api/users/[id]/biometric/verify/route.ts": {
     "size": 2910,
-    "mtime_ns": 1793151048130133800,
-    "indexed_at_ns": 1795811675873752500,
+    "mtime_ns": 1793152004354997400,
+    "indexed_at_ns": 1795855685819415300,
     "word_count": 370
   },
   "app/api/users/[id]/permissions/route.ts": {
     "size": 411,
-    "mtime_ns": 1791202601092306000,
-    "indexed_at_ns": 1795811675904842900,
+    "mtime_ns": 1791179546813819300,
+    "indexed_at_ns": 1795855685822391400,
     "word_count": 55
   },
   "app/api/users/[id]/route.ts": {
     "size": 1771,
-    "mtime_ns": 1791227315122958600,
-    "indexed_at_ns": 1795811675932241200,
+    "mtime_ns": 1791246578763056200,
+    "indexed_at_ns": 1795855685824446200,
     "word_count": 239
   },
   "app/api/users/me/stats/route.ts": {
     "size": 2987,
-    "mtime_ns": 1795226509872872000,
-    "indexed_at_ns": 1795811675967328200,
+    "mtime_ns": 1795226948269919100,
+    "indexed_at_ns": 1795855685826455600,
     "word_count": 275
   },
   "app/api/users/profile/route.ts": {
     "size": 1118,
-    "mtime_ns": 1791226019826143000,
-    "indexed_at_ns": 1795811676011866500,
+    "mtime_ns": 1791246578763056200,
+    "indexed_at_ns": 1795855685828509300,
     "word_count": 107
   },
   "app/api/users/recovery-email-reminder/route.ts": {
     "size": 1004,
-    "mtime_ns": 1795265219039824600,
-    "indexed_at_ns": 1795811676078664800,
+    "mtime_ns": 1795301574242628500,
+    "indexed_at_ns": 1795855685830544100,
     "word_count": 126
   },
   "app/api/users/route.ts": {
     "size": 13737,
-    "mtime_ns": 1792182635946196900,
-    "indexed_at_ns": 1795811676123896300,
+    "mtime_ns": 1792199573749656600,
+    "indexed_at_ns": 1795855685833430700,
     "word_count": 1612
   },
   "app/api/users/status/route.ts": {
     "size": 905,
-    "mtime_ns": 1791226019836082800,
-    "indexed_at_ns": 1795811676165772000,
+    "mtime_ns": 1791246578764060600,
+    "indexed_at_ns": 1795855685835605800,
     "word_count": 96
   },
   "app/api/waiters/route.ts": {
     "size": 302,
-    "mtime_ns": 1791226019593696900,
-    "indexed_at_ns": 1795811676191894800,
+    "mtime_ns": 1792713675974654700,
+    "indexed_at_ns": 1795855685837605400,
     "word_count": 38
   },
   "app/api/whatsapp/administradores/route.ts": {
     "size": 2317,
-    "mtime_ns": 1794123947504331200,
-    "indexed_at_ns": 1795811676242632100,
+    "mtime_ns": 1794122372899157200,
+    "indexed_at_ns": 1795855685839427000,
     "word_count": 257
   },
   "app/api/whatsapp/status/route.ts": {
     "size": 985,
-    "mtime_ns": 1791407560767172000,
-    "indexed_at_ns": 1795811676271430000,
+    "mtime_ns": 1791418345793920400,
+    "indexed_at_ns": 1795855685841335000,
     "word_count": 96
   },
   "app/api/whatsapp/test/route.ts": {
@@ -2791,974 +2791,974 @@
   },
   "app/api/whatsapp/webhook/route.ts": {
     "size": 7432,
-    "mtime_ns": 1794123947505341100,
-    "indexed_at_ns": 1795811676357316800,
+    "mtime_ns": 1794122372900700400,
+    "indexed_at_ns": 1795855685844823700,
     "word_count": 681
   },
   "app/app/[...slug]/page.tsx": {
-    "size": 296,
-    "mtime_ns": 1790276087254020800,
-    "indexed_at_ns": 1795811676419423600,
+    "size": 307,
+    "mtime_ns": 1790463534117417700,
+    "indexed_at_ns": 1795855685847552900,
     "word_count": 45
   },
   "app/app/page.tsx": {
-    "size": 288,
-    "mtime_ns": 1790276086530756100,
-    "indexed_at_ns": 1795811676447961500,
+    "size": 299,
+    "mtime_ns": 1790463534117417700,
+    "indexed_at_ns": 1795855685850595000,
     "word_count": 45
   },
   "app/attendance-qr/layout.tsx": {
     "size": 508,
-    "mtime_ns": 1792612647737989600,
-    "indexed_at_ns": 1795811676470492500,
+    "mtime_ns": 1792713675975655800,
+    "indexed_at_ns": 1795855685853315100,
     "word_count": 66
   },
   "app/attendance-qr/loading.tsx": {
     "size": 163,
-    "mtime_ns": 1792694105411615600,
-    "indexed_at_ns": 1795811676492969300,
+    "mtime_ns": 1792713675975655800,
+    "indexed_at_ns": 1795855685857370100,
     "word_count": 17
   },
   "app/attendance-qr/page.tsx": {
     "size": 18251,
-    "mtime_ns": 1794937203845980400,
-    "indexed_at_ns": 1795811676532806100,
+    "mtime_ns": 1794999379937382800,
+    "indexed_at_ns": 1795855685859399100,
     "word_count": 1563
   },
   "app/attendance/loading.tsx": {
-    "size": 159,
-    "mtime_ns": 1791035944776614800,
-    "indexed_at_ns": 1795811676567805900,
+    "size": 163,
+    "mtime_ns": 1786270598670358600,
+    "indexed_at_ns": 1795855685861934800,
     "word_count": 17
   },
   "app/attendance/page.tsx": {
     "size": 7752,
-    "mtime_ns": 1794937263851342500,
-    "indexed_at_ns": 1795811676602282000,
+    "mtime_ns": 1794999379937382800,
+    "indexed_at_ns": 1795855685863797400,
     "word_count": 641
   },
   "app/bar/page.tsx": {
     "size": 26737,
-    "mtime_ns": 1795782729812622400,
-    "indexed_at_ns": 1795811676643307300,
+    "mtime_ns": 1795777251687144300,
+    "indexed_at_ns": 1795855685865816000,
     "word_count": 2340
   },
   "app/bartender-advances/loading.tsx": {
     "size": 162,
-    "mtime_ns": 1792009026808322800,
-    "indexed_at_ns": 1795811676714112100,
+    "mtime_ns": 1792713675978654600,
+    "indexed_at_ns": 1795855685868339600,
     "word_count": 17
   },
   "app/bartender-advances/page.tsx": {
     "size": 174,
-    "mtime_ns": 1792009026471705400,
-    "indexed_at_ns": 1795811676761783600,
+    "mtime_ns": 1792713675978654600,
+    "indexed_at_ns": 1795855685870577300,
     "word_count": 16
   },
   "app/bartender-attendance/loading.tsx": {
     "size": 164,
-    "mtime_ns": 1792009026823609000,
-    "indexed_at_ns": 1795811676805681400,
+    "mtime_ns": 1792713675979653900,
+    "indexed_at_ns": 1795855685872371100,
     "word_count": 17
   },
   "app/bartender-attendance/page.tsx": {
     "size": 182,
-    "mtime_ns": 1792009026571378500,
-    "indexed_at_ns": 1795811676829851500,
+    "mtime_ns": 1792713675979653900,
+    "indexed_at_ns": 1795855685873889900,
     "word_count": 16
   },
   "app/bartender-calendar/loading.tsx": {
     "size": 161,
-    "mtime_ns": 1792009026848356900,
-    "indexed_at_ns": 1795811676861792300,
+    "mtime_ns": 1792713675979653900,
+    "indexed_at_ns": 1795855685875651000,
     "word_count": 17
   },
   "app/bartender-calendar/page.tsx": {
     "size": 193,
-    "mtime_ns": 1792009026637011400,
-    "indexed_at_ns": 1795811676888192200,
+    "mtime_ns": 1792713675980654200,
+    "indexed_at_ns": 1795855685877352100,
     "word_count": 17
   },
   "app/bartender-overtime/loading.tsx": {
     "size": 165,
-    "mtime_ns": 1792009026874201000,
-    "indexed_at_ns": 1795811676928606500,
+    "mtime_ns": 1792713675980654200,
+    "indexed_at_ns": 1795855685879705000,
     "word_count": 17
   },
   "app/bartender-overtime/page.tsx": {
     "size": 174,
-    "mtime_ns": 1792009026714581900,
-    "indexed_at_ns": 1795811676965140200,
+    "mtime_ns": 1792713675981654000,
+    "indexed_at_ns": 1795855685882679300,
     "word_count": 16
   },
   "app/bartender-tips/loading.tsx": {
     "size": 161,
-    "mtime_ns": 1792009026894895200,
-    "indexed_at_ns": 1795811677047885000,
+    "mtime_ns": 1792713675981654000,
+    "indexed_at_ns": 1795855685884801600,
     "word_count": 17
   },
   "app/bartender-tips/page.tsx": {
     "size": 158,
-    "mtime_ns": 1792599412412816900,
-    "indexed_at_ns": 1795811677075506600,
+    "mtime_ns": 1792713675981654000,
+    "indexed_at_ns": 1795855685886655300,
     "word_count": 16
   },
   "app/biometrico/prueba/page.tsx": {
     "size": 11037,
-    "mtime_ns": 1794937213546684700,
-    "indexed_at_ns": 1795811677121818400,
+    "mtime_ns": 1794999379938379900,
+    "indexed_at_ns": 1795855685889167800,
     "word_count": 989
   },
   "app/cash-register/loading.tsx": {
-    "size": 163,
-    "mtime_ns": 1791035944877437500,
-    "indexed_at_ns": 1795811677170499700,
+    "size": 168,
+    "mtime_ns": 1786270598674867900,
+    "indexed_at_ns": 1795855685891776900,
     "word_count": 17
   },
   "app/cash-register/page.tsx": {
     "size": 12497,
-    "mtime_ns": 1794937263466898700,
-    "indexed_at_ns": 1795811677206198300,
+    "mtime_ns": 1794999379939380500,
+    "indexed_at_ns": 1795855685894448200,
     "word_count": 1019
   },
   "app/cashier-advances/loading.tsx": {
     "size": 166,
-    "mtime_ns": 1792694106886616700,
-    "indexed_at_ns": 1795811677235548200,
+    "mtime_ns": 1792713675983654000,
+    "indexed_at_ns": 1795855685897346500,
     "word_count": 17
   },
   "app/cashier-advances/page.tsx": {
     "size": 389,
-    "mtime_ns": 1792008026707000600,
-    "indexed_at_ns": 1795811677264108200,
+    "mtime_ns": 1792713675983654000,
+    "indexed_at_ns": 1795855685899192300,
     "word_count": 32
   },
   "app/cashier-attendance/loading.tsx": {
     "size": 168,
-    "mtime_ns": 1792694106914557800,
-    "indexed_at_ns": 1795811677297408400,
+    "mtime_ns": 1792713675983654000,
+    "indexed_at_ns": 1795855685901353100,
     "word_count": 17
   },
   "app/cashier-attendance/page.tsx": {
     "size": 401,
-    "mtime_ns": 1792008026831812300,
-    "indexed_at_ns": 1795811677351591400,
+    "mtime_ns": 1792713675983654000,
+    "indexed_at_ns": 1795855685905044600,
     "word_count": 32
   },
   "app/cashier-calendar/loading.tsx": {
     "size": 165,
-    "mtime_ns": 1792694106939263600,
-    "indexed_at_ns": 1795811677384725100,
+    "mtime_ns": 1792713675984653500,
+    "indexed_at_ns": 1795855685907500700,
     "word_count": 17
   },
   "app/cashier-calendar/page.tsx": {
     "size": 388,
-    "mtime_ns": 1792008021029878600,
-    "indexed_at_ns": 1795811677425494100,
+    "mtime_ns": 1792713675984653500,
+    "indexed_at_ns": 1795855685909993300,
     "word_count": 31
   },
   "app/cashier-overtime/loading.tsx": {
     "size": 169,
-    "mtime_ns": 1792694106967923700,
-    "indexed_at_ns": 1795811677445247100,
+    "mtime_ns": 1792713675984653500,
+    "indexed_at_ns": 1795855685914489500,
     "word_count": 17
   },
   "app/cashier-overtime/page.tsx": {
     "size": 391,
-    "mtime_ns": 1792008027106880300,
-    "indexed_at_ns": 1795811677479798300,
+    "mtime_ns": 1792713675985653700,
+    "indexed_at_ns": 1795855685920501700,
     "word_count": 32
   },
   "app/cashier-tips/loading.tsx": {
     "size": 165,
-    "mtime_ns": 1792694106991033600,
-    "indexed_at_ns": 1795811677503203100,
+    "mtime_ns": 1792713675985653700,
+    "indexed_at_ns": 1795855685923116200,
     "word_count": 17
   },
   "app/cashier-tips/page.tsx": {
     "size": 371,
-    "mtime_ns": 1792599412423196100,
-    "indexed_at_ns": 1795811677539231100,
+    "mtime_ns": 1792713675985653700,
+    "indexed_at_ns": 1795855685925206300,
     "word_count": 32
   },
   "app/categories/loading.tsx": {
-    "size": 160,
-    "mtime_ns": 1791035944877437500,
-    "indexed_at_ns": 1795811677602075000,
+    "size": 165,
+    "mtime_ns": 1786270598674867900,
+    "indexed_at_ns": 1795855685927161000,
     "word_count": 17
   },
   "app/categories/page.tsx": {
     "size": 4988,
-    "mtime_ns": 1795014516590352600,
-    "indexed_at_ns": 1795811677657955800,
+    "mtime_ns": 1794999380287471100,
+    "indexed_at_ns": 1795855685929415000,
     "word_count": 380
   },
   "app/change-password/page.tsx": {
     "size": 5585,
-    "mtime_ns": 1791991469031885900,
-    "indexed_at_ns": 1795811677686399300,
+    "mtime_ns": 1792033677220810900,
+    "indexed_at_ns": 1795855685931568300,
     "word_count": 417
   },
   "app/cleaning/page.tsx": {
     "size": 149,
-    "mtime_ns": 1791815698305009900,
-    "indexed_at_ns": 1795811677717559000,
+    "mtime_ns": 1792033677220810900,
+    "indexed_at_ns": 1795855685933946800,
     "word_count": 13
   },
   "app/clients/loading.tsx": {
-    "size": 157,
-    "mtime_ns": 1791035944891301400,
-    "indexed_at_ns": 1795811677748057200,
+    "size": 162,
+    "mtime_ns": 1786270598677382300,
+    "indexed_at_ns": 1795855685935923800,
     "word_count": 17
   },
   "app/clients/page.tsx": {
     "size": 7011,
-    "mtime_ns": 1795091554795771500,
-    "indexed_at_ns": 1795811677785865700,
+    "mtime_ns": 1795053968473208600,
+    "indexed_at_ns": 1795855685937620100,
     "word_count": 380
   },
   "app/commissions/loading.tsx": {
-    "size": 161,
-    "mtime_ns": 1791035944893331000,
-    "indexed_at_ns": 1795811677821127800,
+    "size": 166,
+    "mtime_ns": 1786270598677382300,
+    "indexed_at_ns": 1795855685939371200,
     "word_count": 17
   },
   "app/commissions/page.tsx": {
     "size": 6635,
-    "mtime_ns": 1794936864337227500,
-    "indexed_at_ns": 1795811677856815100,
+    "mtime_ns": 1794999379940380600,
+    "indexed_at_ns": 1795855685942048400,
     "word_count": 514
   },
   "app/confirm-account-cancellation/layout.tsx": {
     "size": 390,
-    "mtime_ns": 1790234378020762500,
-    "indexed_at_ns": 1795811677883990900,
+    "mtime_ns": 1792713675987652700,
+    "indexed_at_ns": 1795855685944860300,
     "word_count": 48
   },
   "app/confirm-account-cancellation/loading.tsx": {
     "size": 176,
-    "mtime_ns": 1792694107239135600,
-    "indexed_at_ns": 1795811677908917800,
+    "mtime_ns": 1792713675987652700,
+    "indexed_at_ns": 1795855685946971100,
     "word_count": 17
   },
   "app/confirm-account-cancellation/page.tsx": {
     "size": 8324,
-    "mtime_ns": 1795535102594188700,
-    "indexed_at_ns": 1795811677946391400,
+    "mtime_ns": 1795584201396176800,
+    "indexed_at_ns": 1795855685948977500,
     "word_count": 631
   },
   "app/confirm-advance/layout.tsx": {
     "size": 366,
-    "mtime_ns": 1790234377996749600,
-    "indexed_at_ns": 1795811677974657200,
+    "mtime_ns": 1792713675988653800,
+    "indexed_at_ns": 1795855685951065100,
     "word_count": 46
   },
   "app/confirm-advance/loading.tsx": {
     "size": 168,
-    "mtime_ns": 1792694107324579600,
-    "indexed_at_ns": 1795811677992855200,
+    "mtime_ns": 1792713675988653800,
+    "indexed_at_ns": 1795855685952856400,
     "word_count": 17
   },
   "app/confirm-advance/page.tsx": {
     "size": 9437,
-    "mtime_ns": 1794341233561007400,
-    "indexed_at_ns": 1795811678028345400,
+    "mtime_ns": 1794363871374193400,
+    "indexed_at_ns": 1795855685954701800,
     "word_count": 743
   },
   "app/confirm-cancellation/layout.tsx": {
     "size": 369,
-    "mtime_ns": 1790234378058194600,
-    "indexed_at_ns": 1795811678056440500,
+    "mtime_ns": 1792713675989654600,
+    "indexed_at_ns": 1795855685956633100,
     "word_count": 46
   },
   "app/confirm-cancellation/loading.tsx": {
     "size": 169,
-    "mtime_ns": 1792694107411728600,
-    "indexed_at_ns": 1795811678079091800,
+    "mtime_ns": 1792713675990654900,
+    "indexed_at_ns": 1795855685958659200,
     "word_count": 17
   },
   "app/confirm-cancellation/page.tsx": {
     "size": 10408,
-    "mtime_ns": 1795535102628801900,
-    "indexed_at_ns": 1795811678106979000,
+    "mtime_ns": 1795584201397176400,
+    "indexed_at_ns": 1795855685961172800,
     "word_count": 769
   },
   "app/confirm-cash-closing/page.tsx": {
     "size": 19386,
-    "mtime_ns": 1795535102823022800,
-    "indexed_at_ns": 1795811678140329700,
+    "mtime_ns": 1795584201397176400,
+    "indexed_at_ns": 1795855685964179700,
     "word_count": 1433
   },
   "app/confirm-entrada-cancellation/page.tsx": {
     "size": 9889,
-    "mtime_ns": 1795622339178481700,
-    "indexed_at_ns": 1795811678179013000,
+    "mtime_ns": 1795586054439540800,
+    "indexed_at_ns": 1795855685966675300,
     "word_count": 764
   },
   "app/confirm-gratification/layout.tsx": {
     "size": 377,
-    "mtime_ns": 1790234378079456000,
-    "indexed_at_ns": 1795811678212899200,
+    "mtime_ns": 1792713675991654400,
+    "indexed_at_ns": 1795855685968512000,
     "word_count": 46
   },
   "app/confirm-gratification/loading.tsx": {
     "size": 173,
-    "mtime_ns": 1792694107661724400,
-    "indexed_at_ns": 1795811678249230200,
+    "mtime_ns": 1792713675991654400,
+    "indexed_at_ns": 1795855685970339300,
     "word_count": 17
   },
   "app/confirm-gratification/page.tsx": {
     "size": 8747,
-    "mtime_ns": 1794339725955435600,
-    "indexed_at_ns": 1795811678272963300,
+    "mtime_ns": 1794363871375698900,
+    "indexed_at_ns": 1795855685972578000,
     "word_count": 692
   },
   "app/confirm-service-cancellation/layout.tsx": {
     "size": 394,
-    "mtime_ns": 1790234378039596900,
-    "indexed_at_ns": 1795811678312077300,
+    "mtime_ns": 1792713675992654300,
+    "indexed_at_ns": 1795855685974664400,
     "word_count": 48
   },
   "app/confirm-service-cancellation/loading.tsx": {
     "size": 178,
-    "mtime_ns": 1792694107783210300,
-    "indexed_at_ns": 1795811678345967100,
+    "mtime_ns": 1792713675993655700,
+    "indexed_at_ns": 1795855685976660700,
     "word_count": 17
   },
   "app/confirm-service-cancellation/page.tsx": {
     "size": 10782,
-    "mtime_ns": 1795535102885998700,
-    "indexed_at_ns": 1795811678371997300,
+    "mtime_ns": 1795584201398181500,
+    "indexed_at_ns": 1795855685978932400,
     "word_count": 822
   },
   "app/dahua/push/route.ts": {
     "size": 2434,
-    "mtime_ns": 1791110456871178600,
-    "indexed_at_ns": 1795811678406389100,
+    "mtime_ns": 1791139769159800400,
+    "indexed_at_ns": 1795855685980912500,
     "word_count": 314
   },
   "app/dashboard/loading.tsx": {
-    "size": 159,
-    "mtime_ns": 1791035944915953700,
-    "indexed_at_ns": 1795811678446714600,
+    "size": 164,
+    "mtime_ns": 1786270598680886100,
+    "indexed_at_ns": 1795855685982712600,
     "word_count": 17
   },
   "app/dashboard/page.tsx": {
     "size": 6266,
-    "mtime_ns": 1795551231070029300,
-    "indexed_at_ns": 1795811678471166100,
+    "mtime_ns": 1795584201398181500,
+    "indexed_at_ns": 1795855685984489800,
     "word_count": 469
   },
   "app/error-logs/loading.tsx": {
-    "size": 160,
-    "mtime_ns": 1791035944917974400,
-    "indexed_at_ns": 1795811678493909300,
+    "size": 165,
+    "mtime_ns": 1786270598681890800,
+    "indexed_at_ns": 1795855685986214200,
     "word_count": 17
   },
   "app/error-logs/page.tsx": {
     "size": 158,
-    "mtime_ns": 1791035944917974400,
-    "indexed_at_ns": 1795811678517581200,
+    "mtime_ns": 1776664934515948700,
+    "indexed_at_ns": 1795855685988008500,
     "word_count": 15
   },
   "app/floorplan-test/page.tsx": {
     "size": 11755,
-    "mtime_ns": 1795438961920171100,
-    "indexed_at_ns": 1795811678550565700,
+    "mtime_ns": 1795379355469347400,
+    "indexed_at_ns": 1795855685989961500,
     "word_count": 1410
   },
   "app/global-error.tsx": {
-    "size": 2489,
-    "mtime_ns": 1791035944924540900,
-    "indexed_at_ns": 1795811678575735700,
+    "size": 2565,
+    "mtime_ns": 1786270598687407500,
+    "indexed_at_ns": 1795855685991832800,
     "word_count": 207
   },
   "app/gratifications/loading.tsx": {
     "size": 165,
-    "mtime_ns": 1792694107918148600,
-    "indexed_at_ns": 1795811678599052200,
+    "mtime_ns": 1792713675994655300,
+    "indexed_at_ns": 1795855685995734800,
     "word_count": 17
   },
   "app/gratifications/page.tsx": {
     "size": 12191,
-    "mtime_ns": 1794936864363818200,
-    "indexed_at_ns": 1795811678629994100,
+    "mtime_ns": 1794999379940380600,
+    "indexed_at_ns": 1795855685997598200,
     "word_count": 953
   },
   "app/help/loading.tsx": {
-    "size": 154,
-    "mtime_ns": 1791035944937397600,
-    "indexed_at_ns": 1795811678669262500,
+    "size": 159,
+    "mtime_ns": 1786270598689406800,
+    "indexed_at_ns": 1795855685999451600,
     "word_count": 17
   },
   "app/help/page.tsx": {
     "size": 3338,
-    "mtime_ns": 1794961605794708600,
-    "indexed_at_ns": 1795811678698997900,
+    "mtime_ns": 1794999379941379400,
+    "indexed_at_ns": 1795855686001484200,
     "word_count": 354
   },
   "app/hostess-advances/loading.tsx": {
     "size": 170,
-    "mtime_ns": 1792694108112586800,
-    "indexed_at_ns": 1795811678747986300,
+    "mtime_ns": 1792713675995653900,
+    "indexed_at_ns": 1795855686003296200,
     "word_count": 17
   },
   "app/hostess-advances/page.tsx": {
     "size": 409,
-    "mtime_ns": 1791991468333897200,
-    "indexed_at_ns": 1795811678784933300,
+    "mtime_ns": 1792713675995653900,
+    "indexed_at_ns": 1795855686004979000,
     "word_count": 34
   },
   "app/hostess-attendance/loading.tsx": {
     "size": 172,
-    "mtime_ns": 1792694108222396400,
-    "indexed_at_ns": 1795811678822331100,
+    "mtime_ns": 1792713675996654000,
+    "indexed_at_ns": 1795855686006975200,
     "word_count": 17
   },
   "app/hostess-attendance/page.tsx": {
     "size": 418,
-    "mtime_ns": 1790239042280694500,
-    "indexed_at_ns": 1795811678858597600,
+    "mtime_ns": 1792713675996654000,
+    "indexed_at_ns": 1795855686010943800,
     "word_count": 33
   },
   "app/hostess-calendar/loading.tsx": {
     "size": 169,
-    "mtime_ns": 1792694108289517700,
-    "indexed_at_ns": 1795811678901685400,
+    "mtime_ns": 1792713675997654600,
+    "indexed_at_ns": 1795855686013010300,
     "word_count": 17
   },
   "app/hostess-calendar/page.tsx": {
     "size": 408,
-    "mtime_ns": 1792612647826301100,
-    "indexed_at_ns": 1795811678934743400,
+    "mtime_ns": 1792713675997654600,
+    "indexed_at_ns": 1795855686015008400,
     "word_count": 31
   },
   "app/hostess-commissions/loading.tsx": {
     "size": 171,
-    "mtime_ns": 1792694108325876200,
-    "indexed_at_ns": 1795811678956587500,
+    "mtime_ns": 1792713675997654600,
+    "indexed_at_ns": 1795855686016807900,
     "word_count": 17
   },
   "app/hostess-commissions/page.tsx": {
     "size": 15935,
-    "mtime_ns": 1794936802778176600,
-    "indexed_at_ns": 1795811678982993000,
+    "mtime_ns": 1794999379941379400,
+    "indexed_at_ns": 1795855686018663000,
     "word_count": 1095
   },
   "app/hostess-dashboard/loading.tsx": {
     "size": 170,
-    "mtime_ns": 1792694108416585800,
-    "indexed_at_ns": 1795811679018085900,
+    "mtime_ns": 1792713675998657900,
+    "indexed_at_ns": 1795855686023671300,
     "word_count": 17
   },
   "app/hostess-dashboard/page.tsx": {
     "size": 1768,
-    "mtime_ns": 1792612647832909200,
-    "indexed_at_ns": 1795811679048293400,
+    "mtime_ns": 1792713675999654900,
+    "indexed_at_ns": 1795855686025306400,
     "word_count": 142
   },
   "app/hostess-services/loading.tsx": {
     "size": 170,
-    "mtime_ns": 1792694108444945500,
-    "indexed_at_ns": 1795811679094270700,
+    "mtime_ns": 1792713675999654900,
+    "indexed_at_ns": 1795855686027087900,
     "word_count": 17
   },
   "app/hostess-services/page.tsx": {
     "size": 361,
-    "mtime_ns": 1792599412078529000,
-    "indexed_at_ns": 1795811679128640400,
+    "mtime_ns": 1792713676000654600,
+    "indexed_at_ns": 1795855686030099500,
     "word_count": 27
   },
   "app/iclock/cdata/route.ts": {
     "size": 2716,
-    "mtime_ns": 1791110456870028500,
-    "indexed_at_ns": 1795811679155270300,
+    "mtime_ns": 1791139769160811300,
+    "indexed_at_ns": 1795855686038298100,
     "word_count": 333
   },
   "app/layout.tsx": {
-    "size": 2668,
-    "mtime_ns": 1790234378124742300,
-    "indexed_at_ns": 1795811679181399200,
+    "size": 2765,
+    "mtime_ns": 1790463534123980100,
+    "indexed_at_ns": 1795855686040207200,
     "word_count": 224
   },
   "app/login/layout.tsx": {
-    "size": 548,
-    "mtime_ns": 1791035944939421300,
-    "indexed_at_ns": 1795811679218653800,
+    "size": 567,
+    "mtime_ns": 1774571907431160100,
+    "indexed_at_ns": 1795855686041909100,
     "word_count": 67
   },
   "app/login/loading.tsx": {
-    "size": 155,
-    "mtime_ns": 1791035944939421300,
-    "indexed_at_ns": 1795811679241209600,
+    "size": 160,
+    "mtime_ns": 1786270598689406800,
+    "indexed_at_ns": 1795855686043633700,
     "word_count": 17
   },
   "app/login/page.tsx": {
     "size": 122,
-    "mtime_ns": 1791035944941434500,
-    "indexed_at_ns": 1795811679273609600,
+    "mtime_ns": 1776664940378551800,
+    "indexed_at_ns": 1795855686045312100,
     "word_count": 15
   },
   "app/meals/page.tsx": {
     "size": 2147,
-    "mtime_ns": 1794935694764725100,
-    "indexed_at_ns": 1795811679308581600,
+    "mtime_ns": 1794999379941379400,
+    "indexed_at_ns": 1795855686046759900,
     "word_count": 204
   },
   "app/not-found.tsx": {
-    "size": 2519,
-    "mtime_ns": 1791035944944678700,
-    "indexed_at_ns": 1795811679334781200,
+    "size": 2587,
+    "mtime_ns": 1786270598690911900,
+    "indexed_at_ns": 1795855686048136200,
     "word_count": 194
   },
   "app/notifications/loading.tsx": {
-    "size": 163,
-    "mtime_ns": 1791035944944678700,
-    "indexed_at_ns": 1795811679353469200,
+    "size": 168,
+    "mtime_ns": 1786270598690911900,
+    "indexed_at_ns": 1795855686049956400,
     "word_count": 17
   },
   "app/notifications/page.tsx": {
     "size": 4977,
-    "mtime_ns": 1794936864392092500,
-    "indexed_at_ns": 1795811679386312500,
+    "mtime_ns": 1794999379942379400,
+    "indexed_at_ns": 1795855686051742600,
     "word_count": 430
   },
   "app/offline/loading.tsx": {
-    "size": 157,
-    "mtime_ns": 1791035944949309000,
-    "indexed_at_ns": 1795811679411248100,
+    "size": 162,
+    "mtime_ns": 1786270598690911900,
+    "indexed_at_ns": 1795855686053514800,
     "word_count": 17
   },
   "app/offline/page.tsx": {
     "size": 150,
-    "mtime_ns": 1791035944949309000,
-    "indexed_at_ns": 1795811679449253600,
+    "mtime_ns": 1776664940480304300,
+    "indexed_at_ns": 1795855686056306200,
     "word_count": 15
   },
   "app/orders/loading.tsx": {
-    "size": 156,
-    "mtime_ns": 1791035944949309000,
-    "indexed_at_ns": 1795811679487824000,
+    "size": 161,
+    "mtime_ns": 1786270598691919500,
+    "indexed_at_ns": 1795855686058225100,
     "word_count": 17
   },
   "app/orders/new/loading.tsx": {
-    "size": 160,
-    "mtime_ns": 1791035944951320700,
-    "indexed_at_ns": 1795811679518796500,
+    "size": 165,
+    "mtime_ns": 1786270598691919500,
+    "indexed_at_ns": 1795855686060902100,
     "word_count": 17
   },
   "app/orders/new/page.tsx": {
     "size": 8841,
-    "mtime_ns": 1794332075359967900,
-    "indexed_at_ns": 1795811679554383400,
+    "mtime_ns": 1794363871377226800,
+    "indexed_at_ns": 1795855686063139400,
     "word_count": 741
   },
   "app/orders/page.tsx": {
     "size": 11234,
-    "mtime_ns": 1794936864397409500,
-    "indexed_at_ns": 1795811679557592300,
+    "mtime_ns": 1794999379942379400,
+    "indexed_at_ns": 1795855686065221200,
     "word_count": 784
   },
   "app/overtime/loading.tsx": {
-    "size": 158,
-    "mtime_ns": 1791035944955365600,
-    "indexed_at_ns": 1795811679577203400,
+    "size": 163,
+    "mtime_ns": 1786270598692919500,
+    "indexed_at_ns": 1795855686067212200,
     "word_count": 17
   },
   "app/overtime/page.tsx": {
     "size": 5937,
-    "mtime_ns": 1794937263587327400,
-    "indexed_at_ns": 1795811679602741500,
+    "mtime_ns": 1794999379942379400,
+    "indexed_at_ns": 1795855686068846900,
     "word_count": 462
   },
   "app/page.tsx": {
-    "size": 283,
-    "mtime_ns": 1790231974162442900,
-    "indexed_at_ns": 1795811679625454900,
+    "size": 294,
+    "mtime_ns": 1790463534124499400,
+    "indexed_at_ns": 1795855686070384600,
     "word_count": 42
   },
   "app/payroll/calendar/loading.tsx": {
-    "size": 166,
-    "mtime_ns": 1791035944957384500,
-    "indexed_at_ns": 1795811679641458500,
+    "size": 171,
+    "mtime_ns": 1786270598693917700,
+    "indexed_at_ns": 1795855686072143200,
     "word_count": 17
   },
   "app/payroll/calendar/page.tsx": {
     "size": 12442,
-    "mtime_ns": 1794942437022862000,
-    "indexed_at_ns": 1795811679670548000,
+    "mtime_ns": 1794999379942379400,
+    "indexed_at_ns": 1795855686074228600,
     "word_count": 934
   },
   "app/payroll/loading.tsx": {
-    "size": 156,
-    "mtime_ns": 1791035944960432500,
-    "indexed_at_ns": 1795811679691925700,
+    "size": 160,
+    "mtime_ns": 1786270598693917700,
+    "indexed_at_ns": 1795855686076147800,
     "word_count": 17
   },
   "app/payroll/page.tsx": {
     "size": 151,
-    "mtime_ns": 1791035944960432500,
-    "indexed_at_ns": 1795811679725412400,
+    "mtime_ns": 1776664941048756000,
+    "indexed_at_ns": 1795855686081176000,
     "word_count": 15
   },
   "app/payroll/summary/loading.tsx": {
-    "size": 165,
-    "mtime_ns": 1791035944962446600,
-    "indexed_at_ns": 1795811679752632500,
+    "size": 170,
+    "mtime_ns": 1786270598694921700,
+    "indexed_at_ns": 1795855686083461600,
     "word_count": 17
   },
   "app/payroll/summary/page.tsx": {
     "size": 359,
-    "mtime_ns": 1791991469162034600,
-    "indexed_at_ns": 1795811679776583500,
+    "mtime_ns": 1792033677224817700,
+    "indexed_at_ns": 1795855686085594600,
     "word_count": 29
   },
   "app/private-rooms/loading.tsx": {
-    "size": 163,
-    "mtime_ns": 1791035944965642400,
-    "indexed_at_ns": 1795811679793460300,
+    "size": 168,
+    "mtime_ns": 1786270598694921700,
+    "indexed_at_ns": 1795855686088343000,
     "word_count": 17
   },
   "app/private-rooms/new/loading.tsx": {
-    "size": 167,
-    "mtime_ns": 1791035944965642400,
-    "indexed_at_ns": 1795811679822895700,
+    "size": 172,
+    "mtime_ns": 1786270598694921700,
+    "indexed_at_ns": 1795855686091038800,
     "word_count": 17
   },
   "app/private-rooms/new/page.tsx": {
     "size": 349,
-    "mtime_ns": 1791807030934043000,
-    "indexed_at_ns": 1795811679855204500,
+    "mtime_ns": 1791771042892800600,
+    "indexed_at_ns": 1795855686092994600,
     "word_count": 27
   },
   "app/private-rooms/page.tsx": {
     "size": 8600,
-    "mtime_ns": 1794936864420896300,
-    "indexed_at_ns": 1795811679872908800,
+    "mtime_ns": 1794999379943379700,
+    "indexed_at_ns": 1795855686095459200,
     "word_count": 592
   },
   "app/products/category/[id]/loading.tsx": {
-    "size": 167,
-    "mtime_ns": 1791035944969167500,
-    "indexed_at_ns": 1795811679899914600,
+    "size": 172,
+    "mtime_ns": 1786270598696426200,
+    "indexed_at_ns": 1795855686097940500,
     "word_count": 17
   },
   "app/products/category/[id]/page.tsx": {
     "size": 28879,
-    "mtime_ns": 1794936864427655100,
-    "indexed_at_ns": 1795811679932314100,
+    "mtime_ns": 1794999379943379700,
+    "indexed_at_ns": 1795855686100956700,
     "word_count": 2029
   },
   "app/products/containers/page.tsx": {
-    "size": 173,
-    "mtime_ns": 1790321295985844500,
-    "indexed_at_ns": 1795811679960408900,
+    "size": 178,
+    "mtime_ns": 1790463534126012100,
+    "indexed_at_ns": 1795855686103495400,
     "word_count": 15
   },
   "app/products/expired/page.tsx": {
     "size": 266,
-    "mtime_ns": 1793985118562804400,
-    "indexed_at_ns": 1795811679986186000,
+    "mtime_ns": 1794080701770057800,
+    "indexed_at_ns": 1795855686105575400,
     "word_count": 31
   },
   "app/products/loading.tsx": {
-    "size": 158,
-    "mtime_ns": 1791035944969167500,
-    "indexed_at_ns": 1795811680009635600,
+    "size": 163,
+    "mtime_ns": 1786270598697431600,
+    "indexed_at_ns": 1795855686107403600,
     "word_count": 17
   },
   "app/products/page.tsx": {
     "size": 156,
-    "mtime_ns": 1791035944971190300,
-    "indexed_at_ns": 1795811680038995900,
+    "mtime_ns": 1776664927133324700,
+    "indexed_at_ns": 1795855686109238800,
     "word_count": 15
   },
   "app/products/reconciliation/page.tsx": {
     "size": 346,
-    "mtime_ns": 1795622339179474100,
-    "indexed_at_ns": 1795811680065276200,
+    "mtime_ns": 1795601763254298500,
+    "indexed_at_ns": 1795855686111732800,
     "word_count": 27
   },
   "app/profile/loading.tsx": {
-    "size": 157,
-    "mtime_ns": 1791035944971190300,
-    "indexed_at_ns": 1795811680084315000,
+    "size": 162,
+    "mtime_ns": 1786270598697431600,
+    "indexed_at_ns": 1795855686113555500,
     "word_count": 17
   },
   "app/profile/page.tsx": {
     "size": 15931,
-    "mtime_ns": 1794937942447916900,
-    "indexed_at_ns": 1795811680112552500,
+    "mtime_ns": 1794999379944379800,
+    "indexed_at_ns": 1795855686115532100,
     "word_count": 1409
   },
   "app/purchases/new/page.tsx": {
     "size": 4241,
-    "mtime_ns": 1794338452945366700,
-    "indexed_at_ns": 1795811680145259400,
+    "mtime_ns": 1794363871378731200,
+    "indexed_at_ns": 1795855686117611000,
     "word_count": 382
   },
   "app/purchases/page.tsx": {
     "size": 14547,
-    "mtime_ns": 1795014516590352600,
-    "indexed_at_ns": 1795811680172817000,
+    "mtime_ns": 1794999380288469400,
+    "indexed_at_ns": 1795855686119529700,
     "word_count": 1061
   },
   "app/purchases/replenishment/page.tsx": {
     "size": 12315,
-    "mtime_ns": 1794937204051625300,
-    "indexed_at_ns": 1795811680199945600,
+    "mtime_ns": 1794999379944379800,
+    "indexed_at_ns": 1795855686121728500,
     "word_count": 907
   },
   "app/quinchos/page.tsx": {
     "size": 4074,
-    "mtime_ns": 1794936864450592400,
-    "indexed_at_ns": 1795811680234371400,
+    "mtime_ns": 1794999379945383700,
+    "indexed_at_ns": 1795855686129245200,
     "word_count": 382
   },
   "app/reports/loading.tsx": {
-    "size": 157,
-    "mtime_ns": 1791035944973210000,
-    "indexed_at_ns": 1795811680264540400,
+    "size": 162,
+    "mtime_ns": 1786270598698432000,
+    "indexed_at_ns": 1795855686131917300,
     "word_count": 17
   },
   "app/reports/page.tsx": {
     "size": 7648,
-    "mtime_ns": 1794935638361431300,
-    "indexed_at_ns": 1795811680295459900,
+    "mtime_ns": 1794999379945383700,
+    "indexed_at_ns": 1795855686134370800,
     "word_count": 566
   },
   "app/returns/loading.tsx": {
-    "size": 157,
-    "mtime_ns": 1791035944975224500,
-    "indexed_at_ns": 1795811680320451600,
+    "size": 162,
+    "mtime_ns": 1786270598699431300,
+    "indexed_at_ns": 1795855686136428900,
     "word_count": 17
   },
   "app/returns/page.tsx": {
     "size": 4295,
-    "mtime_ns": 1795535642882939600,
-    "indexed_at_ns": 1795811680354171400,
+    "mtime_ns": 1795584201398181500,
+    "indexed_at_ns": 1795855686138752500,
     "word_count": 287
   },
   "app/returns/sales/loading.tsx": {
-    "size": 163,
-    "mtime_ns": 1791035944975224500,
-    "indexed_at_ns": 1795811680386849900,
+    "size": 168,
+    "mtime_ns": 1786270598700434300,
+    "indexed_at_ns": 1795855686140744400,
     "word_count": 17
   },
   "app/returns/sales/page.tsx": {
-    "size": 383,
-    "mtime_ns": 1784577108353795600,
-    "indexed_at_ns": 1795811680421083600,
+    "size": 395,
+    "mtime_ns": 1786270598700434300,
+    "indexed_at_ns": 1795855686142263800,
     "word_count": 31
   },
   "app/returns/services/loading.tsx": {
-    "size": 166,
-    "mtime_ns": 1791035944976242300,
-    "indexed_at_ns": 1795811680455988100,
+    "size": 171,
+    "mtime_ns": 1786270598701432200,
+    "indexed_at_ns": 1795855686143680400,
     "word_count": 17
   },
   "app/returns/services/page.tsx": {
     "size": 5531,
-    "mtime_ns": 1794961606792723900,
-    "indexed_at_ns": 1795811680489465200,
+    "mtime_ns": 1794999379946380000,
+    "indexed_at_ns": 1795855686145566400,
     "word_count": 414
   },
   "app/robots.ts": {
     "size": 699,
-    "mtime_ns": 1792612647894537400,
-    "indexed_at_ns": 1795811680514135400,
+    "mtime_ns": 1792713676007657800,
+    "indexed_at_ns": 1795855686147395400,
     "word_count": 54
   },
   "app/roles/loading.tsx": {
-    "size": 155,
-    "mtime_ns": 1791035944977516900,
-    "indexed_at_ns": 1795811680543133500,
+    "size": 160,
+    "mtime_ns": 1786270598701937000,
+    "indexed_at_ns": 1795855686148951300,
     "word_count": 17
   },
   "app/roles/page.tsx": {
     "size": 6456,
-    "mtime_ns": 1792599412559672600,
-    "indexed_at_ns": 1795811680575197200,
+    "mtime_ns": 1792713676010654300,
+    "indexed_at_ns": 1795855686150542300,
     "word_count": 503
   },
   "app/rooms/loading.tsx": {
-    "size": 155,
-    "mtime_ns": 1791035944979532900,
-    "indexed_at_ns": 1795811680610424800,
+    "size": 160,
+    "mtime_ns": 1786270598701937000,
+    "indexed_at_ns": 1795855686151794500,
     "word_count": 17
   },
   "app/rooms/page.tsx": {
     "size": 9815,
-    "mtime_ns": 1794936864494821900,
-    "indexed_at_ns": 1795811680642409700,
+    "mtime_ns": 1794999379946380000,
+    "indexed_at_ns": 1795855686153106700,
     "word_count": 874
   },
   "app/sales/loading.tsx": {
-    "size": 154,
-    "mtime_ns": 1791035944989466200,
-    "indexed_at_ns": 1795811680666482400,
+    "size": 158,
+    "mtime_ns": 1786270598702945000,
+    "indexed_at_ns": 1795855686154893500,
     "word_count": 17
   },
   "app/sales/new/loading.tsx": {
-    "size": 159,
-    "mtime_ns": 1791035944990576000,
-    "indexed_at_ns": 1795811680700296700,
+    "size": 164,
+    "mtime_ns": 1786270598703943700,
+    "indexed_at_ns": 1795855686156587500,
     "word_count": 17
   },
   "app/sales/new/page.tsx": {
-    "size": 11739,
-    "mtime_ns": 1794123947507335800,
-    "indexed_at_ns": 1795811680737968200,
-    "word_count": 801
+    "size": 11774,
+    "mtime_ns": 1795850565350382500,
+    "indexed_at_ns": 1795855686158283200,
+    "word_count": 802
   },
   "app/sales/page.tsx": {
     "size": 11866,
-    "mtime_ns": 1794936864497850000,
-    "indexed_at_ns": 1795811680743895100,
+    "mtime_ns": 1794999379946380000,
+    "indexed_at_ns": 1795855686159746100,
     "word_count": 919
   },
   "app/service-requests/page.tsx": {
     "size": 123,
-    "mtime_ns": 1772072740453038700,
-    "indexed_at_ns": 1795811680773816600,
+    "mtime_ns": 1792713676012655700,
+    "indexed_at_ns": 1795855686161802700,
     "word_count": 13
   },
   "app/settings/loading.tsx": {
-    "size": 158,
-    "mtime_ns": 1791035944997944900,
-    "indexed_at_ns": 1795811680791723900,
+    "size": 163,
+    "mtime_ns": 1786270598704949300,
+    "indexed_at_ns": 1795855686163416200,
     "word_count": 17
   },
   "app/settings/page.tsx": {
     "size": 8074,
-    "mtime_ns": 1794963618906926100,
-    "indexed_at_ns": 1795811680821224500,
+    "mtime_ns": 1794999379946380000,
+    "indexed_at_ns": 1795855686164976900,
     "word_count": 765
   },
   "app/sitemap.ts": {
     "size": 783,
-    "mtime_ns": 1792612647911471000,
-    "indexed_at_ns": 1795811680857576600,
+    "mtime_ns": 1792713676012655700,
+    "indexed_at_ns": 1795855686166882200,
     "word_count": 77
   },
   "app/tickets/page.tsx": {
     "size": 47830,
-    "mtime_ns": 1795702669941745400,
-    "indexed_at_ns": 1795811680885738900,
+    "mtime_ns": 1795676567188840800,
+    "indexed_at_ns": 1795855686169043100,
     "word_count": 3129
   },
   "app/tips/loading.tsx": {
-    "size": 154,
-    "mtime_ns": 1791035945000080500,
-    "indexed_at_ns": 1795811680890160500,
+    "size": 159,
+    "mtime_ns": 1786270598705947800,
+    "indexed_at_ns": 1795855686171204600,
     "word_count": 17
   },
   "app/tips/page.tsx": {
     "size": 8751,
-    "mtime_ns": 1794936864512313600,
-    "indexed_at_ns": 1795811680920669500,
+    "mtime_ns": 1794999379947380100,
+    "indexed_at_ns": 1795855686172981900,
     "word_count": 733
   },
   "app/transfers/page.tsx": {
     "size": 34712,
-    "mtime_ns": 1795622339180986300,
-    "indexed_at_ns": 1795811680950249000,
+    "mtime_ns": 1795587980472263300,
+    "indexed_at_ns": 1795855686174913400,
     "word_count": 2361
   },
   "app/users/loading.tsx": {
-    "size": 155,
-    "mtime_ns": 1791035945001590300,
-    "indexed_at_ns": 1795811680980619600,
+    "size": 160,
+    "mtime_ns": 1786270598706948900,
+    "indexed_at_ns": 1795855686176641000,
     "word_count": 17
   },
   "app/users/page.tsx": {
     "size": 16996,
-    "mtime_ns": 1794961607533133700,
-    "indexed_at_ns": 1795811681015128500,
+    "mtime_ns": 1794999379948379900,
+    "indexed_at_ns": 1795855686178591100,
     "word_count": 1340
   },
   "app/waiter-advances/loading.tsx": {
     "size": 166,
-    "mtime_ns": 1792694111175168200,
-    "indexed_at_ns": 1795811681048030300,
+    "mtime_ns": 1792713676016654100,
+    "indexed_at_ns": 1795855686181124800,
     "word_count": 17
   },
   "app/waiter-advances/page.tsx": {
     "size": 378,
-    "mtime_ns": 1792694111191786100,
-    "indexed_at_ns": 1795811681093591900,
+    "mtime_ns": 1792713676017653700,
+    "indexed_at_ns": 1795855686184060000,
     "word_count": 32
   },
   "app/waiter-attendance/loading.tsx": {
     "size": 168,
-    "mtime_ns": 1792694111211521700,
-    "indexed_at_ns": 1795811681118231100,
+    "mtime_ns": 1792713676017653700,
+    "indexed_at_ns": 1795855686186178900,
     "word_count": 17
   },
   "app/waiter-attendance/page.tsx": {
     "size": 390,
-    "mtime_ns": 1792694111231016500,
-    "indexed_at_ns": 1795811681146132200,
+    "mtime_ns": 1792713676017653700,
+    "indexed_at_ns": 1795855686187797600,
     "word_count": 32
   },
   "app/waiter-calendar/loading.tsx": {
     "size": 165,
-    "mtime_ns": 1792694111266189200,
-    "indexed_at_ns": 1795811681184557800,
+    "mtime_ns": 1792713676018653700,
+    "indexed_at_ns": 1795855686190019100,
     "word_count": 17
   },
   "app/waiter-calendar/page.tsx": {
     "size": 395,
-    "mtime_ns": 1792612647924045500,
-    "indexed_at_ns": 1795811681213737800,
+    "mtime_ns": 1792713676018653700,
+    "indexed_at_ns": 1795855686191860100,
     "word_count": 31
   },
   "app/waiter-dashboard/loading.tsx": {
     "size": 166,
-    "mtime_ns": 1792694111304912700,
-    "indexed_at_ns": 1795811681247850400,
+    "mtime_ns": 1792713676018653700,
+    "indexed_at_ns": 1795855686194535000,
     "word_count": 17
   },
   "app/waiter-dashboard/page.tsx": {
     "size": 2094,
-    "mtime_ns": 1792759444375561200,
-    "indexed_at_ns": 1795811681294684300,
+    "mtime_ns": 1792721257738428500,
+    "indexed_at_ns": 1795855686196283100,
     "word_count": 167
   },
   "app/waiter-orders/loading.tsx": {
     "size": 164,
-    "mtime_ns": 1792694111339725500,
-    "indexed_at_ns": 1795811681324838900,
+    "mtime_ns": 1792713676019653200,
+    "indexed_at_ns": 1795855686200902600,
     "word_count": 17
   },
   "app/waiter-orders/page.tsx": {
     "size": 337,
-    "mtime_ns": 1792599412486268400,
-    "indexed_at_ns": 1795811681355150200,
+    "mtime_ns": 1792713676019653200,
+    "indexed_at_ns": 1795855686203961300,
     "word_count": 27
   },
   "app/waiter-overtime/loading.tsx": {
     "size": 169,
-    "mtime_ns": 1792694111373008000,
-    "indexed_at_ns": 1795811681375134200,
+    "mtime_ns": 1792713676020655000,
+    "indexed_at_ns": 1795855686206628100,
     "word_count": 17
   },
   "app/waiter-overtime/page.tsx": {
     "size": 380,
-    "mtime_ns": 1792694111391424800,
-    "indexed_at_ns": 1795811681402410700,
+    "mtime_ns": 1792713676020655000,
+    "indexed_at_ns": 1795855686209871200,
     "word_count": 32
   },
   "app/waiter-tips/loading.tsx": {
     "size": 165,
-    "mtime_ns": 1792694111411854300,
-    "indexed_at_ns": 1795811681419048000,
+    "mtime_ns": 1792713676021656900,
+    "indexed_at_ns": 1795855686212354900,
     "word_count": 17
   },
   "app/waiter-tips/page.tsx": {
     "size": 360,
-    "mtime_ns": 1792694111422944000,
-    "indexed_at_ns": 1795811681445455500,
+    "mtime_ns": 1792713676021656900,
+    "indexed_at_ns": 1795855686215191200,
     "word_count": 32
   },
   "bones/anfitriona-asistencias-main.bones.json": {
@@ -3859,20 +3859,20 @@
   },
   "boneyard.config.json": {
     "size": 970,
-    "mtime_ns": 1792612647972987700,
-    "indexed_at_ns": 1795812477352460700,
+    "mtime_ns": 1792713676022654100,
+    "indexed_at_ns": 1795855707604676700,
     "word_count": 56,
     "hashes": {
       "boneyard.config.json": "732feffafff9967b7220e3ecd661152c3b215d43cc7ecdf48eda0823ebf041b2"
     }
   },
   "components.json": {
-    "size": 463,
-    "mtime_ns": 1791035945033929500,
-    "indexed_at_ns": 1795812477413901200,
+    "size": 484,
+    "mtime_ns": 1774402842378803200,
+    "indexed_at_ns": 1795855707606200700,
     "word_count": 40,
     "hashes": {
-      "components.json": "67ef441c5f617c23fb1ba0761e4fc5d8bce1bcca8c9e34369e0594c2eac50a2d"
+      "components.json": "a243de69c5c1120cd69a9a4ceb2a16dfcd6df00e294840952dc1d8415c519ff3"
     }
   },
   "components/accounts/AccountsPageClient.tsx": {
@@ -7489,8 +7489,8 @@
   },
   "eslint.config.mjs": {
     "size": 1692,
-    "mtime_ns": 1794711151459592600,
-    "indexed_at_ns": 1795811695568032400,
+    "mtime_ns": 1794792708570446600,
+    "indexed_at_ns": 1795855686250512900,
     "word_count": 119
   },
   "hooks/accounts/index.ts": {
@@ -8485,14 +8485,14 @@
   },
   "instrumentation-client.ts": {
     "size": 536,
-    "mtime_ns": 1792157983867125400,
-    "indexed_at_ns": 1795811699036790200,
+    "mtime_ns": 1792199573813894800,
+    "indexed_at_ns": 1795855686253638100,
     "word_count": 68
   },
   "instrumentation.ts": {
     "size": 2047,
-    "mtime_ns": 1795622339191095600,
-    "indexed_at_ns": 1795811699054415700,
+    "mtime_ns": 1795595983143767300,
+    "indexed_at_ns": 1795855686255648600,
     "word_count": 241
   },
   "lib/api/api-response.ts": {
@@ -12421,8 +12421,8 @@
   },
   "next.config.mjs": {
     "size": 9810,
-    "mtime_ns": 1793182777587312200,
-    "indexed_at_ns": 1795811710744577400,
+    "mtime_ns": 1795382548321092100,
+    "indexed_at_ns": 1795855686392479900,
     "word_count": 804
   },
   "odd/tasks/bar-producto-desactivado-y-anulaciones.md": {
@@ -12481,8 +12481,8 @@
   },
   "package.json": {
     "size": 8904,
-    "mtime_ns": 1795736973861256500,
-    "indexed_at_ns": 1795812477415243200,
+    "mtime_ns": 1795777223360683500,
+    "indexed_at_ns": 1795855707607991300,
     "word_count": 572,
     "hashes": {
       "package.json": "8853150a1e6c761ae10c966761165d75f7eaa6ca55786de56455aa88110cc662"
@@ -12490,29 +12490,29 @@
   },
   "playwright.config.ts": {
     "size": 1100,
-    "mtime_ns": 1792679892561965600,
-    "indexed_at_ns": 1795811710921467700,
+    "mtime_ns": 1792713676314237500,
+    "indexed_at_ns": 1795855686396981600,
     "word_count": 129
   },
   "pnpm-workspace.yaml": {
     "size": 1163,
-    "mtime_ns": 1795439731263358800,
-    "indexed_at_ns": 1795812477417033400,
+    "mtime_ns": 1795584201419176200,
+    "indexed_at_ns": 1795855707609584300,
     "word_count": 109,
     "hashes": {
       "pnpm-workspace.yaml": "9bd702856ff22d9d8c882d03b2ff8646472f26dbb4a0190084447f8a4d871ff7"
     }
   },
   "postcss.config.mjs": {
-    "size": 146,
-    "mtime_ns": 1791035945594179700,
-    "indexed_at_ns": 1795811710948898800,
+    "size": 154,
+    "mtime_ns": 1786270598903082400,
+    "indexed_at_ns": 1795855686403362300,
     "word_count": 17
   },
   "proxy.ts": {
     "size": 15334,
-    "mtime_ns": 1795627098752650500,
-    "indexed_at_ns": 1795811710968207400,
+    "mtime_ns": 1795660380178256400,
+    "indexed_at_ns": 1795855686405792700,
     "word_count": 1378
   },
   "public/manifest.json": {
@@ -12937,8 +12937,8 @@
   },
   "skills-lock.json": {
     "size": 4524,
-    "mtime_ns": 1795782729824150200,
-    "indexed_at_ns": 1795812477418761800,
+    "mtime_ns": 1795852237558014500,
+    "indexed_at_ns": 1795855707612845600,
     "word_count": 211,
     "hashes": {
       "skills-lock.json": "47bbe14d210afaddf3fd524a42e2de34f2181a3ea5679f92b72b1cb5072fe475"
@@ -16594,8 +16594,8 @@
   },
   "tsconfig.json": {
     "size": 844,
-    "mtime_ns": 1792815992044690700,
-    "indexed_at_ns": 1795812477420566800,
+    "mtime_ns": 1792819458978058800,
+    "indexed_at_ns": 1795855707614681900,
     "word_count": 65,
     "hashes": {
       "tsconfig.json": "c40bbdd6e31026543bbd69f158c2bb1a069edf3bb95510d6e4d4e980597e1327"
@@ -16603,8 +16603,8 @@
   },
   "tsconfig.typecheck.json": {
     "size": 416,
-    "mtime_ns": 1792815992044690700,
-    "indexed_at_ns": 1795812477422507900,
+    "mtime_ns": 1792819458978058800,
+    "indexed_at_ns": 1795855707616138400,
     "word_count": 27,
     "hashes": {
       "tsconfig.typecheck.json": "1009c60f2b141f0844331a51aa18e844abfdb12bf936ac7920c74b8fe5a90f62"
@@ -16732,68 +16732,68 @@
   },
   "vitest.ci-postgres.config.ts": {
     "size": 1370,
-    "mtime_ns": 1792688578890460900,
-    "indexed_at_ns": 1795811726317203600,
+    "mtime_ns": 1792713676462768200,
+    "indexed_at_ns": 1795855686502256100,
     "word_count": 125
   },
   "vitest.cleaning.config.ts": {
     "size": 315,
-    "mtime_ns": 1791816120588848100,
-    "indexed_at_ns": 1795811726332944000,
+    "mtime_ns": 1792033677423096600,
+    "indexed_at_ns": 1795855686504481900,
     "word_count": 29
   },
   "vitest.config.ts": {
     "size": 3456,
-    "mtime_ns": 1792694147536088300,
-    "indexed_at_ns": 1795811726346648700,
+    "mtime_ns": 1792713676466767300,
+    "indexed_at_ns": 1795855686506399900,
     "word_count": 400
   },
   "vitest.dashboard-api-benchmark.config.ts": {
     "size": 392,
-    "mtime_ns": 1795554070674338200,
-    "indexed_at_ns": 1795811726361894100,
+    "mtime_ns": 1795584201427178000,
+    "indexed_at_ns": 1795855686508676600,
     "word_count": 35
   },
   "vitest.dashboard-benchmark.config.ts": {
     "size": 456,
-    "mtime_ns": 1795549813665702500,
-    "indexed_at_ns": 1795811726375478200,
+    "mtime_ns": 1795584201427178000,
+    "indexed_at_ns": 1795855686511425900,
     "word_count": 38
   },
   "vitest.database-clean.config.ts": {
     "size": 578,
-    "mtime_ns": 1792184769528649400,
-    "indexed_at_ns": 1795811726391687000,
+    "mtime_ns": 1792199573877557500,
+    "indexed_at_ns": 1795855686517161700,
     "word_count": 59
   },
   "vitest.module-review.config.ts": {
     "size": 459,
-    "mtime_ns": 1792153913505910000,
-    "indexed_at_ns": 1795811726403997900,
+    "mtime_ns": 1792199573878558700,
+    "indexed_at_ns": 1795855686519799000,
     "word_count": 40
   },
   "vitest.postgres.config.ts": {
     "size": 1590,
-    "mtime_ns": 1792686187748507300,
-    "indexed_at_ns": 1795811726423578500,
+    "mtime_ns": 1792713676466767300,
+    "indexed_at_ns": 1795855686522799400,
     "word_count": 179
   },
   "vitest.redis.config.ts": {
-    "size": 306,
-    "mtime_ns": 1790244199800960700,
-    "indexed_at_ns": 1795811726441168500,
+    "size": 318,
+    "mtime_ns": 1790463534249335500,
+    "indexed_at_ns": 1795855686535196400,
     "word_count": 34
   },
   "vitest.registro-benchmark.config.ts": {
     "size": 356,
-    "mtime_ns": 1792082081985277300,
-    "indexed_at_ns": 1795811726455217800,
+    "mtime_ns": 1792199573878558700,
+    "indexed_at_ns": 1795855686537608200,
     "word_count": 31
   },
   "vitest.review.config.ts": {
     "size": 944,
-    "mtime_ns": 1791381877735791800,
-    "indexed_at_ns": 1795811726466517000,
+    "mtime_ns": 1791418345902249500,
+    "indexed_at_ns": 1795855686540076400,
     "word_count": 80
   },
   "workflows/anulaciones-entrada.ts": {
@@ -16867,5 +16867,14 @@
     "mtime_ns": 1794236988660590200,
     "indexed_at_ns": 1795811726671161700,
     "word_count": 361
+  },
+  "app/globals.css": {
+    "size": 14292,
+    "mtime_ns": 1795660380169954900,
+    "indexed_at_ns": 1795855707542781600,
+    "word_count": 1416,
+    "hashes": {
+      "app/globals.css": "92aaa21c9741188bd3cdf76cf9312d60081129418e2516dc82d1667b732c533b"
+    }
   }
 }

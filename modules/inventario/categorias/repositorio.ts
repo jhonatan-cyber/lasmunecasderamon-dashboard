@@ -8,6 +8,32 @@ import { ESTADO_UNIDAD_ACTIVA } from '@/modules/inventario/estados';
 
 type Ejecutor = TransactionQuery | typeof query;
 
+/** Fila de `categorias` con el conteo de productos que agrega el SQL. */
+interface FilaCategoria {
+  id_categoria: string;
+  system_key: string | null;
+  nombre: string;
+  descripcion: string | null;
+  estado: number;
+  fecha_crea: string;
+  fecha_mod?: string | null;
+  display_order: number | null;
+  total_productos: number | string | null;
+}
+
+/** Categoría tal como la consumen la UI y el servicio. */
+export interface CategoriaConMetricas {
+  id: string;
+  system_key: string | null;
+  name: string;
+  description: string;
+  status: number;
+  total_products: number;
+  created_at: string;
+  updated_at: string | null;
+  display_order: number;
+}
+
 interface DependenciasCategoria {
   unidades: number;
   movimientos: number;
@@ -110,29 +136,30 @@ function tieneDependencias(dependencias: DependenciasCategoria): boolean {
 }
 
 export class CategoryRepository {
-  private static mapCategoryFromDB(row: any) {
+  private static mapCategoryFromDB(row: FilaCategoria): CategoriaConMetricas {
     return {
       id: row.id_categoria,
       system_key: row.system_key ?? null,
       name: row.nombre,
       description: row.descripcion ?? '',
       status: row.estado,
-      total_products: row.total_productos || 0,
+      total_products: Number(row.total_productos ?? 0),
       created_at: row.fecha_crea,
-      updated_at: row.fecha_mod,
-      display_order: row.display_order || 0
+      updated_at: row.fecha_mod ?? null,
+      display_order: Number(row.display_order ?? 0)
     };
   }
 
   static async exists(id: string): Promise<boolean> {
-    const results = await query<any[]>('SELECT 1 FROM categorias WHERE id_categoria = ? LIMIT 1', [
-      id
-    ]);
+    const results = await query<unknown[]>(
+      'SELECT 1 FROM categorias WHERE id_categoria = ? LIMIT 1',
+      [id]
+    );
     return results.length > 0;
   }
 
-  static async getAll(forSale = false) {
-    const results = (await query(`
+  static async getAll(forSale = false): Promise<CategoriaConMetricas[]> {
+    const results = await query<FilaCategoria[]>(`
       SELECT 
         C.system_key, C.id_categoria, C.nombre, C.descripcion, C.estado, C.fecha_crea, C.display_order,
         (SELECT COUNT(DISTINCT P.id_producto)
@@ -148,12 +175,15 @@ export class CategoryRepository {
       FROM categorias C
       ${forSale ? 'WHERE C.estado = 1' : ''}
       ORDER BY C.display_order ASC, C.nombre ASC
-    `)) as any[];
+    `);
     return results.map(this.mapCategoryFromDB);
   }
 
-  static async create(name: string, description: string = '') {
-    const dup = await query<any[]>(
+  static async create(
+    name: string,
+    description: string = ''
+  ): Promise<CategoriaConMetricas | null> {
+    const dup = await query<{ id_categoria: string }[]>(
       'SELECT id_categoria FROM categorias WHERE LOWER(nombre) = LOWER(?)',
       [name]
     );
@@ -171,7 +201,7 @@ export class CategoryRepository {
 
     sendNotificationToAll('categories_updated', { action: 'created', id, name });
 
-    const results = (await query(
+    const results = await query<FilaCategoria[]>(
       `
       SELECT 
         C.system_key, C.id_categoria, C.nombre, C.descripcion, C.estado, C.fecha_crea, C.display_order,
@@ -180,12 +210,16 @@ export class CategoryRepository {
       WHERE C.id_categoria = ?
     `,
       [id]
-    )) as any[];
+    );
 
     return results.length > 0 ? this.mapCategoryFromDB(results[0]) : null;
   }
 
-  static async update(id: string, name: string, description: string = '') {
+  static async update(
+    id: string,
+    name: string,
+    description: string = ''
+  ): Promise<CategoriaConMetricas | null> {
     const [current] = await query<{ system_key: string | null; nombre: string }[]>(
       'SELECT system_key, nombre FROM categorias WHERE id_categoria = ?',
       [id]
@@ -195,7 +229,7 @@ export class CategoryRepository {
       name !== current.nombre
     )
       throw new ConflictError('Esta categoría predeterminada no se puede renombrar');
-    const dup = await query<any[]>(
+    const dup = await query<{ id_categoria: string }[]>(
       'SELECT id_categoria FROM categorias WHERE LOWER(nombre) = LOWER(?) AND id_categoria != ?',
       [name, id]
     );
@@ -208,7 +242,7 @@ export class CategoryRepository {
     });
     sendNotificationToAll('categories_updated', { action: 'updated', id, name });
 
-    const results = (await query(
+    const results = await query<FilaCategoria[]>(
       `
       SELECT 
         C.system_key, C.id_categoria, C.nombre, C.descripcion, C.estado, C.fecha_crea, C.fecha_mod, C.display_order,
@@ -219,7 +253,7 @@ export class CategoryRepository {
       GROUP BY C.system_key, C.id_categoria, C.nombre, C.descripcion, C.estado, C.fecha_crea, C.fecha_mod, C.display_order
     `,
       [id]
-    )) as any[];
+    );
 
     return results.length > 0 ? this.mapCategoryFromDB(results[0]) : null;
   }
@@ -240,7 +274,7 @@ export class CategoryRepository {
     });
   }
 
-  static async updateStatus(id: string, action: string) {
+  static async updateStatus(id: string, action: string): Promise<CategoriaConMetricas | null> {
     const newStatus = action === 'activate' ? 1 : 0;
     if (newStatus === 0) {
       const [current] = await query<{ system_key: string | null }[]>(
@@ -289,7 +323,7 @@ export class CategoryRepository {
       id
     });
 
-    const updatedRows = (await query(
+    const updatedRows = await query<FilaCategoria[]>(
       `
       SELECT C.system_key, C.id_categoria, C.nombre, C.descripcion, C.estado, C.fecha_crea, C.display_order,
              COUNT(P.id_producto) AS total_productos
@@ -299,17 +333,18 @@ export class CategoryRepository {
       GROUP BY C.system_key, C.id_categoria, C.nombre, C.descripcion, C.estado, C.fecha_crea, C.display_order
     `,
       [id]
-    )) as any[];
+    );
 
     return updatedRows.length > 0 ? this.mapCategoryFromDB(updatedRows[0]) : null;
   }
 
   static async deletionPreview(id: string) {
-    const categories = await query<any[]>('SELECT nombre FROM categorias WHERE id_categoria = ?', [
-      id
-    ]);
+    const categories = await query<{ nombre: string }[]>(
+      'SELECT nombre FROM categorias WHERE id_categoria = ?',
+      [id]
+    );
     if (!categories.length) throw new NotFoundError('Categoría no encontrada');
-    const products = await query<any[]>(
+    const products = await query<{ id: string; name: string; status: number }[]>(
       'SELECT id_producto AS id, nombre AS name, estado AS status FROM productos WHERE categoria_id = ? ORDER BY nombre',
       [id]
     );

@@ -23,7 +23,7 @@ const VENCIMIENTO_UNIDAD = 'COALESCE(u.fecha_vencimiento, p.fecha_vencimiento)';
  */
 export async function listarLotesVencidos(): Promise<LoteVencido[]> {
   const hoy = hoyDelNegocio();
-  const rows = await query<any[]>(
+  const rows = await query<Record<string, unknown>[]>(
     `SELECT p.id AS presentacion_id, p.producto_id,
       pr.nombre AS producto, p.nombre AS presentacion,
       MIN(${VENCIMIENTO_UNIDAD})::text AS fecha_vencimiento,
@@ -213,8 +213,8 @@ export async function listarVencidosRetirados(
   limit = 500
 ): Promise<VencidoRetirado[]> {
   const filtro = ubicacionOrigen ? 'WHERE ubicacion_origen = ?' : '';
-  const params: any[] = ubicacionOrigen ? [ubicacionOrigen, limit] : [limit];
-  const rows = await query<any[]>(
+  const params: unknown[] = ubicacionOrigen ? [ubicacionOrigen, limit] : [limit];
+  const rows = await query<Record<string, unknown>[]>(
     `SELECT * FROM inventario_vencidos_retirados
      ${filtro}
      ORDER BY fecha_retiro DESC, codigo ASC

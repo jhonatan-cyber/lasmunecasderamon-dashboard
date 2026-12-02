@@ -3,6 +3,21 @@ import { RetiroCajaSchema, type RetiroCajaType } from '@/lib/business/schemas/wi
 import { BaseRepository } from '@/lib/database/base-repository';
 import { getNowInBusinessTimezone } from '@/lib/business/timezoneService';
 
+/** Fila de `retiros_caja` con el nombre del usuario que lo registró. */
+interface RetiroCajaFila {
+  id_retiro: string;
+  caja_id: string;
+  /** `integer` en la base. */
+  monto: number | string;
+  motivo: string;
+  usuario_id: string | null;
+  fecha_retiro: string | Date;
+  usuario_nombre: string | null;
+}
+
+/** Retiro con el nombre resuelto, tal como lo expone la API. */
+export type RetiroCajaConUsuario = RetiroCajaType & { usuario_nombre: string | null };
+
 export class WithdrawalRepository {
   static async getOpenCajaId(trx: TransactionQuery): Promise<string | null> {
     const rows = await trx<Array<{ id_caja: string }>>(
@@ -28,8 +43,8 @@ export class WithdrawalRepository {
     ]);
   }
 
-  static async getByCajaId(caja_id: string): Promise<RetiroCajaType[]> {
-    const results = await query<any[]>(
+  static async getByCajaId(caja_id: string): Promise<RetiroCajaConUsuario[]> {
+    const results = await query<RetiroCajaFila[]>(
       `
       SELECT r.*, (CAST(u.nombre AS text) || CAST(' ' AS text) || CAST(u.apellido AS text)) as usuario_nombre
       FROM retiros_caja r

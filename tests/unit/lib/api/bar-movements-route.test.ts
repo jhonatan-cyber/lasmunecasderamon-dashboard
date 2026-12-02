@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const buscar = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/api/withRoute', () => ({
-  withPublicRoute: (handler: unknown) => handler
+  withPublicRoute: (handler: unknown) => handler,
+  withRoute: (_config: unknown, handler: unknown) => handler
 }));
 
 vi.mock('@/modules/inventario', () => ({

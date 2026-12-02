@@ -16,7 +16,11 @@ const line = {
   genera_comision: 1,
   anfitrionas_asignadas_ids: 'ana,bea',
   habitacion_id: 'room',
-  configuracion_venta: { tipo_venta: 'shot', shot_anfitriona: true, presentacion_id: 'pres' }
+  configuracion_venta: {
+    tipo_venta: 'shot' as const,
+    shot_anfitriona: true,
+    presentacion_id: 'pres'
+  }
 };
 describe('Venta desde datos guardados del pedido', () => {
   it('conserva pago, propina, cliente, formato, comision y anfitrionas, y permite 90 minutos', () => {

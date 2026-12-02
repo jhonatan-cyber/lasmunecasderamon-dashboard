@@ -1,8 +1,13 @@
 import { NextResponse } from 'next/server';
+import { withPublicRoute } from '@/lib/api/withRoute';
 import { obtenerSolicitudAnulacionServicioPorToken } from '@/modules/operacion';
 import { processPendingSolicitud } from '@/workflows/anulaciones-whatsapp';
 
-export async function POST(request: Request) {
+/**
+ * Confirma o rechaza la anulación de un servicio desde el enlace de WhatsApp.
+ * Pública por diseño (token de un solo uso, sin sesión).
+ */
+export const POST = withPublicRoute(async (request: Request) => {
   const body = await request.json();
   const token = body?.token;
   const action = body?.action as 'confirmar' | 'rechazar';
@@ -33,4 +38,4 @@ export async function POST(request: Request) {
   );
 
   return NextResponse.json({ success: true });
-}
+});

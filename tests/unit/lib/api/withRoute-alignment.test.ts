@@ -78,8 +78,10 @@ function parseHandlerGuard(snippet: string): { module: string; action: string } 
 
 /** Nivel de guard del handler, leído del snippet de su export. */
 function guardKind(snippet: string): HandlerGuard['kind'] {
-  if (!/withRoute\(/.test(snippet)) return 'public';
-  const cfg = snippet.slice(snippet.indexOf('withRoute('));
+  // Las rutas dinámicas anotan sus segmentos: `withRoute<{ id: string }>(...)`.
+  const inicio = snippet.search(/withRoute\s*(?:<[\s\S]*?>)?\s*\(/);
+  if (inicio === -1) return 'public';
+  const cfg = snippet.slice(inicio);
   if (/module\s*:/.test(cfg)) return 'permission';
   if (/access\s*:\s*'administrator'/.test(cfg)) return 'administrator';
   if (/access\s*:\s*'authenticated'/.test(cfg)) return 'authenticated';

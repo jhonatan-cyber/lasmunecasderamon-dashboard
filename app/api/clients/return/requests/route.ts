@@ -7,12 +7,11 @@ export const GET = withRoute(
   async () => {
     try {
       return NextResponse.json({ success: true, data: await listarSolicitudes() });
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const mensaje = error instanceof Error ? error.message : '';
+      const codigo = (error as { code?: string } | null)?.code ?? '';
       // Si tabla no existe aun, devolver vacio
-      if (
-        String(error?.message || '').includes('does not exist') ||
-        String(error?.code) === '42P01'
-      ) {
+      if (mensaje.includes('does not exist') || codigo === '42P01') {
         return NextResponse.json({ success: true, data: [] });
       }
       throw error;

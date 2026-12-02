@@ -7,6 +7,23 @@ type DateRange = {
   params: string[];
 };
 
+/** Totales del informe de caja: una fila por caja, sumadas acá. */
+interface ResumenCaja {
+  cajas: number;
+  apertura_total: number;
+  cierre_total: number;
+  diferencia_total: number;
+  ventas: number;
+  servicios: number;
+  efectivo: number;
+  tarjeta: number;
+  transferencia: number;
+  propina: number;
+  comision: number;
+  iva: number;
+  devoluciones: number;
+}
+
 function buildDateRange(
   column: string,
   period: string,
@@ -57,7 +74,7 @@ export async function getCashRegisterReport(
 
   const cajas = await listarCajasInforme(range);
 
-  const summary = cajas.reduce(
+  const summary = cajas.reduce<ResumenCaja>(
     (acc, caja) => {
       acc.cajas += 1;
       acc.apertura_total += Number(caja.monto_apertura || 0);

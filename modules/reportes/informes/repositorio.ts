@@ -5,8 +5,8 @@ export interface RangoInforme {
   params: string[];
 }
 
-export async function listarCajasInforme(rango: RangoInforme): Promise<any[]> {
-  return query<any[]>(
+export async function listarCajasInforme(rango: RangoInforme): Promise<Record<string, unknown>[]> {
+  return query<Record<string, unknown>[]>(
     `SELECT
       c.id_caja,
       c.fecha_apertura,
@@ -45,8 +45,10 @@ export async function listarCajasInforme(rango: RangoInforme): Promise<any[]> {
   );
 }
 
-export async function obtenerResumenVentasInforme(rango: RangoInforme): Promise<any[]> {
-  return query<any[]>(
+export async function obtenerResumenVentasInforme(
+  rango: RangoInforme
+): Promise<Record<string, unknown>[]> {
+  return query<Record<string, unknown>[]>(
     `SELECT
         COALESCE(SUM(v.total - COALESCE(v.cargo_tarjeta, 0)), 0) AS "totalVentas",
         COALESCE(SUM(v.cargo_tarjeta), 0) AS "cargoTarjeta",
@@ -63,8 +65,10 @@ export async function obtenerResumenVentasInforme(rango: RangoInforme): Promise<
   );
 }
 
-export async function listarVentasDiariasInforme(rango: RangoInforme): Promise<any[]> {
-  return query<any[]>(
+export async function listarVentasDiariasInforme(
+  rango: RangoInforme
+): Promise<Record<string, unknown>[]> {
+  return query<Record<string, unknown>[]>(
     `SELECT
         DATE(v.fecha_crea) AS fecha,
         COALESCE(SUM(v.total - COALESCE(v.cargo_tarjeta, 0)), 0) AS ventas,
@@ -80,8 +84,10 @@ export async function listarVentasDiariasInforme(rango: RangoInforme): Promise<a
   );
 }
 
-export async function listarShotsVentasInforme(rango: RangoInforme): Promise<any[]> {
-  return query<any[]>(
+export async function listarShotsVentasInforme(
+  rango: RangoInforme
+): Promise<Record<string, unknown>[]> {
+  return query<Record<string, unknown>[]>(
     `SELECT
         COALESCE(SUM(CASE WHEN NOT dv.shot_anfitriona THEN dv.sub_total ELSE 0 END), 0) AS "montoCliente",
         COALESCE(SUM(CASE WHEN NOT dv.shot_anfitriona THEN dv.cantidad ELSE 0 END), 0) AS "cantidadCliente",
@@ -96,8 +102,10 @@ export async function listarShotsVentasInforme(rango: RangoInforme): Promise<any
   );
 }
 
-export async function listarComisionesInforme(rango: RangoInforme): Promise<any[]> {
-  return query<any[]>(
+export async function listarComisionesInforme(
+  rango: RangoInforme
+): Promise<Record<string, unknown>[]> {
+  return query<Record<string, unknown>[]>(
     `SELECT
       u.id_usuario,
       u.nombre,
@@ -128,8 +136,10 @@ export async function listarComisionesInforme(rango: RangoInforme): Promise<any[
   );
 }
 
-export async function listarComisionesDiariasInforme(rango: RangoInforme): Promise<any[]> {
-  return query<any[]>(
+export async function listarComisionesDiariasInforme(
+  rango: RangoInforme
+): Promise<Record<string, unknown>[]> {
+  return query<Record<string, unknown>[]>(
     `SELECT
       TO_CHAR(c.fecha_crea, 'FMDay') AS dia_semana,
       CASE (EXTRACT(DOW FROM c.fecha_crea)::integer + 1)

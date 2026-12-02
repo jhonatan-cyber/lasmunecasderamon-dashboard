@@ -4,7 +4,7 @@ import { ServiceService } from '@/modules/operacion';
 
 export const GET = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (_request: Request, { user }: { params: any; user: any }) => {
+  async (_request: Request, { user }) => {
     const data = await ServiceService.getByUser(user.id.toString());
     return NextResponse.json({ success: true, data });
   }

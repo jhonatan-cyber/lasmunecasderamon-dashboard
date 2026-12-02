@@ -3,9 +3,9 @@ import { withRoute } from '@/lib/api/withRoute';
 import { CategoryService } from '@/modules/inventario';
 import { ValidationError } from '@/lib/errors/errors';
 
-export const GET = withRoute(
+export const GET = withRoute<{ id: string }>(
   { auth: true, module: 'categories', action: 'delete' },
-  async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (_request: Request, { params }) => {
     return NextResponse.json({
       success: true,
       data: await CategoryService.deletionPreview((await params).id)
@@ -15,9 +15,9 @@ export const GET = withRoute(
 
 // Guard del módulo `categories` (no `products`): la categoría tiene sus propios
 // permisos y con `products.write` la UI y la API no coincidían.
-export const PUT = withRoute(
+export const PUT = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'categories', action: 'write' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const { name, description } = await request.json();
     if (!name) throw new ValidationError('Nombre es requerido');
@@ -27,9 +27,9 @@ export const PUT = withRoute(
   }
 );
 
-export const PATCH = withRoute(
+export const PATCH = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'categories', action: 'write' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const { searchParams } = new URL(request.url);
     const action = searchParams.get('action');
@@ -45,9 +45,9 @@ export const PATCH = withRoute(
   }
 );
 
-export const DELETE = withRoute(
+export const DELETE = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'categories', action: 'delete' },
-  async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (_request: Request, { params }) => {
     const id = (await params).id;
     const result = await CategoryService.delete(id);
     return NextResponse.json({

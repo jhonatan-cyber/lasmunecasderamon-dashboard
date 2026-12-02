@@ -8,7 +8,7 @@ import { assertServiceMutationAllowed } from '@/lib/business/serviceAccess';
 
 export const POST = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (request: Request, { user }: { params: any; user: any }) => {
+  async (request: Request, { user }) => {
     assertServiceMutationAllowed(user.role);
     const body = await request.json();
 
