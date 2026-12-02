@@ -1,6 +1,7 @@
 import type RedisClient from 'ioredis';
 import { randomUUID } from 'node:crypto';
 import { isSseEventType, type SseEventType } from './sseEvents';
+import type { SseEventData } from './sseTypes';
 import { redisNamespace } from '@/lib/cache/redisKeys';
 import { logger } from '@/lib/utils/logger';
 
@@ -10,15 +11,18 @@ const RETRY_DELAY_MS = 5000;
  * Manejador local: recibe un evento publicado por otra instancia y lo reparte entre
  * los clientes conectados a este proceso.
  */
-export type SseBusHandler = (type: SseEventType, data: any, timestamp: string) => void;
+export type SseBusHandler = (type: SseEventType, data: unknown, timestamp: string) => void;
 
 /** Envoltorio que viaja por Redis. `origin` evita reprocesar el evento en su emisor. */
 interface BusEnvelope {
   type: SseEventType;
-  data: any;
+  data: unknown;
   timestamp: string;
   origin: string;
 }
+
+const esObjeto = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 interface BusState {
   instanceId: string;
@@ -75,12 +79,20 @@ function fail(): void {
 function receive(raw: string): void {
   const current = state();
   try {
-    const envelope = JSON.parse(raw) as Partial<BusEnvelope>;
-    if (!envelope || typeof envelope !== 'object') return;
+    const value: unknown = JSON.parse(raw);
+    if (!esObjeto(value)) return;
+    const envelope = value as Partial<BusEnvelope>;
     // El emisor ya entregó el evento localmente; reprocesarlo lo duplicaría.
     if (envelope.origin === current.instanceId) return;
     if (typeof envelope.type !== 'string' || !isSseEventType(envelope.type)) return;
-    current.handler?.(envelope.type, envelope.data, envelope.timestamp ?? '');
+    if (
+      typeof envelope.origin !== 'string' ||
+      !esObjeto(envelope.data) ||
+      typeof envelope.timestamp !== 'string'
+    ) {
+      return;
+    }
+    current.handler?.(envelope.type, envelope.data, envelope.timestamp);
   } catch {
     // Mensaje ajeno o malformado: se ignora.
   }
@@ -156,7 +168,11 @@ export async function waitForSseBus(): Promise<void> {
 }
 
 /** Publica un evento para las demás instancias. No bloquea la entrega local. */
-export function publishSseEvent(type: SseEventType, data: any, timestamp: string): void {
+export function publishSseEvent<T extends SseEventType>(
+  type: T,
+  data: SseEventData<T>,
+  timestamp: string
+): void {
   if (disabled()) return;
   const envelope: BusEnvelope = { type, data, timestamp, origin: state().instanceId };
   const payload = JSON.stringify(envelope);

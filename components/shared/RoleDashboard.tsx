@@ -9,6 +9,9 @@ import { useCurrentUser } from '@/hooks/auth/useCurrentUser';
 import { useDashboardSummary, type DashboardSummary } from '@/hooks/statistics/useDashboardSummary';
 import { formatCurrencyCLP } from '@/lib/utils/formatters';
 import { MarcarAsistenciaCard } from '@/components/attendance/MarcarAsistenciaCard';
+import { useConfig } from '@/hooks/shared/useConfigValue';
+import { CLAVE_MOSTRAR_MENU_SERVICIOS } from '@/modules/configuracion/contracts';
+import { esOpcionMenuServicios } from '@/lib/constants/menu-options';
 
 interface DashboardItemConfig {
   title: string;
@@ -38,6 +41,7 @@ export function RoleDashboard({
   wideLastItem = false
 }: RoleDashboardProps) {
   const { user, loading: userLoading } = useCurrentUser();
+  const mostrarMenuServicios = useConfig<boolean>(CLAVE_MOSTRAR_MENU_SERVICIOS, true);
   const {
     data: dashboardData,
     isLoading: loadingSummary,
@@ -80,10 +84,12 @@ export function RoleDashboard({
     );
   }
 
-  const dashboardItems = items.map(item => ({
-    ...item,
-    count: item.countKey ? dashboardData[item.countKey] : (item.staticCount ?? 0)
-  }));
+  const dashboardItems = items
+    .filter(item => mostrarMenuServicios || !esOpcionMenuServicios(item.title, item.href))
+    .map(item => ({
+      ...item,
+      count: item.countKey ? dashboardData[item.countKey] : (item.staticCount ?? 0)
+    }));
 
   return (
     <BoneyardSkeleton

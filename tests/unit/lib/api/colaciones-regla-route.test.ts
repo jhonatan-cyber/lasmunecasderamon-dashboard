@@ -1,12 +1,17 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 
+const obtenerTopesColacionesPorRol = vi.hoisted(() => vi.fn());
+
 vi.mock('@/lib/api/withRoute', () => ({
   withRoute: (_config: unknown, handler: unknown) => handler
 }));
+vi.mock('@/modules/colaciones', () => ({ obtenerTopesColacionesPorRol }));
 
 import { GET } from '@/app/api/meals/rule/route';
 import { PRODUCTS_FOR_SALE_ENDPOINT } from '@/lib/constants/api-endpoints';
+
+obtenerTopesColacionesPorRol.mockResolvedValue({ 5: 2 });
 
 const call = () =>
   (
@@ -17,7 +22,7 @@ const call = () =>
   )(new Request('http://localhost/api/meals/rule'), { params: {} });
 
 describe('GET /api/meals/rule', () => {
-  it('entrega roles, catálogos y categoría desde el helper compartido', async () => {
+  it('entrega las reglas, catálogos, topes y categoría de colaciones', async () => {
     const response = await call();
     expect(response.status).toBe(200);
 
@@ -27,6 +32,7 @@ describe('GET /api/meals/rule', () => {
       data: {
         endpointCatalogo: PRODUCTS_FOR_SALE_ENDPOINT,
         categoriaBebidasAnalcoholicas: 'bebidas_analcoholicas',
+        topesPorRol: { 5: 2 },
         catalogos: {
           productos: { parametroCatalogo: 'solo_colaciones', categoriaSistema: null },
           analcoholicas: {
@@ -58,5 +64,6 @@ describe('GET /api/meals/rule', () => {
         }
       }
     });
+    expect(obtenerTopesColacionesPorRol).toHaveBeenCalledOnce();
   });
 });

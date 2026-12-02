@@ -3,12 +3,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import BarmanDashboard from '@/components/bar/BarmanDashboard';
 
+const config = vi.hoisted(() => ({ showServices: true }));
+vi.mock('@/hooks/shared/useConfigValue', () => ({ useConfig: () => config.showServices }));
 vi.mock('@/components/auth/PermissionGuard', () => ({
   PermissionGuard: ({ children }: { children: React.ReactNode }) => children
 }));
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  config.showServices = true;
 });
 
 describe('dashboard del Barman', () => {
@@ -63,6 +66,21 @@ describe('dashboard del Barman', () => {
       await screen.findByText('Todo al día. No hay transferencias pendientes.')
     ).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Revisar recepciones/ })).not.toBeInTheDocument();
+  });
+
+  it('oculta el acceso Servicios / Privados cuando la configuración está desactivada', async () => {
+    config.showServices = false;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ success: true, data: [] }) })
+    );
+
+    render(<BarmanDashboard name='Damián' />);
+
+    expect(
+      await screen.findByText('Todo al día. No hay transferencias pendientes.')
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Servicios \/ Privados/ })).not.toBeInTheDocument();
   });
 
   it('muestra un error en vez de presentar ceros como datos válidos', async () => {
