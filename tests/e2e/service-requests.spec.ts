@@ -1,5 +1,8 @@
 import { expect, loginAsAdmin, requireAdmin, test } from './fixtures/admin';
 
+// La PWA puede responder desde su service worker y omitir los mocks de page.route.
+test.use({ serviceWorkers: 'block' });
+
 const BASE = process.env.E2E_BASE_URL || 'http://localhost:3000';
 const BAUCHER_FOTO = 'data:image/jpeg;base64,SG9sYQ==';
 
