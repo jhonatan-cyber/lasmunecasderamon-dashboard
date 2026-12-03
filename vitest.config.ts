@@ -44,20 +44,39 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
       reportsDirectory: './coverage',
-      all: false,
-      include: ['lib/**', 'hooks/**', 'modules/**', 'workflows/**'],
       thresholds: {
         branches: 62,
         functions: 40,
         lines: 48,
         statements: 48
       },
+      // Vitest 4 usa `include` para sumar también archivos sin tests ejecutados.
+      // Se omite para medir solo archivos visitados dentro del alcance histórico.
       exclude: [
+        'app/**',
+        'bones/**',
+        'components/**',
+        'contexts/**',
+        'coverage/**',
+        'docs/**',
+        'graphify-out/**',
+        'instrumentation-client.ts',
+        'instrumentation.ts',
+        'logs/**',
+        'mcp/**',
+        'migrations/**',
         'node_modules/',
         'tests/',
+        'proxy.ts',
+        'public/**',
+        'scripts/**',
+        'seed/**',
+        'styles/**',
         '**/*.d.ts',
         '**/*.config.*',
         '.next/',
+        'anti-slop/**',
+        'odd/**',
         '**/types/**',
         // `lib/database/postgres.cjs` es un puente CommonJS: el conversor
         // v8→Istanbul de @vitest/coverage-v8 se rompe con su mapa de fuentes
