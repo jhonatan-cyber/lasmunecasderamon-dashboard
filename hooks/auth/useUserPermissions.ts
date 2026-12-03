@@ -10,23 +10,25 @@ export interface UserPermission {
 
 export function useUserPermissions() {
   const {
+    user,
     userPermissions,
     permissionsLoading,
     hasPermission,
     hasAnyPermission,
     hasAllPermissions,
-    refreshPermissions,
+    refreshPermissions
   } = useAuth();
 
   return {
     userPermissions,
+    isAdministrator: user?.role.toLowerCase() === 'administrador',
     isLoading: permissionsLoading,
     error: null,
     hasPermission,
     hasAnyPermission,
     hasAllPermissions,
     fetchUserPermissions: refreshPermissions,
-    refreshPermissions,
+    refreshPermissions
   };
 }
 

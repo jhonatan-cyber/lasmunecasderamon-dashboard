@@ -82,8 +82,12 @@ const PUBLIC_API_POLICY: Record<string, string> = {
   '/api/auth/register-first-user': 'primer administrador; el servicio rechaza si ya hay usuarios',
   '/api/auth/check-users':
     'pantalla de login: booleano hasUsers para ofrecer el registro del primer administrador',
-  '/api/auth/change-password': 'cambio de contraseña desde el login',
   '/api/health': 'sondeo de infraestructura',
+  // Sin sesión de usuario: los peers firman cada request y el relay usa un token dedicado.
+  '/api/sync/v1/ack': 'confirmación de entrega autenticada con HMAC del peer configurado',
+  '/api/sync/v1/events': 'recepción de eventos autenticada con HMAC del peer configurado',
+  '/api/sync/v1/outbox': 'consulta del outbox autenticada con HMAC del peer configurado',
+  '/api/sync/v1/relay': 'disparo del relay protegido por token Bearer dedicado',
   '/api/whatsapp/webhook': 'webhook de WhatsApp, verificado por firma',
   '/api/whatsapp/status':
     'estado de entrega de WhatsApp; exige firma de Twilio y Account SID configurado',
@@ -170,6 +174,8 @@ const SESSION_WRAPPED_POLICY: Record<string, string> = {
  * Lo que resta en `authenticated` es una decisión, no un olvido.
  */
 const SESSION_ONLY_POLICY: Record<string, string> = {
+  '/api/auth/change-password':
+    'cambio forzado tras el login: exige sesión válida y renueva los tokens del usuario',
   '/api/bar':
     'catálogo del bar: el formulario de privados lo usa la anfitriona, que no tiene products.view',
   '/api/calendar': 'calendario personal de cualquier rol',

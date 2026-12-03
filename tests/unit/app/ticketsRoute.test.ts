@@ -19,6 +19,7 @@ const entradas = vi.hoisted(() => ({
   anularEntrada: vi.fn(),
   existeSolicitudAnulacionEntrada: vi.fn()
 }));
+const sesion = vi.hoisted(() => ({ role: 'cajero' }));
 const idempotencia = vi.hoisted(() => ({ runIdempotent: vi.fn() }));
 const ventas = vi.hoisted(() => ({ createSale: vi.fn() }));
 const anulaciones = vi.hoisted(() => ({ solicitarAnulacionEntrada: vi.fn() }));
@@ -40,7 +41,11 @@ vi.mock('@/lib/api/withRoute', () => ({
     ) => Promise<Response>;
     return (request: Request) =>
       handler(request, {
-        user: { id: 'user-1' },
+        user: {
+          id: 'user-1',
+          ...(sesion.role === 'administrador' ? { name: 'Usuario', lastName: 'Prueba' } : {}),
+          role: sesion.role
+        },
         params: Promise.resolve({ id: 'e1' })
       });
   }
@@ -72,6 +77,7 @@ function pedido(body: Record<string, unknown>, url = 'http://localhost/api/ticke
 
 beforeEach(() => {
   vi.clearAllMocks();
+  sesion.role = 'cajero';
   idempotencia.runIdempotent.mockImplementation(
     async (_request: Request, _config: unknown, handler: () => Promise<Response>) => handler()
   );
@@ -351,5 +357,27 @@ describe('anulación', () => {
     );
     expect(notificaciones.notificarEntradaActualizada).toHaveBeenCalled();
     await expect(response.json()).resolves.toEqual({ success: true, token: 'solicitud-1' });
+  });
+
+  it('anula de inmediato para el administrador sin crear una solicitud ni enviar WhatsApp', async () => {
+    sesion.role = 'administrador';
+
+    const response = await (POST_ANULAR as unknown as Handler)(
+      pedido({ motivo: 'Cliente desistió' }, 'http://localhost/api/tickets/e1/anular')
+    );
+
+    expect(entradas.anularEntrada).toHaveBeenCalledWith({
+      entradaId: 'e1',
+      usuarioId: 'user-1'
+    });
+    expect(anulaciones.solicitarAnulacionEntrada).not.toHaveBeenCalled();
+    expect(comunicaciones.enviarMensajeSolicitudAnulacionEntrada).not.toHaveBeenCalled();
+    expect(notificaciones.notificarEntradaActualizada).toHaveBeenCalledWith(
+      expect.objectContaining({ entradaId: 'e1', accion: 'anulada' })
+    );
+    await expect(response.json()).resolves.toMatchObject({
+      success: true,
+      data: { entradaId: 'e1' }
+    });
   });
 });

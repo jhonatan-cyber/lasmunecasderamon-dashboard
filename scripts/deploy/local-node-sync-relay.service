@@ -1,0 +1,11 @@
+[Unit]
+Description=Deliver local sync outbox to the peer node
+After=network-online.target lasmunecasderamon-local.service
+Requires=lasmunecasderamon-local.service
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+EnvironmentFile=/etc/lasmunecasderamon/sync-relay-trigger.env
+ExecStart=/usr/bin/curl --fail --silent --show-error --max-time 60 --request POST --header "Authorization: Bearer ${SYNC_RELAY_TRIGGER_TOKEN}" http://127.0.0.1:3000/api/sync/v1/relay

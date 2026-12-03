@@ -113,10 +113,13 @@ export async function listarVentas(params: {
 > {
   try {
     if (params.tipo === 'resumen') {
-      const cajaResult = await query<CajaIdRow[]>(
-        'SELECT id_caja FROM cajas WHERE estado = 1 ORDER BY fecha_apertura DESC LIMIT 1'
-      );
-      const cajaId = cajaResult[0]?.id_caja;
+      const cajaId =
+        params.caja_id ||
+        (
+          await query<CajaIdRow[]>(
+            'SELECT id_caja FROM cajas WHERE estado = 1 ORDER BY fecha_apertura DESC LIMIT 1'
+          )
+        )[0]?.id_caja;
       let where = 'WHERE v.estado IN (1, 2, 3)';
       let sqlParams: (string | number)[] = [];
       if (cajaId) {

@@ -274,6 +274,12 @@ it('bloquea dos envios de pedido antes del render y conserva el codigo al reinte
   const codes = request.mock.calls.map(call => JSON.parse(String(call[1]?.body)).codigo);
   expect(codes[0]).toBeTruthy();
   expect(codes[0]).toBe(codes[1]);
+  const keys = request.mock.calls.map(call => {
+    const headers = call[1]?.headers as Record<string, string>;
+    return headers['x-idempotency-key'];
+  });
+  expect(keys[0]).toMatch(/^[A-Za-z0-9._:-]{8,64}$/);
+  expect(keys[1]).toBe(keys[0]);
 });
 
 describe('Baucher del pedido con transferencia', () => {

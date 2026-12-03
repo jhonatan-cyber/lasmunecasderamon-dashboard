@@ -54,6 +54,7 @@ function solicitud(body: Record<string, unknown>) {
 const BASE = {
   codigo: 'SERV0001',
   habitacion_id: 'h1',
+  usuarios: ['u7'],
   anfitrionas_ids: ['u7'],
   precio_servicio: 20000,
   precio_habitacion: 50000,
@@ -86,6 +87,15 @@ describe('POST /api/service-requests', () => {
     expect(sse.sendNotificationToAll).not.toHaveBeenCalled();
   });
 
+  it('rechaza solicitudes incompletas antes de llamar al módulo', async () => {
+    const { habitacion_id: _habitacion, ...payload } = BASE;
+    const response = await (POST as Handler)(solicitud(payload));
+
+    expect(response.status).toBe(400);
+    expect(operacion.ServiceRequestService.create).not.toHaveBeenCalled();
+    expect(sse.sendNotificationToAll).not.toHaveBeenCalled();
+  });
+
   it('pasa la foto del baucher al módulo cuando el pago es transferencia', async () => {
     const response = await (POST as Handler)(
       solicitud({
@@ -106,6 +116,18 @@ describe('POST /api/service-requests', () => {
     expect(sse.sendNotificationToAll).toHaveBeenCalledWith(
       'new_service_request',
       expect.objectContaining({ id: 'sol-1' })
+    );
+  });
+
+  it('normaliza IDs numéricos de cliente y habitación antes de llamar al módulo', async () => {
+    const response = await (POST as Handler)(
+      solicitud({ ...BASE, cliente_id: 23, habitacion_id: 17 })
+    );
+
+    expect(response.status).toBe(201);
+    expect(operacion.ServiceRequestService.create).toHaveBeenCalledWith(
+      expect.objectContaining({ cliente_id: '23', habitacion_id: '17' }),
+      'user-1'
     );
   });
 
@@ -153,6 +175,7 @@ describe('POST /api/service-requests', () => {
     expect(sse.sendNotificationToAll).toHaveBeenCalledWith(
       'new_service_request',
       expect.objectContaining({
+        servicioId: 'sol-1',
         id: 'sol-1',
         id_solicitud: 'sol-1',
         solicitado_por: 'user-1',

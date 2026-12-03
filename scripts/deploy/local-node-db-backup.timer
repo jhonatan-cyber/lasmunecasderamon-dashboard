@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily backup of local Las Munecas de Ramon PostgreSQL database
+
+[Timer]
+OnCalendar=*-*-* 03:15:00
+Persistent=true
+RandomizedDelaySec=15m
+Unit=lasmunecasderamon-local-db-backup.service
+
+[Install]
+WantedBy=timers.target

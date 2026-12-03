@@ -1,16 +1,16 @@
 {
   "resumen": {
-    "commit": "0039e12233b60a20f6e1a2a2eeec7933b124f614",
-    "generado": "2026-12-02T07:56:56.704Z",
-    "archivos": 2375,
-    "rutas": 246,
+    "commit": "5570dae02831e6334a55142a7d7f492ffbf4b6e8",
+    "generado": "2026-12-03T07:40:01.033Z",
+    "archivos": 2409,
+    "rutas": 250,
     "sqlFueraDeRepositorio": 0,
     "tablasConEscritoresMultiples": 0,
     "ciclos": 0,
     "procesosPeriodicos": 21,
     "caches": 32,
     "rutasApiConSqlDirecto": 0,
-    "rutasSinWrapper": 15
+    "rutasSinWrapper": 19
   },
   "rutas": [
     {
@@ -1877,6 +1877,42 @@
       "usaDriver": false
     },
     {
+      "ruta": "/api/sync/v1/ack",
+      "archivo": "app/api/sync/v1/ack/route.ts",
+      "metodos": ["POST"],
+      "nivel": "SIN_WRAPPER",
+      "audit": false,
+      "moduloDominio": null,
+      "usaDriver": false
+    },
+    {
+      "ruta": "/api/sync/v1/events",
+      "archivo": "app/api/sync/v1/events/route.ts",
+      "metodos": ["POST"],
+      "nivel": "SIN_WRAPPER",
+      "audit": false,
+      "moduloDominio": null,
+      "usaDriver": false
+    },
+    {
+      "ruta": "/api/sync/v1/outbox",
+      "archivo": "app/api/sync/v1/outbox/route.ts",
+      "metodos": ["POST"],
+      "nivel": "SIN_WRAPPER",
+      "audit": false,
+      "moduloDominio": null,
+      "usaDriver": false
+    },
+    {
+      "ruta": "/api/sync/v1/relay",
+      "archivo": "app/api/sync/v1/relay/route.ts",
+      "metodos": ["POST"],
+      "nivel": "SIN_WRAPPER",
+      "audit": false,
+      "moduloDominio": null,
+      "usaDriver": false
+    },
+    {
       "ruta": "/api/tickets/:id/anular",
       "archivo": "app/api/tickets/[id]/anular/route.ts",
       "metodos": [],
@@ -2487,6 +2523,11 @@
       "modulo": "personal"
     },
     {
+      "archivo": "modules/sincronizacion/persistencia/repositorio.ts",
+      "capa": "modules/infraestructura",
+      "modulo": "sincronizacion"
+    },
+    {
       "archivo": "workflows/anulaciones-entrada.ts",
       "capa": "workflows",
       "modulo": null
@@ -2846,14 +2887,6 @@
   ],
   "ciclos": [],
   "matriz": {
-    "lib/api": {
-      "lib/otros": 9,
-      "lib/identidad": 4,
-      "modules/aplicacion": 1,
-      "lib/business": 2,
-      "lib/database": 2
-    },
-    "scripts": {},
     "app/ui": {
       "hooks": 64,
       "lib/otros": 57,
@@ -2865,11 +2898,11 @@
     },
     "app/api": {
       "lib/api": 318,
-      "workflows": 27,
-      "lib/otros": 93,
-      "lib/identidad": 16,
+      "workflows": 28,
+      "lib/otros": 97,
+      "lib/identidad": 17,
       "lib/business": 40,
-      "modules/aplicacion": 1,
+      "modules/aplicacion": 4,
       "lib/database": 3,
       "lib/integrations": 4
     },
@@ -2896,6 +2929,13 @@
       "lib/business": 19,
       "modules/aplicacion": 3
     },
+    "lib/api": {
+      "lib/otros": 9,
+      "lib/identidad": 4,
+      "modules/aplicacion": 1,
+      "lib/business": 2,
+      "lib/database": 2
+    },
     "lib/identidad": {
       "lib/otros": 5
     },
@@ -2920,7 +2960,7 @@
     },
     "lib/integrations": {},
     "modules/infraestructura": {
-      "lib/database": 128,
+      "lib/database": 129,
       "lib/otros": 173,
       "lib/business": 78,
       "modules/aplicacion": 24,
@@ -2932,16 +2972,17 @@
       "modules/infraestructura": 22,
       "lib/otros": 108,
       "lib/business": 47,
-      "lib/database": 23,
+      "lib/database": 24,
       "lib/api": 11,
       "lib/identidad": 3,
       "raiz": 8
     },
+    "scripts": {},
     "workflows": {
       "lib/otros": 25,
       "lib/business": 11,
       "lib/api": 4,
-      "modules/aplicacion": 4
+      "modules/aplicacion": 5
     }
   },
   "ordenCapas": [

@@ -44,6 +44,85 @@ describe('carga de ventas con filtros', () => {
     ]);
   });
 
+  it('incluye la caja abierta al consultar el listado de ventas', async () => {
+    const request = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ data: [] }) });
+    vi.stubGlobal('fetch', request);
+    const { result } = renderHook(useSales, { wrapper: wrapper() });
+
+    await act(async () => {
+      await result.current.getVentas({ caja_id: 'caja-actual' });
+    });
+
+    expect(request).toHaveBeenCalledWith(
+      '/api/sales?limit=1000&caja_id=caja-actual',
+      expect.anything()
+    );
+  });
+
+  it('limpia el listado cuando no hay caja abierta', async () => {
+    const request = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: [{ id: 'v1', estado: 'activa' }] })
+    });
+    vi.stubGlobal('fetch', request);
+    const { result } = renderHook(useSales, { wrapper: wrapper() });
+
+    await act(async () => {
+      await result.current.getVentas({ caja_id: 'caja-actual' });
+    });
+    await waitFor(() => expect(result.current.ventas).toHaveLength(1));
+
+    act(() => result.current.clearVentas());
+
+    expect(result.current.ventas).toEqual([]);
+    expect(result.current.resumen).toBeNull();
+    expect(request).toHaveBeenCalledTimes(1);
+
+    act(() => window.dispatchEvent(new Event('updateSales')));
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it('no repuebla ventas si la consulta termina después de cerrar la caja', async () => {
+    let resolveResponse!: (response: any) => void;
+    const request = vi.fn(
+      () =>
+        new Promise<any>(resolve => {
+          resolveResponse = resolve;
+        })
+    );
+    vi.stubGlobal('fetch', request);
+    const { result } = renderHook(useSales, { wrapper: wrapper() });
+    let pendingRequest = Promise.resolve();
+
+    act(() => {
+      pendingRequest = result.current.getVentas({ caja_id: 'caja-actual' });
+    });
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+
+    act(() => result.current.clearVentas());
+    await act(async () => {
+      resolveResponse({
+        ok: true,
+        json: async () => ({ data: [{ id: 'v1', estado: 1 }] })
+      });
+      await pendingRequest;
+    });
+
+    expect(result.current.ventas).toEqual([]);
+  });
+
+  it('envía la caja abierta al pedir el resumen', async () => {
+    const request = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ data: {} }) });
+    vi.stubGlobal('fetch', request);
+    const { result } = renderHook(useSales, { wrapper: wrapper() });
+
+    await act(async () => {
+      await result.current.getResumen({ caja_id: 'caja-actual' });
+    });
+
+    expect(request).toHaveBeenCalledWith('/api/sales?tipo=resumen&caja_id=caja-actual');
+  });
+
   it('expone el error de lectura de ventas', async () => {
     vi.stubGlobal(
       'fetch',

@@ -3,7 +3,7 @@ import { withRoute } from '@/lib/api/withRoute';
 import { ServiceRequestService } from '@/modules/operacion';
 import { sendNotificationToAll } from '@/lib/api/sseService';
 import { ValidationError } from '@/lib/errors/errors';
-import { esBaucherDataUrlValido } from '@/lib/business/baucher';
+import { ServiceRequestCreateSchema } from '@/lib/business/schemas/service-request';
 import { AuthenticatedUser } from '@/lib/middleware/auth';
 
 export const GET = withRoute({ auth: true, access: 'authenticated' }, async (request: Request) => {
@@ -17,17 +17,24 @@ export const POST = withRoute(
   { auth: true, audit: true, module: 'orders', action: 'write' },
   async (request: Request, { user }) => {
     const body = await request.json();
-    const baucherFoto =
-      typeof body.baucher_foto === 'string' && body.baucher_foto ? body.baucher_foto : undefined;
-    // El baucher es la constancia del pago con transferencia: la app del garzón
-    // lo adjunta desde la cámara y sin él la solicitud no se registra (igual que
-    // el pedido y la entrada en la puerta). El camino directo del MCP no pasa
-    // por acá y no adjunta fotos, por eso la exigencia vive en la ruta.
-    if (body.metodo_pago === 'transferencia' && !baucherFoto)
-      throw new ValidationError('El pago con transferencia necesita la foto del baucher');
-    if (baucherFoto && !esBaucherDataUrlValido(baucherFoto))
-      throw new ValidationError('La foto del baucher no es una imagen válida');
-    const result = await ServiceRequestService.create(body, user.id.toString());
+    const parsedBody = ServiceRequestCreateSchema.safeParse(body);
+    if (!parsedBody.success)
+      throw new ValidationError(
+        parsedBody.error.issues.map(issue => issue.message).join(', '),
+        parsedBody.error.issues
+      );
+    const validatedBody = parsedBody.data;
+    const result = await ServiceRequestService.create(
+      {
+        ...validatedBody,
+        cliente_id:
+          validatedBody.cliente_id == null
+            ? validatedBody.cliente_id
+            : String(validatedBody.cliente_id),
+        habitacion_id: String(validatedBody.habitacion_id)
+      },
+      user.id.toString()
+    );
 
     // El aviso viaja con la identidad de quien solicita: el modal que se abre
     // solo con este evento no consulta la base, así que si el nombre no viene
@@ -35,7 +42,8 @@ export const POST = withRoute(
     // que el modal aprueba o rechaza.
     const solicitadoPorNombre = `${user.name ?? ''} ${user.lastName ?? ''}`.trim();
     sendNotificationToAll('new_service_request', {
-      ...body,
+      ...validatedBody,
+      servicioId: String(result.id),
       id: result.id,
       id_solicitud: result.id,
       solicitado_por: String(user.id),

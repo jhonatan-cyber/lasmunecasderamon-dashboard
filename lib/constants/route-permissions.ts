@@ -68,6 +68,11 @@ export const PUBLIC_PATHS: string[] = [
   // Solo devuelve un booleano, sin datos de personal.
   '/api/auth/check-users',
   '/api/health',
+  // Sincronización entre nodos: cada handler valida HMAC del peer o el token del relay.
+  '/api/sync/v1/ack',
+  '/api/sync/v1/events',
+  '/api/sync/v1/outbox',
+  '/api/sync/v1/relay',
   '/api/whatsapp/webhook',
   '/api/whatsapp/status',
   '/api/sales/cancellation-request',
@@ -102,7 +107,6 @@ export const PUBLIC_PATHS: string[] = [
   '/precache-manifest.json',
   '/offline',
   '/change-password',
-  '/api/auth/change-password',
   // Lector biométrico de la puerta (ZKTeco ADMS y Dahua push): su credencial es
   // el serial de alta en `biometric_devices`, que se comprueba dentro del handler.
   // Van acá y no en KIOSK_DEVICE_APIS porque los equipos hablan HTTP plano, sin
@@ -147,6 +151,8 @@ export const AUTHENTICATED_ONLY_APIS = [
   '/api/categories',
   '/api/clients',
   '/api/rooms',
+  // El cambio forzado de contraseña conserva la sesión y renueva sus tokens.
+  '/api/auth/change-password',
   // Decisión deliberada (ver API_ROUTE_PERMISSIONS): las gratificaciones se gatean en el
   // handler, no acá. El prefijo solo exige sesión.
   '/api/gratifications',
