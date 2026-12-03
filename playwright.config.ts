@@ -31,6 +31,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `pnpm start --port ${port}`,
+    env: { SKIP_RATE_LIMIT: 'true' },
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000
