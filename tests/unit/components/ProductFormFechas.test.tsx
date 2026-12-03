@@ -17,7 +17,9 @@ vi.mock('@tanstack/react-query', () => ({
   useQuery: () => ({ data: null, isLoading: false, error: null }),
   useMutation: () => ({ mutate: vi.fn(), mutateAsync: vi.fn() }),
   useQueryClient: () => queryClient,
-  QueryClient: vi.fn(() => queryClient),
+  QueryClient: vi.fn(function QueryClientMock() {
+    return queryClient;
+  }),
   QueryClientProvider: ({ children }: { children: React.ReactNode }) => children,
   keepPreviousData: (previous: unknown) => previous,
   isCancelledError: () => false

@@ -29,7 +29,9 @@ describe('fechas de negocio al reutilizar el formateador', () => {
     const Original = Intl.DateTimeFormat;
     const constructor = vi
       .spyOn(Intl, 'DateTimeFormat')
-      .mockImplementation((locales, options) => new Original(locales, options));
+      .mockImplementation(function (locales, options) {
+        return new Original(locales, options);
+      });
     const { getNowInBusinessTimezone: format } = await import('@/lib/business/timezoneService');
     expect(constructor).not.toHaveBeenCalled();
     for (let i = 0; i < 20; i++)
@@ -69,8 +71,10 @@ describe('fechas de negocio al reutilizar el formateador', () => {
     const Original = Intl.DateTimeFormat;
     const constructor = vi
       .spyOn(Intl, 'DateTimeFormat')
-      .mockImplementation((locales, options) => new Original(locales, options))
-      .mockImplementationOnce(() => {
+      .mockImplementation(function (locales, options) {
+        return new Original(locales, options);
+      })
+      .mockImplementationOnce(function () {
         throw error;
       });
     const { getNowInBusinessTimezone: format } = await import('@/lib/business/timezoneService');
