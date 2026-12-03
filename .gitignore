@@ -103,3 +103,6 @@ dump.rdb
 # importa vive como techo en tests/postgres/linea-base-flujos.test.ts y como
 # tabla estable en docs/arquitectura/FASE0_DECISIONES.md.
 /docs/arquitectura/LINEA_BASE_FLUJOS.md
+
+# Metadatos locales de Graphify
+/graphify-out/.graphify_*

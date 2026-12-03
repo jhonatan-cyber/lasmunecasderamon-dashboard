@@ -24,7 +24,17 @@ export const POST = withRoute(
         parsedBody.error.issues
       );
     const validatedBody = parsedBody.data;
-    const result = await ServiceRequestService.create(validatedBody, user.id.toString());
+    const result = await ServiceRequestService.create(
+      {
+        ...validatedBody,
+        cliente_id:
+          validatedBody.cliente_id == null
+            ? validatedBody.cliente_id
+            : String(validatedBody.cliente_id),
+        habitacion_id: String(validatedBody.habitacion_id)
+      },
+      user.id.toString()
+    );
 
     // El aviso viaja con la identidad de quien solicita: el modal que se abre
     // solo con este evento no consulta la base, así que si el nombre no viene

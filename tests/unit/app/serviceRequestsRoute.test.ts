@@ -119,6 +119,18 @@ describe('POST /api/service-requests', () => {
     );
   });
 
+  it('normaliza IDs numéricos de cliente y habitación antes de llamar al módulo', async () => {
+    const response = await (POST as Handler)(
+      solicitud({ ...BASE, cliente_id: 23, habitacion_id: 17 })
+    );
+
+    expect(response.status).toBe(201);
+    expect(operacion.ServiceRequestService.create).toHaveBeenCalledWith(
+      expect.objectContaining({ cliente_id: '23', habitacion_id: '17' }),
+      'user-1'
+    );
+  });
+
   it('rechaza un baucher que no es una imagen', async () => {
     const response = await (POST as Handler)(
       solicitud({
