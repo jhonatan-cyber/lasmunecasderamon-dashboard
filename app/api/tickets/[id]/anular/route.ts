@@ -17,7 +17,7 @@ import logger from '@/lib/utils/logger';
  * La ruta registra la anulación directa con la operación del módulo de entradas;
  * las solicitudes del personal no administrador quedan pendientes de aprobación.
  */
-export const POST = withRoute(
+export const POST = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'entradas', action: 'deliver' },
   async (request: Request, { params, user }) => {
     const id = (await params).id;

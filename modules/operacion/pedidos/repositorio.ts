@@ -8,7 +8,7 @@ import {
   validarAnfitrionasConfirmadas,
   esHabitacionLibreIngreso
 } from '@/lib/business/registroOperacion';
-import { ventaDesdePedido } from './reglas';
+import { ventaDesdePedido, type LineaPedido, type PedidoParaVenta } from './reglas';
 import { consultarHabitacion } from '../facturacion/repositorio';
 import { validarConfiguracionPedido } from '@/modules/inventario';
 import { saleInventoryFields, type SaleInventoryFields } from '@/lib/sales/saleInventoryFields';
@@ -37,8 +37,18 @@ import { z } from 'zod';
 
 type OrderCreateInput = z.input<typeof OrderCreateSchema>;
 
+/** Fila de `ventas` con su habitación activa, para autoasignar la sala. */
+interface VentaActivaConHabitacion {
+  usuario_id: string;
+  id_venta: string;
+  habitacion_id: string;
+  habitacion_nombre: string;
+  tiempo: number;
+  codigo: string;
+}
+
 export class OrderRepository {
-  private static mapOrderFromDB(row: any): OrderType {
+  private static mapOrderFromDB(row: Record<string, unknown>): OrderType {
     return OrderSchema.parse({
       id: row.id_pedido,
       codigo: row.codigo,
@@ -65,7 +75,7 @@ export class OrderRepository {
 
   static async getAll(limit: number = 200, estado?: 1): Promise<OrderType[]> {
     try {
-      const results = await query<any[]>(
+      const results = await query<Record<string, unknown>[]>(
         `SELECT P.id_pedido, COALESCE((CAST(CL.nombre AS text) || CAST(' ' AS text) || CAST(CL.apellido AS text)), 'Sin cliente registrado') AS cliente, P.codigo, COALESCE(NULLIF(TRIM(CONCAT_WS(' ', NULLIF(U.nombre, ''), NULLIF(U.apellido, ''))), ''), NULLIF(TRIM(U.nick), '')) AS garzon, U.nick as garzon_nick, (SELECT STRING_AGG(U2.nick, ', ') FROM pedidos_usuarios PU INNER JOIN usuarios U2 ON U2.id_usuario = PU.usuario_id WHERE PU.pedido_id = P.id_pedido) AS nicks, P.subtotal, (COALESCE(P.total, 0) + COALESCE(P.propina, 0)) AS total, P.propina, P.metodo_pago, P.estado, P.fecha_crea FROM pedidos P LEFT JOIN clientes CL ON CL.id_cliente = P.cliente_id LEFT JOIN usuarios U ON U.id_usuario = P.mesero_id WHERE ${estado === 1 ? 'P.estado = 1' : 'P.estado IN (1, 2)'} ORDER BY P.fecha_crea DESC LIMIT ?`,
         [limit]
       );
@@ -78,7 +88,7 @@ export class OrderRepository {
 
   static async getByUser(userId: string): Promise<OrderType[]> {
     try {
-      const results = await query<any[]>(
+      const results = await query<Record<string, unknown>[]>(
         `
       SELECT
         P.id_pedido,
@@ -106,7 +116,11 @@ export class OrderRepository {
     }
   }
 
-  static async create(body: OrderCreateInput): Promise<any> {
+  static async create(body: OrderCreateInput): Promise<{
+    id: string;
+    habitacion_auto_seleccionada: string | null;
+    tiempo_auto_seleccionado: number | null;
+  }> {
     let baucherFilename: string | null = null;
     let pedidoCreado = false;
     try {
@@ -301,7 +315,7 @@ export class OrderRepository {
         meseroId,
         total: totalBasePedido + propinaNormalizada
       });
-      sendNotificationToAll('new_order', notificationData as any);
+      sendNotificationToAll('new_order', { ...notificationData });
 
       const pushBody = buildOrderPushBody({
         codigo,
@@ -327,7 +341,12 @@ export class OrderRepository {
 
   static async delete(id: string): Promise<void> {
     try {
-      const pedido = await BaseRepository.findOne<any>(query, 'pedidos', 'id_pedido', id);
+      const pedido = await BaseRepository.findOne<Record<string, unknown>>(
+        query,
+        'pedidos',
+        'id_pedido',
+        id
+      );
       if (!pedido) return;
 
       await withTransaction(async trx => {
@@ -336,10 +355,9 @@ export class OrderRepository {
         await BaseRepository.delete(trx, 'pedidos', 'id_pedido', id);
       });
 
-      sendNotificationToAll(
-        'order_deleted',
-        buildOrderDeletionNotificationData(id, String(pedido.mesero_id)) as any
-      );
+      sendNotificationToAll('order_deleted', {
+        ...buildOrderDeletionNotificationData(id, String(pedido.mesero_id))
+      });
     } catch (err) {
       logger.error('[OrderRepository] Error en delete:', { id, err });
       throw new DatabaseError(`Error al eliminar pedido ${id}`, err);
@@ -367,14 +385,21 @@ export class OrderRepository {
 
   static async paraVenta(id: string, tiempo: number, contexto: ContextoOperacion) {
     const trx = resolverTransaccion(contexto);
-    const rows = await trx<any[]>('SELECT * FROM pedidos WHERE id_pedido = ? FOR UPDATE', [id]);
+    const rows = await trx<PedidoParaVenta[]>(
+      'SELECT * FROM pedidos WHERE id_pedido = ? FOR UPDATE',
+      [id]
+    );
     const details = rows.length ? await this.getDetail(id, trx) : [];
-    return ventaDesdePedido(rows[0], details, tiempo);
+    // `getDetail` proyecta columnas crudas; el contrato de la venta vive en reglas.
+    return ventaDesdePedido(rows[0], details as unknown as LineaPedido[], tiempo);
   }
 
-  static async getDetail(id: string, execute: TransactionQuery = query): Promise<any[]> {
+  static async getDetail(
+    id: string,
+    execute: TransactionQuery = query
+  ): Promise<Record<string, unknown>[]> {
     try {
-      const rows = await execute<any[]>(
+      const rows = await execute<Record<string, unknown>[]>(
         `
       SELECT
         P.id_pedido, P.codigo, P.fecha_crea, P.subtotal, P.total, P.propina, P.total_comision, P.metodo_pago,
@@ -426,7 +451,7 @@ export class OrderRepository {
       );
       return rows.map(row => {
         const fields = saleInventoryFields(row);
-        const enrich = (mixer: any) =>
+        const enrich = (mixer: object | undefined) =>
           mixer
             ? { ...mixer, nombre: row.acompanamiento_nombre, foto: row.acompanamiento_foto }
             : undefined;
@@ -448,7 +473,7 @@ export class OrderRepository {
     try {
       await BaseRepository.update(query, 'pedidos', 'id_pedido', id, { estado });
 
-      const results = await query<any[]>(
+      const results = await query<Record<string, unknown>[]>(
         `
       SELECT
         P.id_pedido,
@@ -486,11 +511,13 @@ export class OrderRepository {
     }
   }
 
-  private static async buscarVentasActivasConHabitacion(anfitrionasIds: string[]): Promise<any[]> {
+  private static async buscarVentasActivasConHabitacion(
+    anfitrionasIds: string[]
+  ): Promise<VentaActivaConHabitacion[]> {
     try {
       if (!anfitrionasIds.length) return [];
       const placeholders = anfitrionasIds.map(() => '?').join(', ');
-      return await query<any[]>(
+      return await query<VentaActivaConHabitacion[]>(
         `SELECT vu.usuario_id, v.id_venta, v.habitacion_id, h.nombre as habitacion_nombre, v.tiempo, v.codigo
        FROM ventas v
        INNER JOIN ventas_usuarios vu ON v.id_venta = vu.venta_id

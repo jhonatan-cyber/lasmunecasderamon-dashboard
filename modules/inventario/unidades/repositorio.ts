@@ -18,7 +18,7 @@ import { getNowInBusinessTimezone } from '@/lib/business/timezoneService';
 import { BaseRepository } from '@/lib/database/base-repository';
 
 async function nextCodigos(trx: TransactionQuery, count: number): Promise<string[]> {
-  const rows = await trx<any[]>(
+  const rows = await trx<Record<string, unknown>[]>(
     "SELECT nextval('inventario_sku_seq') AS seq FROM generate_series(1, ?)",
     [count]
   );
@@ -36,7 +36,7 @@ async function asignarBarrasUnicas(trx: TransactionQuery, count: number): Promis
       if (!used.has(candidato) && !candidates.includes(candidato)) candidates.push(candidato);
     }
     const placeholders = candidates.map(() => '?').join(',');
-    const rows = await trx<any[]>(
+    const rows = await trx<Record<string, unknown>[]>(
       `SELECT codigo_barras FROM inventario_unidades WHERE codigo_barras IN (${placeholders})`,
       candidates
     );
@@ -69,7 +69,7 @@ export async function contarUnidades(
   productoId: string,
   ubicacion: string = 'almacen'
 ): Promise<number> {
-  const rows = await trx<any[]>(
+  const rows = await trx<Record<string, unknown>[]>(
     `SELECT COUNT(*) AS total FROM inventario_unidades WHERE producto_id = ? AND estado = '${ESTADO_UNIDAD_ACTIVA}' AND ubicacion = ?`,
     [productoId, ubicacion]
   );
@@ -211,14 +211,14 @@ export async function listarUnidades(
   const total = presentacionId
     ? Number(
         (
-          await query<any[]>(
+          await query<Record<string, unknown>[]>(
             `SELECT COUNT(*) AS total FROM inventario_unidades WHERE producto_id = ? AND presentacion_id = ? AND estado = '${ESTADO_UNIDAD_ACTIVA}' AND ubicacion = 'almacen'`,
             [productoId, presentacionId]
           )
         )[0]?.total ?? 0
       )
     : await contarUnidades(query, productoId);
-  const filtrosParams: any[] = [productoId];
+  const filtrosParams: unknown[] = [productoId];
   let whereFiltros = '';
   if (ubicacion) {
     whereFiltros = 'AND ubicacion = ?';
@@ -229,11 +229,11 @@ export async function listarUnidades(
     filtrosParams.push(presentacionId);
   }
   const params = [...filtrosParams, limit];
-  const rows = await query<any[]>(
+  const rows = await query<Record<string, unknown>[]>(
     `SELECT inventario_unidades.*, (SELECT c.folio FROM compras c WHERE c.id = inventario_unidades.compra_id) AS compra_folio FROM inventario_unidades WHERE producto_id = ? ${whereFiltros} ORDER BY fecha_crea DESC, codigo DESC LIMIT ?`,
     params
   );
-  const [inactivasRow] = await query<any[]>(
+  const [inactivasRow] = await query<Record<string, unknown>[]>(
     `SELECT COUNT(*) AS total FROM inventario_unidades WHERE producto_id = ? ${whereFiltros} AND estado <> '${ESTADO_UNIDAD_ACTIVA}'`,
     filtrosParams
   );
@@ -248,7 +248,7 @@ export async function listarUnidades(
     }
   }
   if (reparadas) {
-    const fresh = await query<any[]>(
+    const fresh = await query<Record<string, unknown>[]>(
       `SELECT inventario_unidades.*, (SELECT c.folio FROM compras c WHERE c.id = inventario_unidades.compra_id) AS compra_folio FROM inventario_unidades WHERE producto_id = ? ${whereFiltros} ORDER BY fecha_crea DESC, codigo DESC LIMIT ?`,
       [...filtrosParams, limit]
     );
@@ -262,7 +262,7 @@ export async function marcarImpresas(
   trx: TransactionQuery,
   ids: string[]
 ): Promise<{ id: string; fecha_impresion: string }[]> {
-  const rows = await trx<any[]>(
+  const rows = await trx<Record<string, unknown>[]>(
     `SELECT id FROM inventario_unidades WHERE id IN (${ids.map(() => '?').join(',')}) FOR UPDATE`,
     ids
   );

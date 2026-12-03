@@ -3,7 +3,7 @@ import { withRoute } from '@/lib/api/withRoute';
 
 // Impide que clientes antiguos vuelvan a registrar usuarios en el lector.
 // El guard va inline en cada export: la matriz de autorización lee el
-// `withRoute({...})` directamente del `export const MÉTODO`.
+// `withRoute<{ id: string }>({...})` directamente del `export const MÉTODO`.
 const retirado = async () =>
   NextResponse.json(
     {
@@ -14,15 +14,15 @@ const retirado = async () =>
     { status: 410 }
   );
 
-export const POST = withRoute(
+export const POST = withRoute<{ id: string }>(
   { auth: true, module: 'users', action: 'write', audit: true },
   retirado
 );
-export const PUT = withRoute(
+export const PUT = withRoute<{ id: string }>(
   { auth: true, module: 'users', action: 'write', audit: true },
   retirado
 );
-export const DELETE = withRoute(
+export const DELETE = withRoute<{ id: string }>(
   { auth: true, module: 'users', action: 'write', audit: true },
   retirado
 );

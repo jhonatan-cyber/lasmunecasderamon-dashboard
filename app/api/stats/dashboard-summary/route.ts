@@ -6,7 +6,7 @@ import { addServerTimingMetric } from '@/lib/api/server-timing';
 
 export const GET = withRoute(
   { auth: true, audit: true, module: 'dashboard', action: 'read' },
-  async (request: Request, { user }: { params: any; user: any }) => {
+  async (request: Request, { user }) => {
     const userId = user.id.toString();
     const { data, fromCache, cacheMs } = await DashboardCache.getOrFetch(
       DASHBOARD_CACHE_KEYS.USER_SUMMARY(userId, user.role),

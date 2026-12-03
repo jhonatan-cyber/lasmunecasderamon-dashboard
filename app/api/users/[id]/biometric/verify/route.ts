@@ -17,9 +17,9 @@ import { NotFoundError } from '@/lib/errors/errors';
  * teléfono): se compara contra la plantilla guardada con similitud coseno, sin
  * pasar por el lector.
  */
-export const POST = withRoute(
+export const POST = withRoute<{ id: string }>(
   { auth: true, module: 'users', action: 'write', audit: true },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const { id } = await params;
     const body = await request.json().catch(() => ({}));
     const deviceId = String(body?.deviceId || '').trim();

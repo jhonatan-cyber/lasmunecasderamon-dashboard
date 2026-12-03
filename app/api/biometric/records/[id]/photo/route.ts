@@ -2,9 +2,9 @@ import { withRoute } from '@/lib/api/withRoute';
 import { obtenerBytesDeFoto } from '@/modules/asistencia';
 export const dynamic = 'force-dynamic';
 
-export const GET = withRoute(
+export const GET = withRoute<{ id: string }>(
   { auth: true, access: 'authenticated' },
-  async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (_request: Request, { params }) => {
     const { id } = await params;
     const bytes = await obtenerBytesDeFoto(id);
     if (!bytes) {

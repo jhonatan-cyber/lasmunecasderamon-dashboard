@@ -33,7 +33,7 @@ const SQL_OCUPADA = `(
 const SQL_SELECT_OCUPADA = `CASE WHEN ${SQL_OCUPADA} THEN 1 ELSE 0 END AS ocupada`;
 
 export class RoomRepository {
-  private static mapRoomFromDB(row: any): RoomType {
+  private static mapRoomFromDB(row: Record<string, unknown>): RoomType {
     const estadoGuardado = Number(row.estado);
     const ocupada = Number(row.ocupada ?? 0) > 0;
     let estadoHabitacion: number;
@@ -57,11 +57,11 @@ export class RoomRepository {
 
   static async getAll(status?: string): Promise<RoomType[]> {
     const order = 'ORDER BY h.display_order ASC, h.id_habitacion ASC';
-    let results: any[];
+    let results: Record<string, unknown>[];
     if (status === '1') {
       // Disponibles: activas y sin actividad, más las de solo ventas (nunca se
       // ocupan) mientras estén activas.
-      results = await query<any[]>(
+      results = await query<Record<string, unknown>[]>(
         `SELECT h.*, ${SQL_SELECT_OCUPADA}
          FROM habitaciones h
          WHERE (${SQL_SOLO_VENTAS} AND h.estado <> 0)
@@ -70,7 +70,7 @@ export class RoomRepository {
         []
       );
     } else if (status === '2') {
-      results = await query<any[]>(
+      results = await query<Record<string, unknown>[]>(
         `SELECT h.*, ${SQL_SELECT_OCUPADA}
          FROM habitaciones h
          WHERE NOT ${SQL_SOLO_VENTAS}
@@ -80,7 +80,7 @@ export class RoomRepository {
         []
       );
     } else if (status !== undefined) {
-      results = await query<any[]>(
+      results = await query<Record<string, unknown>[]>(
         `SELECT h.*, ${SQL_SELECT_OCUPADA}
          FROM habitaciones h
          WHERE h.estado = ?
@@ -88,7 +88,7 @@ export class RoomRepository {
         [status]
       );
     } else {
-      results = await query<any[]>(
+      results = await query<Record<string, unknown>[]>(
         `SELECT h.*, ${SQL_SELECT_OCUPADA}
          FROM habitaciones h
          ${order}`,
@@ -99,17 +99,17 @@ export class RoomRepository {
   }
 
   static async getById(id: string): Promise<RoomType | null> {
-    const rows = await query<any[]>(
+    const rows = await query<Record<string, unknown>[]>(
       `SELECT h.*, ${SQL_SELECT_OCUPADA} FROM habitaciones h WHERE h.id_habitacion = ?`,
       [id]
     );
     return rows[0] ? this.mapRoomFromDB(rows[0]) : null;
   }
 
-  static async create(data: any): Promise<RoomType | null> {
+  static async create(data: unknown): Promise<RoomType | null> {
     const validated = RoomWriteSchema.parse(data);
 
-    const dup = await query<any[]>(
+    const dup = await query<{ id_habitacion: string }[]>(
       'SELECT id_habitacion FROM habitaciones WHERE LOWER(nombre) = LOWER(?)',
       [validated.name]
     );
@@ -138,11 +138,11 @@ export class RoomRepository {
     return await this.getById(id);
   }
 
-  static async update(id: string, data: any): Promise<RoomType | null> {
+  static async update(id: string, data: unknown): Promise<RoomType | null> {
     const validated = RoomWriteSchema.partial().parse(data);
 
     if (validated.name) {
-      const dup = await query<any[]>(
+      const dup = await query<{ id_habitacion: string }[]>(
         'SELECT id_habitacion FROM habitaciones WHERE LOWER(nombre) = LOWER(?) AND id_habitacion != ?',
         [validated.name, id]
       );
@@ -192,11 +192,11 @@ export class RoomRepository {
   }
 
   static async delete(id: string): Promise<{ success: boolean; deactivated: boolean }> {
-    const refs = await query<any[]>(
+    const refs = await query<{ cnt: string | number }[]>(
       'SELECT COUNT(*) AS cnt FROM servicios WHERE habitacion_id = ?',
       [id]
     );
-    const count = refs[0]?.cnt ?? 0;
+    const count = Number(refs[0]?.cnt ?? 0);
 
     if (count > 0) {
       await BaseRepository.update(query, 'habitaciones', 'id_habitacion', id, {

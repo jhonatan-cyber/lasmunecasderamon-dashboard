@@ -5,7 +5,7 @@ import { AnticipoRequestSchema } from '@/lib/business/schemas/anticipo';
 
 export const GET = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (_request: Request, { user }: { params: any; user: any }) => {
+  async (_request: Request, { user }) => {
     const solicitudes = await listarSolicitudesDeUsuario(user.id.toString());
     return NextResponse.json({ success: true, data: solicitudes });
   }
@@ -13,7 +13,7 @@ export const GET = withRoute(
 
 export const POST = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (request: Request, { user }: { params: any; user: any }) => {
+  async (request: Request, { user }) => {
     const { monto, motivo } = AnticipoRequestSchema.parse(await request.json());
 
     const result = await solicitarAnticipoSimple(user.id.toString(), Number(monto), motivo);

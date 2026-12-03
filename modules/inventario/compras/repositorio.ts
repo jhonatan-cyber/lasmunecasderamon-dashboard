@@ -17,7 +17,12 @@ import { randomInt } from 'node:crypto';
 import { query, generateUUID, type TransactionQuery } from '@/lib/database/db';
 import { getNowInBusinessTimezone } from '@/lib/business/timezoneService';
 import { BaseRepository } from '@/lib/database/base-repository';
-import type { PurchaseDetailInput, PurchaseGeneratedCode } from '@/types/purchase';
+import type {
+  PurchaseDetail,
+  PurchaseDetailInput,
+  PurchaseGeneratedCode,
+  PurchaseRecord
+} from '@/types/purchase';
 
 const FOLIO_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const FOLIO_DIGITS = '0123456789';
@@ -44,7 +49,9 @@ function generarFolioCompra(): string {
 async function generarFolioCompraUnico(trx: TransactionQuery): Promise<string> {
   for (let intento = 0; intento < FOLIO_ATTEMPTS; intento += 1) {
     const folio = generarFolioCompra();
-    const existentes = await trx<any[]>('SELECT 1 FROM compras WHERE folio = ? LIMIT 1', [folio]);
+    const existentes = await trx<unknown[]>('SELECT 1 FROM compras WHERE folio = ? LIMIT 1', [
+      folio
+    ]);
     if (existentes.length === 0) return folio;
   }
   throw new Error('No se pudo generar un folio de compra único');
@@ -53,11 +60,37 @@ async function generarFolioCompraUnico(trx: TransactionQuery): Promise<string> {
 export interface CompraRow {
   id: string;
   folio: string;
-  total: number;
+  /** `numeric` en la base: el driver lo devuelve como string. */
+  total: number | string;
   observaciones: string | null;
   metodo_pago: 'efectivo' | 'tarjeta' | 'transferencia';
   usuario_id: string | null;
   fecha_crea: string;
+}
+
+/** Fila de `compras` tal como la devuelve `BaseRepository.findOne`. */
+interface CompraInsertada {
+  id: string;
+  folio: string;
+  total: number | string;
+  proveedor: string | null;
+  telefono: string | null;
+  observaciones: string | null;
+  metodo_pago: 'efectivo' | 'tarjeta' | 'transferencia';
+  usuario_id: string | null;
+  fecha_crea: string;
+}
+
+/** Fila de `inventario_unidades` con los nombres que trae el join. */
+interface CodigoDeCompraFila {
+  id: string;
+  codigo: string;
+  codigo_barras: string | null;
+  producto_id: string;
+  presentacion_id: string | null;
+  producto_nombre: string | null;
+  presentacion_nombre: string | null;
+  compra_folio: string;
 }
 
 export async function actualizarPrecioCompraPresentacion(
@@ -125,7 +158,8 @@ export async function crearCompra(
     ]);
     await trx(`INSERT INTO detalle_compras (${columns.join(', ')}) VALUES ${tuples}`, values);
   }
-  const row = await BaseRepository.findOne<any>(trx, 'compras', 'id', id);
+  const row = await BaseRepository.findOne<CompraInsertada>(trx, 'compras', 'id', id);
+  if (!row) throw new Error(`No se encontró la compra ${id} recién creada`);
   return {
     id: row.id,
     folio: row.folio,
@@ -137,8 +171,16 @@ export async function crearCompra(
   };
 }
 
-export async function listarCompras(limit = 100): Promise<any[]> {
-  const compras = await query<any[]>(
+interface CompraListadaFila extends Omit<PurchaseRecord, 'detalles'> {
+  [clave: string]: unknown;
+}
+
+interface DetalleCompraFila extends PurchaseDetail {
+  compra_id: string;
+}
+
+export async function listarCompras(limit = 100): Promise<PurchaseRecord[]> {
+  const compras = await query<CompraListadaFila[]>(
     `SELECT c.*, COALESCE(u.nick, 'Sin usuario') AS usuario_nombre
        FROM compras c
        LEFT JOIN usuarios u ON u.id_usuario = c.usuario_id
@@ -148,7 +190,7 @@ export async function listarCompras(limit = 100): Promise<any[]> {
   if (compras.length === 0) return [];
   const ids = compras.map(c => String(c.id));
   const placeholders = ids.map(() => '?').join(',');
-  const detalles = await query<any[]>(
+  const detalles = await query<DetalleCompraFila[]>(
     `SELECT d.*, pr.foto AS producto_foto, p.foto AS presentacion_foto,
             pr.nombre AS producto_nombre, p.nombre AS presentacion_nombre
        FROM detalle_compras d
@@ -158,7 +200,7 @@ export async function listarCompras(limit = 100): Promise<any[]> {
        ORDER BY d.id ASC`,
     ids
   );
-  const porCompra: Record<string, any[]> = {};
+  const porCompra: Record<string, PurchaseDetail[]> = {};
   for (const d of detalles) {
     (porCompra[String(d.compra_id)] ??= []).push({
       ...d,
@@ -180,7 +222,7 @@ export async function listarCompras(limit = 100): Promise<any[]> {
 
 /** Códigos de las unidades que ingresaron con una compra, agrupables por presentación. */
 export async function listarCodigosDeCompra(compraId: string): Promise<PurchaseGeneratedCode[]> {
-  const rows = await query<any[]>(
+  const rows = await query<CodigoDeCompraFila[]>(
     `SELECT u.id, u.codigo, u.codigo_barras, u.producto_id, u.presentacion_id,
             pr.nombre AS producto_nombre, p.nombre AS presentacion_nombre,
             c.folio AS compra_folio

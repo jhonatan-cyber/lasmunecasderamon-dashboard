@@ -21,12 +21,12 @@ export type PendingDashboardItem = {
 
 type CajaStatsResultInput = {
   cajaId: string | null | undefined;
-  cajaRow: any;
+  cajaRow: Record<string, unknown> | null;
   cajaStats: {
-    total_ventas: number | string;
-    cantidad_ventas: number | string;
-    total_servicios: number | string;
-    cantidad_servicios: number | string;
+    total_ventas?: unknown;
+    cantidad_ventas?: unknown;
+    total_servicios?: unknown;
+    cantidad_servicios?: unknown;
   };
 };
 
@@ -136,18 +136,32 @@ export function buildDashboardInsights({
   };
 }
 
+/** Fila cruda de pedido o solicitud de servicio que arma un pendiente. */
+type PendingItemRow = {
+  id?: unknown;
+  id_solicitud?: unknown;
+  codigo?: string | null;
+  cliente_nombre?: string | null;
+  mesero_nick?: string | null;
+  mesero_nombre?: string | null;
+  habitacion_nombre?: string | null;
+  total?: number | string | null;
+  fecha_crea?: string | null;
+  fecha_solicitud?: string | null;
+};
+
 export function buildPendingDashboardItem(
-  item: any,
+  item: PendingItemRow,
   kind: 'order' | 'service_request'
 ): PendingDashboardItem {
   if (kind === 'order') {
     return {
       id: String(item.id),
-      code: item.codigo || String(item.id),
-      title: item.cliente_nombre || 'Sin cliente registrado',
-      subtitle: item.mesero_nick || item.mesero_nombre || 'Sin garzón asignado',
+      code: String(item.codigo || item.id),
+      title: String(item.cliente_nombre || 'Sin cliente registrado'),
+      subtitle: String(item.mesero_nick || item.mesero_nombre || 'Sin garzón asignado'),
       amount: Number(item.total || 0),
-      createdAt: item.fecha_crea,
+      createdAt: item.fecha_crea ?? '',
       href: '/orders',
       kind
     };
@@ -155,11 +169,11 @@ export function buildPendingDashboardItem(
 
   return {
     id: String(item.id_solicitud),
-    code: item.codigo || String(item.id_solicitud),
-    title: item.habitacion_nombre || 'Sin habitación',
-    subtitle: item.cliente_nombre || 'Sin cliente registrado',
+    code: String(item.codigo || item.id_solicitud),
+    title: String(item.habitacion_nombre || 'Sin habitación'),
+    subtitle: String(item.cliente_nombre || 'Sin cliente registrado'),
     amount: Number(item.total || 0),
-    createdAt: item.fecha_solicitud,
+    createdAt: item.fecha_solicitud ?? '',
     href: '/orders',
     kind
   };
@@ -168,18 +182,20 @@ export function buildPendingDashboardItem(
 export function buildCajaStatsResult({ cajaId, cajaRow, cajaStats }: CajaStatsResultInput) {
   return {
     caja_id: cajaId,
-    monto_apertura: parseFloat(cajaRow?.monto_apertura || '0'),
+    monto_apertura: parseFloat(String(cajaRow?.monto_apertura || '0')),
     efectivo_en_caja:
-      parseFloat(cajaRow?.monto_apertura || '0') + parseFloat(cajaRow?.efectivo || '0'),
+      parseFloat(String(cajaRow?.monto_apertura || '0')) +
+      parseFloat(String(cajaRow?.efectivo || '0')),
     total_efectivo:
-      parseFloat(cajaRow?.monto_apertura || '0') + parseFloat(cajaRow?.efectivo || '0'),
-    total_tarjeta: parseFloat(cajaRow?.tarjeta || '0'),
-    total_transferencia: parseFloat(cajaRow?.transferencia || '0'),
-    total_anticipo: parseFloat(cajaRow?.anticipo || '0'),
-    total_devolucion: parseFloat(cajaRow?.devolucion || '0'),
-    total_comision: parseFloat(cajaRow?.comision || '0'),
-    total_propina: parseFloat(cajaRow?.propina || '0'),
-    total_iva: parseFloat(cajaRow?.iva || '0'),
+      parseFloat(String(cajaRow?.monto_apertura || '0')) +
+      parseFloat(String(cajaRow?.efectivo || '0')),
+    total_tarjeta: parseFloat(String(cajaRow?.tarjeta || '0')),
+    total_transferencia: parseFloat(String(cajaRow?.transferencia || '0')),
+    total_anticipo: parseFloat(String(cajaRow?.anticipo || '0')),
+    total_devolucion: parseFloat(String(cajaRow?.devolucion || '0')),
+    total_comision: parseFloat(String(cajaRow?.comision || '0')),
+    total_propina: parseFloat(String(cajaRow?.propina || '0')),
+    total_iva: parseFloat(String(cajaRow?.iva || '0')),
     total_ventas: parseFloat(String(cajaStats.total_ventas || '0')),
     cantidad_ventas: parseInt(String(cajaStats.cantidad_ventas || '0')),
     total_servicios: parseFloat(String(cajaStats.total_servicios || '0')),
@@ -187,7 +203,7 @@ export function buildCajaStatsResult({ cajaId, cajaRow, cajaStats }: CajaStatsRe
     balance_total: totalCaja(cajaRow),
     tiempo_abierta_horas: cajaRow?.horas_abierta || 0,
     tiempo_abierta_minutos: cajaRow?.minutos_abierta || 0,
-    fecha_apertura_raw: cajaRow?.fecha_apertura || null,
-    usuario_id_apertura: cajaRow?.usuario_id_apertura || null
+    fecha_apertura_raw: (cajaRow?.fecha_apertura as string | Date | null) || null,
+    usuario_id_apertura: (cajaRow?.usuario_id_apertura as string | null) || null
   };
 }

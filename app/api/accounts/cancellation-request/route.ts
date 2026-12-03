@@ -1,7 +1,13 @@
 import { NextResponse } from 'next/server';
+import { withPublicRoute } from '@/lib/api/withRoute';
 import { obtenerSolicitudAnulacionCuenta } from '@/modules/operacion';
 
-export async function GET(request: Request) {
+/**
+ * Detalle de una solicitud de anulación de cuenta por token de un solo uso.
+ * Pública por diseño (la abre el administrador desde el enlace); el wrapper aporta
+ * límite de tasa, request id y manejo uniforme de errores.
+ */
+export const GET = withPublicRoute(async (request: Request) => {
   const { searchParams } = new URL(request.url);
   const token = searchParams.get('token');
 
@@ -19,4 +25,4 @@ export async function GET(request: Request) {
   }
 
   return NextResponse.json({ success: true, solicitud: rows[0] });
-}
+});

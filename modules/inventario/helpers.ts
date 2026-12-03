@@ -12,6 +12,23 @@ import { copiarOpcionesDeBotella } from '@/lib/business/saleOptions';
 import { formatFechaISO } from '@/lib/utils/fechaSql';
 import type { DevolucionEnvaseUnidad, NivelPrecio, PresentacionRow, UnidadRow } from './tipos';
 
+/**
+ * Opción de venta tal como viene guardada (JSON o columna): sin validar, cada
+ * campo puede faltar o traer otro tipo, y el mapeo los normaliza abajo.
+ */
+type OpcionVentaCruda = {
+  tipo?: unknown;
+  precio?: unknown;
+  comision?: unknown;
+  precio_sin_anfitriona?: unknown;
+  precio_anfitriona?: unknown;
+  precios_anfitriona?: unknown[];
+  ml_acompanamiento_cliente?: unknown;
+  ml_acompanamiento_anfitriona?: unknown;
+  acompanamiento_cliente?: unknown;
+  acompanamiento?: { tipo?: string; unidades?: unknown } | null;
+};
+
 export function parseOpcionesVenta(
   raw: unknown,
   fallback?: { precio_venta?: unknown; comision?: unknown }
@@ -27,8 +44,8 @@ export function parseOpcionesVenta(
     }
   }
   if (Array.isArray(value)) {
-    const options = (value as any[])
-      .filter(o => o && typeof o.tipo === 'string')
+    const options = (value as (OpcionVentaCruda | null)[])
+      .filter((o): o is OpcionVentaCruda => o !== null && typeof o.tipo === 'string')
       .map(o => {
         const option: SaleOption = {
           tipo: o.tipo as SaleOption['tipo'],
@@ -55,16 +72,20 @@ export function parseOpcionesVenta(
           option.precio_anfitriona = anfitriona;
         }
         if (o.tipo === 'shot' && Array.isArray(o.precios_anfitriona)) {
-          option.precios_anfitriona = o.precios_anfitriona.map((row: any) => ({
-            precio: Number(row.precio),
-            comision: Number(row.comision ?? 0)
-          }));
+          option.precios_anfitriona = o.precios_anfitriona.map(precio => {
+            const row = precio as { precio?: unknown; comision?: unknown };
+            return {
+              precio: Number(row.precio),
+              comision: Number(row.comision ?? 0)
+            };
+          });
         }
         if (
           option.tipo === 'botella' &&
           o.acompanamiento &&
           (o.acompanamiento.tipo === undefined ||
-            ['gaseosa', 'soda'].includes(o.acompanamiento.tipo)) &&
+            o.acompanamiento.tipo === 'gaseosa' ||
+            o.acompanamiento.tipo === 'soda') &&
           Number.isInteger(Number(o.acompanamiento.unidades)) &&
           Number(o.acompanamiento.unidades) >= 0 &&
           Number(o.acompanamiento.unidades) <= 1000
@@ -139,7 +160,8 @@ export function completarOpciones(
   });
 }
 
-export const mapPresentacion = (row: any, topeSimple = 10000): PresentacionRow => {
+export const mapPresentacion = (fila: object, topeSimple = 10000): PresentacionRow => {
+  const row = fila as PresentacionRow;
   const niveles: NivelPrecio[] = [
     { precio: Number(row.precio_venta ?? 0), comision: Number(row.comision ?? 0) },
     { precio: Number(row.producto_precio ?? 0), comision: Number(row.producto_comision ?? 0) }
@@ -189,36 +211,42 @@ export const mapPresentacion = (row: any, topeSimple = 10000): PresentacionRow =
   };
 };
 
-export const mapUnidad = (row: any): UnidadRow => ({
-  fecha_crea: row.fecha_crea ?? null,
-  fecha_impresion: row.fecha_impresion ?? null,
-  ubicacion: row.ubicacion ?? null,
-  fecha_vencimiento: formatFechaISO(row.fecha_vencimiento),
-  fecha_devolucion: row.fecha_devolucion ?? null,
-  devuelto_por: row.devuelto_por ?? null,
-  compra_id: row.compra_id ?? null,
-  compra_folio: row.compra_folio ?? null,
-  id: row.id,
-  producto_id: row.producto_id,
-  presentacion_id: row.presentacion_id ?? null,
-  codigo: row.codigo,
-  codigo_barras: row.codigo_barras ?? null,
-  estado: row.estado
-});
+export const mapUnidad = (fila: object): UnidadRow => {
+  const row = fila as UnidadRow;
+  return {
+    fecha_crea: row.fecha_crea ?? null,
+    fecha_impresion: row.fecha_impresion ?? null,
+    ubicacion: row.ubicacion ?? null,
+    fecha_vencimiento: formatFechaISO(row.fecha_vencimiento),
+    fecha_devolucion: row.fecha_devolucion ?? null,
+    devuelto_por: row.devuelto_por ?? null,
+    compra_id: row.compra_id ?? null,
+    compra_folio: row.compra_folio ?? null,
+    id: row.id,
+    producto_id: row.producto_id,
+    presentacion_id: row.presentacion_id ?? null,
+    codigo: row.codigo,
+    codigo_barras: row.codigo_barras ?? null,
+    estado: row.estado
+  };
+};
 
-export const mapearEnvase = (fila: any): DevolucionEnvaseUnidad => ({
-  id: fila.id,
-  codigo: fila.codigo,
-  codigo_barras: fila.codigo_barras ?? null,
-  estado: fila.estado,
-  abierta_por_shots: fila.abierta_por_shots === true,
-  ml_merma: Number(fila.ml_merma ?? 0),
-  fecha_devolucion: fila.fecha_devolucion ?? null,
-  fecha_confirmacion: fila.fecha_confirmacion ?? null,
-  producto_nombre: fila.producto_nombre ?? null,
-  presentacion_nombre: fila.presentacion_nombre ?? null,
-  compra_folio: fila.compra_folio ?? null
-});
+export const mapearEnvase = (fila: object): DevolucionEnvaseUnidad => {
+  const row = fila as DevolucionEnvaseUnidad;
+  return {
+    id: row.id,
+    codigo: row.codigo,
+    codigo_barras: row.codigo_barras ?? null,
+    estado: row.estado,
+    abierta_por_shots: row.abierta_por_shots === true,
+    ml_merma: Number(row.ml_merma ?? 0),
+    fecha_devolucion: row.fecha_devolucion ?? null,
+    fecha_confirmacion: row.fecha_confirmacion ?? null,
+    producto_nombre: row.producto_nombre ?? null,
+    presentacion_nombre: row.presentacion_nombre ?? null,
+    compra_folio: row.compra_folio ?? null
+  };
+};
 
 /** `timestamp` llega como Date de pg; se muestra como fecha+hora local legible. */
 export const fechaDevolucionLegible = (valor: string | Date): string => {

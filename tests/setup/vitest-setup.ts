@@ -86,13 +86,15 @@ vi.mock('@tanstack/react-query', () => ({
     cancelQueries: vi.fn(),
     removeQueries: vi.fn()
   })),
-  QueryClient: vi.fn().mockImplementation(() => ({
-    setDefaultOptions: vi.fn(),
-    clear: vi.fn(),
-    fetchQuery: vi.fn().mockResolvedValue(null),
-    setQueryData: vi.fn(),
-    invalidateQueries: vi.fn()
-  })),
+  QueryClient: vi.fn().mockImplementation(function QueryClientMock() {
+    return {
+      setDefaultOptions: vi.fn(),
+      clear: vi.fn(),
+      fetchQuery: vi.fn().mockResolvedValue(null),
+      setQueryData: vi.fn(),
+      invalidateQueries: vi.fn()
+    };
+  }),
   QueryClientProvider: ({ children }: { children: React.ReactNode }) => children,
   keepPreviousData: vi.fn((previous: unknown) => previous),
   isCancelledError: vi.fn(() => false)
@@ -129,6 +131,23 @@ global.window =
     dispatchEvent: vi.fn()
   } as any);
 
+// jsdom no implementa estas APIs: simula un canvas no disponible y una ventana emergente bloqueada.
+if (typeof window !== 'undefined') {
+  Object.defineProperty(window, 'open', {
+    configurable: true,
+    writable: true,
+    value: vi.fn(() => null)
+  });
+}
+
+if (typeof HTMLCanvasElement !== 'undefined') {
+  Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+    configurable: true,
+    writable: true,
+    value: vi.fn(() => null)
+  });
+}
+
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: vi.fn().mockImplementation(query => ({
@@ -143,18 +162,22 @@ Object.defineProperty(window, 'matchMedia', {
   }))
 });
 
-global.IntersectionObserver = vi.fn().mockImplementation(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-  takeRecords: vi.fn()
-}));
+global.IntersectionObserver = vi.fn().mockImplementation(function IntersectionObserverMock() {
+  return {
+    observe: vi.fn(),
+    unobserve: vi.fn(),
+    disconnect: vi.fn(),
+    takeRecords: vi.fn()
+  };
+});
 
-global.ResizeObserver = vi.fn().mockImplementation(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn()
-}));
+global.ResizeObserver = vi.fn().mockImplementation(function ResizeObserverMock() {
+  return {
+    observe: vi.fn(),
+    unobserve: vi.fn(),
+    disconnect: vi.fn()
+  };
+});
 
 /**
  * jsdom no implementa EventSource y `lib/utils/SSEManager.ts` lo usa al montar

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute, withRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { runIdempotent } from '@/lib/api/idempotency';
 import { SaleService } from '@/workflows/ventas';
 import { SaleCreateSchema } from '@/lib/business/schemas/sale';
@@ -30,7 +30,7 @@ export const GET = withRoute(
  */
 export const POST = withRoute(
   { auth: true, audit: true, module: 'sales', action: 'write' },
-  async (request: Request, { user }: { params: any; user: any }) =>
+  async (request: Request, { user }) =>
     runIdempotent(request, { endpoint: 'sales.create', usuarioId: user?.id ?? null }, async () => {
       const body = await request.json();
       // Expo also sends the order identifier under this legacy name.

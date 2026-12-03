@@ -9,7 +9,26 @@ const METODOS_COBRO_PEDIDO = ['efectivo', 'tarjeta', 'transferencia', 'prepago',
  * anfitrionas y habitación. El pago es un valor por defecto; quien cobra puede
  * reemplazarlo con `aplicarCobroAPedido`.
  */
-export function ventaDesdePedido(pedido: any, detalles: any[], tiempo: number = 0) {
+/** Campos del pedido que forman la instantánea de la venta. */
+export type PedidoParaVenta = {
+  id_pedido: string;
+  estado: number | string;
+  cliente_id?: string | null;
+  metodo_pago?: string | null;
+  propina?: number | string | null;
+};
+
+/** Línea del pedido, tal como la arma `OrderRepository.getDetail`. */
+export type LineaPedido = Parameters<typeof orderLineToSaleDetail>[0] & {
+  habitacion_id?: string | null;
+  comision?: number | string | null;
+};
+
+export function ventaDesdePedido(
+  pedido: PedidoParaVenta,
+  detalles: LineaPedido[],
+  tiempo: number = 0
+) {
   if (!pedido || Number(pedido.estado) !== 1 || !detalles.length)
     throw new BusinessError('El pedido no existe o ya fue procesado', 'ORDER_ALREADY_PROCESSED');
   const rooms = [...new Set(detalles.map(d => d.habitacion_id).filter(Boolean))];
@@ -52,12 +71,12 @@ export function ventaDesdePedido(pedido: any, detalles: any[], tiempo: number = 
  * El método es obligatorio: un pedido antiguo sin `metodo_pago` se puede cobrar
  * igual si el cajero lo elige al cobrarlo.
  */
-export function aplicarCobroAPedido<T extends Record<string, any>>(
+export function aplicarCobroAPedido<T extends Record<string, unknown>>(
   venta: T,
-  cobro: Record<string, any>
+  cobro: Record<string, unknown>
 ): T {
   const metodo = cobro.metodo_pago ?? venta.metodo_pago;
-  if (!METODOS_COBRO_PEDIDO.includes(metodo))
+  if (typeof metodo !== 'string' || !METODOS_COBRO_PEDIDO.includes(metodo))
     throw new BusinessError(
       'Selecciona el metodo de pago al cobrar el pedido',
       'ORDER_PAYMENT_REQUIRED'
@@ -67,7 +86,7 @@ export function aplicarCobroAPedido<T extends Record<string, any>>(
   if (!Number.isFinite(propina) || propina < 0)
     throw new BusinessError('La propina del pedido no es valida', 'INVALID_ORDER_TIP');
 
-  const resultado: Record<string, any> = {
+  const resultado: Record<string, unknown> = {
     ...venta,
     metodo_pago: metodo,
     propina,
@@ -91,5 +110,5 @@ export function aplicarCobroAPedido<T extends Record<string, any>>(
     if (cobro[campo] !== undefined) resultado[campo] = cobro[campo];
   }
 
-  return resultado as T;
+  return resultado as unknown as T;
 }

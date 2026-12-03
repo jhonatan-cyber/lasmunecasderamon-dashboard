@@ -4,9 +4,9 @@ import { openVideoStream } from '@/modules/asistencia';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export const GET = withRoute(
+export const GET = withRoute<{ id: string }>(
   { auth: true, access: 'administrator' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const { id } = await params;
     return openVideoStream(id, request.signal);
   }

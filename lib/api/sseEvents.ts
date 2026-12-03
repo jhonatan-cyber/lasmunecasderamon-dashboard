@@ -35,8 +35,14 @@ export type SseUserId = string | number;
 export type SseAudience =
   | { readonly channel: 'staff' }
   | { readonly channel: 'role'; readonly roles: readonly StaffRole[] }
-  | { readonly channel: 'user'; readonly idFrom: (data: Record<string, unknown> | undefined) => SseUserId | null | undefined }
-  | { readonly channel: 'kiosk'; readonly project: (data: Record<string, unknown> | undefined) => Record<string, unknown> };
+  | {
+      readonly channel: 'user';
+      readonly idFrom: (data: Record<string, unknown> | undefined) => SseUserId | null | undefined;
+    }
+  | {
+      readonly channel: 'kiosk';
+      readonly project: (data: Record<string, unknown> | undefined) => Record<string, unknown>;
+    };
 
 export interface SseEventPolicy {
   readonly audiences: readonly SseAudience[];
@@ -51,7 +57,11 @@ const ADMIN_ONLY: readonly SseAudience[] = [{ channel: 'role', roles: ['administ
 /**
  * Evento dirigido a una sola persona (el payload trae su id).
  */
-const ownUser = (): SseAudience => ({ channel: 'user', idFrom: (data: Record<string, unknown> | undefined) => (data?.userId as SseUserId) ?? (data?.id as SseUserId) });
+const ownUser = (): SseAudience => ({
+  channel: 'user',
+  idFrom: (data: Record<string, unknown> | undefined) =>
+    (data?.userId as SseUserId) ?? (data?.id as SseUserId)
+});
 
 /** El personal que no administra: consume permisos y roles, no los edita. */
 const NON_ADMIN_STAFF: readonly SseAudience[] = [
@@ -125,6 +135,8 @@ export const SSE_EVENTS = {
   // Inventario de limpieza (artículos, stock y traspasos): refresca la página de limpieza
   // abierta en otras sesiones cuando alguien mueve, ingresa o resuelve mercancía.
   cleaning_updated: { audiences: STAFF_ONLY },
+  // La app aplica inmediatamente el cambio global del acceso a Servicios.
+  configurations_updated: { audiences: STAFF_ONLY },
 
   // ─── Caché de autorización y sesión ────────────────────────────────────────
   // Los clientes no administradores refrescan sus permisos al recibirlo (cada uno

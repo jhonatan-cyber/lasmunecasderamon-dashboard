@@ -3,7 +3,7 @@ import { runIdempotent } from '@/lib/api/idempotency';
 import { withRoute } from '@/lib/api/withRoute';
 import { AccountService } from '@/modules/operacion';
 
-export const POST = withRoute(
+export const POST = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'finances', action: 'write' },
   async (request: Request, { params, user }) =>
     runIdempotent(

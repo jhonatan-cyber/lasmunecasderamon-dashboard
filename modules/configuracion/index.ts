@@ -11,6 +11,7 @@ import 'server-only';
  */
 export {
   guardarClave,
+  guardarClaves,
   listarConfiguracionesAgrupadas,
   obtenerValorConfiguracion,
   obtenerValoresConfiguracion

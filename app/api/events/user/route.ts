@@ -4,7 +4,7 @@ import { EventService } from '@/modules/agenda';
 
 export const GET = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (request: Request, { user }: { params: any; user: any }) => {
+  async (request: Request, { user }) => {
     const { searchParams } = new URL(request.url);
     const startDate = searchParams.get('startDate');
     const endDate = searchParams.get('endDate');

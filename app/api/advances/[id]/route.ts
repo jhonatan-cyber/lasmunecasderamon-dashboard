@@ -3,9 +3,9 @@ import { withRoute } from '@/lib/api/withRoute';
 import { entregarAnticipo, procesarSolicitud } from '@/modules/personal';
 import { isAdministrator } from '@/lib/middleware/auth';
 
-export const PUT = withRoute(
+export const PUT = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'advances', action: 'process' },
-  async (request: Request, context: { params: Promise<{ id: string }>; user: any }) => {
+  async (request: Request, context) => {
     const { id } = await context.params;
     const { estado } = await request.json();
     const { user } = context;

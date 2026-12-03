@@ -3,7 +3,10 @@ vi.mock('@/modules/inventario', () => ({
   revisarReposicion: vi.fn().mockResolvedValue([])
 }));
 const mocks = vi.hoisted(() => ({ revisar: vi.fn() }));
-vi.mock('@/lib/api/withRoute', () => ({ withPublicRoute: (handler: unknown) => handler }));
+vi.mock('@/lib/api/withRoute', () => ({
+  withPublicRoute: (handler: unknown) => handler,
+  withRoute: (_config: unknown, handler: unknown) => handler
+}));
 vi.mock('@/modules/operacion', () => ({ revisarTemporizadores: mocks.revisar }));
 vi.mock('@/lib/api/sseService', () => ({ sendNotificationToAll: vi.fn() }));
 vi.mock('@/lib/business/containerAlerts', () => ({ checkWarehouseContainerAlerts: vi.fn() }));

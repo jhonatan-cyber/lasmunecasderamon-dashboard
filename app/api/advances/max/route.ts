@@ -5,7 +5,7 @@ import { obtenerEfectivoEnCaja } from '@/modules/caja';
 
 export const GET = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (_request: Request, { user }: { params: any; user: any }) => {
+  async (_request: Request, { user }) => {
     const balances = await getAnticipoBalances(user.id.toString());
 
     const pendiente = await tieneSolicitudPendiente(user.id.toString());

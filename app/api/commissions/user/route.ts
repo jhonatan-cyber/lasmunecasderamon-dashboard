@@ -14,7 +14,7 @@ const ESTADO_TEXTO_A_NUMERICO: Record<string, number> = {
 
 export const GET = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (request: Request, { user }: { params: any; user: any }) => {
+  async (request: Request, { user }) => {
     const { searchParams } = new URL(request.url);
     const tipo = searchParams.get('tipo');
     const status = searchParams.get('status') || undefined;
@@ -24,7 +24,7 @@ export const GET = withRoute(
     // (venta/servicio/total/status) que consumen las pantallas de comisiones.
     if (tipo === 'detalle') {
       const rows = await CommissionService.getDetails(user.id);
-      const data = rows.map((r: any) => ({
+      const data = rows.map(r => ({
         id: r.id,
         fecha_crea: r.fecha_hora,
         codigo: r.codigo_venta ?? r.codigo_servicio ?? null,

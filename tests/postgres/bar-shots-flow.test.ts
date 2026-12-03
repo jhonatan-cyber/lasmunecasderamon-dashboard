@@ -482,7 +482,7 @@ it.each(['directo', 'cuenta'])(
       expect((await unidadesDe(soda.presentacionId))[0].ml_restante).toBeNull();
       const saleDetail = {
         ...saleInventoryFields(detail),
-        producto_id: detail.producto_id,
+        producto_id: String(detail.producto_id),
         precio: Number(detail.precio),
         cantidad: Number(detail.cantidad),
         sub_total: 6000,

@@ -5,9 +5,9 @@ import { fotoEnVivoDelEquipo, guardarFotoCapturada } from '@/modules/asistencia'
 import { NotFoundError, ValidationError } from '@/lib/errors/errors';
 
 /** Captura la imagen del lector y la guarda solamente en la DB del sistema. */
-export const POST = withRoute(
+export const POST = withRoute<{ id: string }>(
   { auth: true, module: 'users', action: 'write', audit: true },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const { id } = await params;
     const body = await request.json().catch(() => ({}));
     const deviceId = String(body?.deviceId || '').trim();

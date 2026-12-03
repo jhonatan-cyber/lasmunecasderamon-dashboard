@@ -13,7 +13,7 @@ import { cobrarCuentaConVenta } from '@/workflows/cobrar-cuenta';
  * UNA sola intención con su `x-idempotency-key`: el reintento replica la
  * respuesta original en vez de cobrar dos veces.
  */
-export const POST = withRoute(
+export const POST = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'finances', action: 'write' },
   async (request: Request, { params, user }) =>
     runIdempotent(

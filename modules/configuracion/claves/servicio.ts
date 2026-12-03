@@ -92,3 +92,33 @@ export async function guardarClave(clave: string, valor: string): Promise<string
   await repositorio.guardarConfiguracion(canonica, valor, definicionDe(canonica) ?? null);
   return null;
 }
+
+/** Valida todas las claves antes de persistirlas en una sola transacción. */
+export async function guardarClaves(
+  configuraciones: readonly { clave: string; valor: string }[]
+): Promise<{ errores: string[]; clavesActualizadas: string[] }> {
+  const errores: string[] = [];
+  const valoresPorClave = new Map<string, string>();
+
+  for (const { clave, valor } of configuraciones) {
+    const canonica = claveCanonica(clave);
+    const error = validarClaveDeRegistro(canonica, valor);
+    if (error) {
+      errores.push(error);
+      continue;
+    }
+    valoresPorClave.set(canonica, valor);
+  }
+
+  if (errores.length > 0) return { errores, clavesActualizadas: [] };
+  if (valoresPorClave.size === 0) return { errores: [], clavesActualizadas: [] };
+
+  const cambios = [...valoresPorClave].map(([clave, valor]) => ({
+    clave,
+    valor,
+    definicion: definicionDe(clave) ?? null
+  }));
+  await repositorio.guardarConfiguraciones(cambios);
+
+  return { errores: [], clavesActualizadas: [...valoresPorClave.keys()] };
+}

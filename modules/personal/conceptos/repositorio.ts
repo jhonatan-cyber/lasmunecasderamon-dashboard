@@ -58,7 +58,7 @@ export async function insertarPropina(body: TipRegisterInput, contexto: Contexto
     );
 
     // La selección manual también debe cumplir las reglas de elegibilidad.
-    const distribucionUsuarios = await trx<any[]>(
+    const distribucionUsuarios = await trx<{ id_usuario: string }[]>(
       `SELECT DISTINCT u.id_usuario
        FROM logins l
        INNER JOIN usuarios u ON u.id_usuario = l.usuario_id
@@ -218,14 +218,27 @@ export async function leerComisionTotalServicio(
  * filtrar por turno; la fase 6 las acotará.
  */
 
+/** Fila de `leerResumenPropinas`: totales por usuario en el rango pedido. */
+export interface ResumenPropinaFila {
+  id_usuario: string;
+  nick: string | null;
+  nombre_completo: string;
+  usuario_foto: string | null;
+  fecha_crea: string | Date | null;
+  total_propinas: number | string | null;
+  propinas_pendientes: number | string | null;
+  propinas_cobradas: number | string | null;
+  propinas_anuladas: number | string | null;
+}
+
 export async function leerResumenPropinas(
   isAdmin: boolean,
   userId: string,
   cajaActiva: boolean
-): Promise<any[]> {
+): Promise<ResumenPropinaFila[]> {
   try {
     let where = '';
-    const params: any[] = [];
+    const params: unknown[] = [];
 
     if (!isAdmin) {
       where = 'WHERE DP.usuario_id = ?';
@@ -233,7 +246,7 @@ export async function leerResumenPropinas(
     }
 
     if (cajaActiva) {
-      const active = await query<any[]>(
+      const active = await query<{ id_caja: string }[]>(
         'SELECT id_caja FROM cajas WHERE estado = 1 ORDER BY fecha_apertura DESC LIMIT 1'
       );
       if (active.length > 0) {
@@ -244,7 +257,7 @@ export async function leerResumenPropinas(
       }
     }
 
-    return await query(
+    return await query<ResumenPropinaFila[]>(
       `
       SELECT U.id_usuario, U.nick, (CAST(U.nombre AS text) || CAST(' ' AS text) || CAST(U.apellido AS text)) AS nombre_completo,
              U.foto AS usuario_foto,
@@ -267,9 +280,25 @@ export async function leerResumenPropinas(
   }
 }
 
-export async function leerPropinasDeUsuario(userId: string): Promise<any[]> {
+/** Fila de `leerPropinasDeUsuario`: las columnas que expone el SELECT. */
+export interface PropinaDeUsuarioFila {
+  propina_id: string;
+  id_detalle_propina: string;
+  fecha_hora: string | Date;
+  fecha_crea: string | Date;
+  fecha_venta: string | Date | null;
+  propina_fecha_crea: string | Date | null;
+  codigo_venta: string | null;
+  monto: number | string | null;
+  venta_id: string | null;
+  venta_estado: number | null;
+  estado: number;
+  estado_texto: string;
+}
+
+export async function leerPropinasDeUsuario(userId: string): Promise<PropinaDeUsuarioFila[]> {
   try {
-    return await query(
+    return await query<PropinaDeUsuarioFila[]>(
       `
       SELECT P.id_propina AS propina_id, DP.id_detalle_propina, P.fecha_crea AS fecha_hora,
              P.fecha_crea AS fecha_crea,
@@ -291,11 +320,27 @@ export async function leerPropinasDeUsuario(userId: string): Promise<any[]> {
   }
 }
 
+/** Fila de `leerDetallePropinas`: el detalle de las propinas de un usuario. */
+export interface DetallePropinaFila {
+  propina_id: string;
+  id_detalle_propina: string;
+  fecha_crea: string | Date;
+  fecha_venta: string | Date | null;
+  total: number | string | null;
+  monto: number | string;
+  estado: number;
+  metodo_pago: string | null;
+  codigo_venta: string | null;
+  venta_id: string | null;
+  venta_estado: number | null;
+  fecha_pago: string | Date | null;
+}
+
 export async function leerDetallePropinas(
   usuario_id: string,
   startDate?: string,
   endDate?: string
-): Promise<any[]> {
+): Promise<DetallePropinaFila[]> {
   try {
     let sql = `
       SELECT
@@ -316,7 +361,7 @@ export async function leerDetallePropinas(
       INNER JOIN detalle_propinas dp ON dp.propina_id = p.id_propina
       WHERE dp.usuario_id = ?
     `;
-    const params: any[] = [usuario_id];
+    const params: unknown[] = [usuario_id];
 
     if (startDate && endDate) {
       sql += ' AND DATE(p.fecha_crea) BETWEEN ? AND ?';
@@ -324,16 +369,44 @@ export async function leerDetallePropinas(
     }
 
     sql += ' ORDER BY p.fecha_crea DESC';
-    return await query(sql, params);
+    return await query<DetallePropinaFila[]>(sql, params);
   } catch (err) {
     logger.error('[personal/conceptos] Error en leerDetallePropinas:', { usuario_id, err });
     throw new DatabaseError(`Error al obtener detalle de propinas del usuario ${usuario_id}`, err);
   }
 }
 
-export async function obtenerPropinaConParticipantes(id: string): Promise<any | null> {
+/** Participante de una propina con lo que le toca y su estado de pago. */
+export interface PropinaParticipanteFila {
+  id_usuario: string;
+  nick: string | null;
+  nombre: string;
+  monto: number | string;
+  estado: number;
+}
+
+/** Cabecera de la propina más la lista de participantes. */
+export interface PropinaConParticipantes {
+  id_propina: string;
+  venta_id: string | null;
+  monto_total: number | string;
+  fecha_crea: string | Date;
+  conteo_usuarios: number;
+  participantes: PropinaParticipanteFila[];
+}
+
+export async function obtenerPropinaConParticipantes(
+  id: string
+): Promise<PropinaConParticipantes | null> {
   try {
-    const tip = await query<any[]>(
+    const tip = await query<
+      {
+        id_propina: string;
+        venta_id: string | null;
+        monto_total: number | string;
+        fecha_crea: string | Date;
+      }[]
+    >(
       `
       SELECT id_propina, venta_id, propina AS monto_total, fecha_crea
       FROM propinas WHERE id_propina = ?
@@ -343,7 +416,7 @@ export async function obtenerPropinaConParticipantes(id: string): Promise<any | 
 
     if (tip.length === 0) return null;
 
-    const participantes = await query<any[]>(
+    const participantes = await query<PropinaParticipanteFila[]>(
       `
       SELECT U.id_usuario, U.nick, U.nombre, DP.monto, DP.estado
       FROM detalle_propinas DP
@@ -506,8 +579,20 @@ export async function ajustarPropinasVenta(
  * edición y baja lógica.
  */
 
-export async function resumirComisiones(): Promise<any> {
-  const summary = await query<any[]>(`
+/** Resumen de comisiones con el reparto venta/servicio ya calculado. */
+export interface ResumenComisiones {
+  total_comisiones: number | string | null;
+  cantidad_comisiones: number | string | null;
+  comision_ventas: number | string | null;
+  comision_servicios: number | string | null;
+  porcentaje_ventas: number;
+  porcentaje_servicios: number;
+}
+
+export async function resumirComisiones(): Promise<ResumenComisiones> {
+  const summary = await query<
+    Omit<ResumenComisiones, 'porcentaje_ventas' | 'porcentaje_servicios'>[]
+  >(`
       SELECT
         SUM(dc.comision) as total_comisiones,
         COUNT(DISTINCT dc.usuario_id) as cantidad_comisiones,
@@ -525,20 +610,36 @@ export async function resumirComisiones(): Promise<any> {
     comision_servicios: 0
   };
 
-  const total = data.total_comisiones || 1;
-  data.porcentaje_ventas = Math.round(((data.comision_ventas || 0) / total) * 100);
-  data.porcentaje_servicios = Math.round(((data.comision_servicios || 0) / total) * 100);
+  const total = Number(data.total_comisiones) || 1;
+  return {
+    ...data,
+    porcentaje_ventas: Math.round(((Number(data.comision_ventas) || 0) / total) * 100),
+    porcentaje_servicios: Math.round(((Number(data.comision_servicios) || 0) / total) * 100)
+  };
+}
 
-  return data;
+/** Fila de `listarComisiones`: totales por empleado y su estado agrupado. */
+export interface ComisionListadaFila {
+  id: string;
+  employeeId: string;
+  nick: string | null;
+  employeeName: string;
+  empleado_foto: string | null;
+  venta: number | string | null;
+  servicio: number | string | null;
+  total: number | string | null;
+  estado_int: number;
+  fecha_crea: string | Date;
+  status: string;
 }
 
 export async function listarComisiones(params: {
   status?: string;
   employeeId?: string;
   search?: string;
-}): Promise<any[]> {
+}): Promise<ComisionListadaFila[]> {
   let where = 'WHERE 1=1';
-  let sqlParams: any[] = [];
+  let sqlParams: unknown[] = [];
 
   if (params.status && params.status !== 'all') {
     const statusMap: Record<string, number> = { por_pagar: 1, pagado: 2, anulado: 0 };
@@ -583,7 +684,7 @@ export async function listarComisiones(params: {
       GROUP BY dc.usuario_id, u.nick, u.nombre, u.apellido, u.foto
       ORDER BY SUM(dc.comision) DESC
     `;
-  return await query<any[]>(sql, sqlParams);
+  return await query<ComisionListadaFila[]>(sql, sqlParams);
 }
 
 export async function crearComision(data: Record<string, unknown>): Promise<string> {
@@ -597,8 +698,22 @@ export async function crearComision(data: Record<string, unknown>): Promise<stri
   return id;
 }
 
-export async function detalleComisionesDeUsuario(usuarioId: string): Promise<any> {
-  return await query(
+/** Fila de `detalleComisionesDeUsuario`: venta o servicio ya unificados por la SQL. */
+export type DetalleComisionRow = {
+  id: string;
+  fecha_hora: Date | string;
+  codigo_venta: string | null;
+  codigo_servicio: string | null;
+  tipo: string;
+  monto: string | number;
+  estado: string;
+  producto: string | null;
+  fecha_pago: Date | string | null;
+  descripcion: string;
+};
+
+export async function detalleComisionesDeUsuario(usuarioId: string): Promise<DetalleComisionRow[]> {
+  return await query<DetalleComisionRow[]>(
     `
       SELECT
         c.id_comision AS id,

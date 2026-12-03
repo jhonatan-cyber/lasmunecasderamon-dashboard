@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute, withRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { CashRegisterService } from '@/modules/caja';
 
-export const GET = withPublicRoute(
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+export const GET = withRoute<{ id: string }>(
+  { auth: true, module: 'finances', action: 'read' },
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const data = await CashRegisterService.getById(id);
     if (!data)
@@ -12,9 +13,9 @@ export const GET = withPublicRoute(
   }
 );
 
-export const DELETE = withRoute(
+export const DELETE = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'finances', action: 'delete' },
-  async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (_request: Request, { params }) => {
     const id = (await params).id;
     await CashRegisterService.delete(id);
     return NextResponse.json({ success: true, message: 'Caja eliminada' });

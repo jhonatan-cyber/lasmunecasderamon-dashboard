@@ -56,7 +56,7 @@ export async function detenerTemporizadorEnUnidad(
       servicioId: cuentaId,
       status: 1,
       tipoTransaccion: 'cuenta'
-    } as any);
+    });
   });
   aplazar(() => {
     sendNotificationToAll('timers_updated', { timestamp: now });
@@ -149,7 +149,7 @@ export async function solicitarAnulacionCuentaEnUnidad(
         servicioId: cuentaId,
         status: 1,
         tipoTransaccion: 'cuenta'
-      } as any);
+      });
     });
     aplazar(() => {
       sendNotificationToAll('timers_updated', { timestamp: now });

@@ -34,9 +34,27 @@ import {
 import { BaseRepository } from '@/lib/database/base-repository';
 import { sendPushByRole, sendPushNotification } from '@/modules/comunicaciones';
 import { NotFoundError, BusinessError, DatabaseError } from '@/lib/errors/errors';
+import type { AnticipoRegistrado } from '../contracts';
 
 const TABLE = 'anticipos';
 const ID_COL = 'id_anticipo';
+
+/** Solicitud de anticipo con los datos del usuario que la pidió (join). */
+interface SolicitudAnticipoFila {
+  id_anticipo: string;
+  usuario_id: string;
+  monto: number | string;
+  motivo: string | null;
+  estado: number | string;
+  fecha_crea: string | Date;
+  nombre: string;
+  apellido: string;
+  nick: string;
+  telefono: string | null;
+  push_token?: string | null;
+  entregado_por?: string | null;
+  fecha_entrega?: string | Date | null;
+}
 
 export async function getAllAnticipos(params?: {
   estado?: number;
@@ -45,11 +63,11 @@ export async function getAllAnticipos(params?: {
   endDate?: string;
   limit?: number;
   offset?: number;
-}): Promise<{ data: any[]; total: number }> {
+}): Promise<{ data: Record<string, unknown>[]; total: number }> {
   try {
     const limit = params?.limit ?? 50;
     const offset = params?.offset ?? 0;
-    const sqlParams: any[] = [];
+    const sqlParams: unknown[] = [];
 
     let where = 'WHERE 1=1';
     if (params?.estado !== undefined) {
@@ -95,9 +113,9 @@ export async function getAllAnticipos(params?: {
       LIMIT ? OFFSET ?
     `;
 
-    const countRes = await query<any[]>(countSql, sqlParams);
+    const countRes = await query<{ total: string | number }[]>(countSql, sqlParams);
     const total = Number(countRes[0]?.total ?? 0);
-    const data = await query<any[]>(dataSql, [...sqlParams, limit, offset]);
+    const data = await query<Record<string, unknown>[]>(dataSql, [...sqlParams, limit, offset]);
 
     return { data, total };
   } catch (err) {
@@ -121,7 +139,7 @@ export async function getAnticiposByUser(usuario_id: string, startDate?: string,
     LEFT JOIN usuarios U ON U.id_usuario = A.usuario_id
     WHERE A.usuario_id = ?
   `;
-    const params: any[] = [usuario_id];
+    const params: unknown[] = [usuario_id];
     if (startDate && endDate) {
       sql += ' AND DATE(A.fecha_crea) BETWEEN ? AND ?';
       params.push(startDate, endDate);
@@ -232,10 +250,11 @@ export async function grantAnticipo(
       await registrarMovimientoCobro(idCaja, { efectivo: -monto, anticipo: monto }, contexto);
 
       aplazar(async () => {
-        const userRes = await query<any[]>(
-          'SELECT nombre, apellido, nick, telefono FROM usuarios WHERE id_usuario = ?',
-          [usuario_id]
-        );
+        const userRes = await query<
+          { nombre: string; apellido: string; nick: string; telefono: string | null }[]
+        >('SELECT nombre, apellido, nick, telefono FROM usuarios WHERE id_usuario = ?', [
+          usuario_id
+        ]);
         if (userRes.length > 0) {
           const user = userRes[0];
 
@@ -261,7 +280,7 @@ export async function grantAnticipo(
         }
       });
 
-      return await BaseRepository.findOne<any>(trx, TABLE, ID_COL, id);
+      return await BaseRepository.findOne<AnticipoRegistrado>(trx, TABLE, ID_COL, id);
     }
   } catch (err) {
     logger.error('[AnticipoQueries] Error en grantAnticipo:', { usuario_id, monto, err });
@@ -278,14 +297,13 @@ export async function requestAnticipo(
   solicitadoPor?: string
 ) {
   try {
-    const userRes = await query<any[]>(
-      'SELECT nombre, apellido, nick, telefono FROM usuarios WHERE id_usuario = ?',
-      [usuario_id]
-    );
+    const userRes = await query<
+      { nombre: string; apellido: string; nick: string; telefono: string | null }[]
+    >('SELECT nombre, apellido, nick, telefono FROM usuarios WHERE id_usuario = ?', [usuario_id]);
     if (userRes.length === 0) throw new NotFoundError('Usuario', usuario_id);
     const user = userRes[0];
 
-    const pending = await query<any[]>(
+    const pending = await query<{ count: string | number }[]>(
       'SELECT COUNT(*) as count FROM anticipos WHERE usuario_id = ? AND estado = 2',
       [usuario_id]
     );
@@ -414,7 +432,7 @@ export async function updateAnticipoStatus(id: string, estado: number, adminId?:
       fecha_crea: now
     });
 
-    return await BaseRepository.findOne<any>(query, TABLE, ID_COL, id);
+    return await BaseRepository.findOne<AnticipoRegistrado>(query, TABLE, ID_COL, id);
   } catch (err) {
     logger.error('[AnticipoQueries] Error en updateAnticipoStatus:', { id, estado, err });
     if (err instanceof NotFoundError) throw err;
@@ -433,7 +451,7 @@ export async function processSolicitudAnticipo(
     const now = getNowInBusinessTimezone();
 
     return await withTransaction(async trx => {
-      const request = await trx<any[]>(
+      const request = await trx<SolicitudAnticipoFila[]>(
         `
       SELECT a.*, u.nombre, u.apellido, u.nick, u.telefono, u.push_token
       FROM anticipos a
@@ -467,7 +485,10 @@ export async function processSolicitudAnticipo(
         fecha_crea: now
       });
 
-      const gratCheck = await trx<any[]>('SELECT estado FROM gratificaciones WHERE id = ?', [id]);
+      const gratCheck = await trx<{ estado: number }[]>(
+        'SELECT estado FROM gratificaciones WHERE id = ?',
+        [id]
+      );
       if (gratCheck.length > 0 && Number(gratCheck[0].estado) === 2) {
         await BaseRepository.update(trx, 'gratificaciones', 'id', id, {
           estado,
@@ -533,7 +554,7 @@ export async function deliverAnticipo(
 
     {
       const trx = resolverTransaccion(contexto);
-      const request = await trx<any[]>(
+      const request = await trx<SolicitudAnticipoFila[]>(
         `
       SELECT a.*, u.nombre, u.apellido, u.nick
       FROM anticipos a
@@ -669,7 +690,7 @@ export async function tieneSolicitudPendiente(usuarioId: string): Promise<boolea
  * consumidor (WhatsApp y la página) muestra un solo campo.
  */
 export async function obtenerSolicitudAnticipoPorId(id_anticipo: string) {
-  return await query<any[]>(
+  return await query<Record<string, unknown>[]>(
     `SELECT A.id_anticipo, A.usuario_id, A.monto, A.motivo, A.estado, A.fecha_crea,
             (CAST(U.nombre AS text) || CAST(' ' AS text) || CAST(U.apellido AS text)) AS usuario, U.nick
      FROM anticipos A

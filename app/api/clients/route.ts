@@ -1,31 +1,34 @@
 import { NextResponse } from 'next/server';
 import { ClientService } from '@/workflows/clientes';
-import { withPublicRoute, withRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { ClientSchema } from '@/lib/business/schemas/client';
 import { validateOrResponse } from '@/lib/api/validate';
 
-export const GET = withPublicRoute(async (request: Request) => {
-  const { searchParams } = new URL(request.url);
-  const id = searchParams.get('id');
+export const GET = withRoute(
+  { auth: true, module: 'clients', action: 'read' },
+  async (request: Request) => {
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get('id');
 
-  if (id) {
-    const client = await ClientService.getById(id);
-    if (!client)
-      return NextResponse.json(
-        { success: false, message: 'Cliente no encontrado' },
-        { status: 404 }
-      );
-    return NextResponse.json({ success: true, data: client });
+    if (id) {
+      const client = await ClientService.getById(id);
+      if (!client)
+        return NextResponse.json(
+          { success: false, message: 'Cliente no encontrado' },
+          { status: 404 }
+        );
+      return NextResponse.json({ success: true, data: client });
+    }
+
+    const search = searchParams.get('search') || undefined;
+    const limit = Math.min(Number(searchParams.get('limit') ?? 50), 200);
+    const offset = Number(searchParams.get('offset') ?? 0);
+    const conSaldo = searchParams.get('con_saldo') === '1';
+
+    const { data, total } = await ClientService.getAll({ search, limit, offset, conSaldo });
+    return NextResponse.json({ success: true, data, total, limit, offset });
   }
-
-  const search = searchParams.get('search') || undefined;
-  const limit = Math.min(Number(searchParams.get('limit') ?? 50), 200);
-  const offset = Number(searchParams.get('offset') ?? 0);
-  const conSaldo = searchParams.get('con_saldo') === '1';
-
-  const { data, total } = await ClientService.getAll({ search, limit, offset, conSaldo });
-  return NextResponse.json({ success: true, data, total, limit, offset });
-});
+);
 
 export const POST = withRoute(
   { auth: true, audit: true, module: 'clients', action: 'write' },

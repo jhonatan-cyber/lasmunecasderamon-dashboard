@@ -4,15 +4,15 @@ Generado por `scripts/arquitectura/analisis.mjs`. No modificar a mano.
 
 | Métrica                                    | Valor |
 | ------------------------------------------ | ----- |
-| Archivos analizados                        | 2348  |
-| Rutas HTTP                                 | 247   |
+| Archivos analizados                        | 2374  |
+| Rutas HTTP                                 | 246   |
 | **Rutas con SQL directo**                  | **0** |
 | **Archivos con SQL fuera de repositorios** | **0** |
 | Tablas con más de un escritor              | 0     |
 | Ciclos entre dominios                      | 0     |
 | Procesos periódicos                        | 21    |
 | Puntos de caché                            | 32    |
-| Rutas sin `withRoute`                      | 23    |
+| Rutas sin `withRoute`                      | 15    |
 
 ## 1. SQL fuera de repositorios
 
@@ -43,7 +43,6 @@ _No se detectaron ciclos en el grafo de dominios._
 
 | Archivo con withTransaction/enUnaUnidad              | Capa                    |
 | ---------------------------------------------------- | ----------------------- |
-| modules/inventario/reconciliacion/repositorio.ts     | modules/infraestructura |
 | app/api/hostesses/[id]/release/route.ts              | app/api                 |
 | lib/database/maintenance.ts                          | lib/database            |
 | lib/transaction/contract.ts                          | lib/otros               |
@@ -54,6 +53,7 @@ _No se detectaron ciclos en el grafo de dominios._
 | modules/caja/retiros/servicio.ts                     | modules/aplicacion      |
 | modules/caja/turnos/repositorio.ts                   | modules/infraestructura |
 | modules/colaciones/repositorio.ts                    | modules/infraestructura |
+| modules/configuracion/claves/repositorio.ts          | modules/infraestructura |
 | modules/entradas/repositorio.ts                      | modules/infraestructura |
 | modules/identidad/autenticacion/consultas.ts         | modules/infraestructura |
 | modules/identidad/permisos/repositorio.ts            | modules/infraestructura |
@@ -69,6 +69,7 @@ _No se detectaron ciclos en el grafo de dominios._
 | modules/inventario/presentaciones/repositorio.ts     | modules/infraestructura |
 | modules/inventario/productos/repositorio.ts          | modules/infraestructura |
 | modules/inventario/productos/servicio.ts             | modules/aplicacion      |
+| modules/inventario/reconciliacion/repositorio.ts     | modules/infraestructura |
 | modules/inventario/reposicion/servicio.ts            | modules/aplicacion      |
 | modules/inventario/transferencias/infraestructura.ts | modules/infraestructura |
 | modules/inventario/unidades/infraestructura.ts       | modules/infraestructura |
@@ -112,7 +113,7 @@ Deben pasar a tener un ciclo de vida explícito al migrar Asistencia (fase 3).
 | app/attendance-qr/page.tsx                        | 149   | const intervalo = setInterval(() => cargarTablero(true), 60_000);         |
 | app/attendance-qr/page.tsx                        | 156   | const intervalo = setInterval(() => {                                     |
 | app/biometrico/prueba/page.tsx                    | 122   | const id = window.setInterval(() => {                                     |
-| app/tickets/page.tsx                              | 195   | const interval = window.setInterval(actualizarFechaHora, 60_000);         |
+| app/tickets/page.tsx                              | 193   | const interval = window.setInterval(actualizarFechaHora, 60_000);         |
 | components/attendance/QrCodeDialog.tsx            | 80    | const intervalo = setInterval(() => {                                     |
 | components/cash-register/CajaFormDialog.tsx       | 46    | const timer = setInterval(() => {                                         |
 | components/cleaning/CleaningInventory.tsx         | 103   | const interval = window.setInterval(refresh, 30000);                      |
@@ -125,7 +126,7 @@ Deben pasar a tener un ciclo de vida explícito al migrar Asistencia (fase 3).
 | hooks/timers/useTimerAudio.ts                     | 12    | const interval = setInterval(() => {                                      |
 | hooks/timers/useTimerSync.ts                      | 99    | const interval = window.setInterval(onVisible, 120_000);                  |
 | lib/api/rateLimit.ts                              | 22    | this.cleanupInterval = setInterval(() => this.cleanup(), this.cleanupMs); |
-| lib/api/sseService.ts                             | 88    | this.heartbeatInterval = setInterval(() => {                              |
+| lib/api/sseService.ts                             | 92    | this.heartbeatInterval = setInterval(() => {                              |
 | lib/store/timerStore.ts                           | 148   | tickInterval = setInterval(() => {                                        |
 | modules/asistencia/biometrico/ipWatcher.ts        | 116   | estado.timer = setInterval(arrancar, intervaloVigilanciaIp());            |
 | modules/asistencia/biometrico/recordPoller.ts     | 329   | estado.timer = setInterval(() => {                                        |
@@ -134,8 +135,8 @@ Deben pasar a tener un ciclo de vida explícito al migrar Asistencia (fase 3).
 
 | Archivo                                               | Línea | Tipo                                                                      |
 | ----------------------------------------------------- | ----- | ------------------------------------------------------------------------- |
-| lib/api/sseBus.ts                                     | 112   | publisher = new Redis(process.env.REDIS_URL!, options);                   |
-| lib/api/sseBus.ts                                     | 113   | subscriber = new Redis(process.env.REDIS_URL!, options);                  |
+| lib/api/sseBus.ts                                     | 124   | publisher = new Redis(process.env.REDIS_URL!, options);                   |
+| lib/api/sseBus.ts                                     | 125   | subscriber = new Redis(process.env.REDIS_URL!, options);                  |
 | lib/auth/permissions-cache.ts                         | 101   | client = new Redis(this.url, {                                            |
 | lib/cache/failedLoginStore.ts                         | 111   | client = new Redis(this.url!, {                                           |
 | lib/cache/redisDashboardCache.ts                      | 47    | const client = new Redis(this.url, {                                      |
@@ -174,15 +175,14 @@ migración no puede romper.
 
 | Ruta                                          | Métodos | Nivel                             | Driver | Audit |
 | --------------------------------------------- | ------- | --------------------------------- | ------ | ----- |
-| /api/products/stock-reconciliation            |         | products.read                     |        | audit |
 | /api/accounts/:id/charge-with-sale            |         | finances.write                    |        | audit |
 | /api/accounts/:id/charge                      |         | finances.write                    |        | audit |
-| /api/accounts/:id                             |         | publico                           |        | audit |
+| /api/accounts/:id                             |         | accounts.read                     |        |       |
 | /api/accounts/:id/stop                        |         | finances.write                    |        | audit |
-| /api/accounts/cancellation-request            | GET     | SIN_WRAPPER                       |        |       |
+| /api/accounts/cancellation-request            |         | publico                           |        |       |
 | /api/accounts/cancellation                    |         | finances.write                    |        | audit |
-| /api/accounts/process-cancellation            | POST    | SIN_WRAPPER                       |        |       |
-| /api/accounts                                 |         | publico                           |        | audit |
+| /api/accounts/process-cancellation            |         | publico                           |        |       |
+| /api/accounts                                 |         | accounts.read                     |        |       |
 | /api/advances/:id                             |         | advances.process                  |        | audit |
 | /api/advances/approve                         |         | administrator                     |        | audit |
 | /api/advances/balances                        |         | advances.read                     |        | audit |
@@ -192,17 +192,17 @@ migración no puede romper.
 | /api/advances/requests                        |         | authenticated                     |        | audit |
 | /api/advances                                 |         | advances.read                     |        | audit |
 | /api/advances/user                            |         | authenticated                     |        | audit |
-| /api/attendance/:id/detail                    |         | publico                           |        |       |
+| /api/attendance/:id/detail                    |         | attendance.read                   |        |       |
 | /api/attendance/bulk                          |         | attendance.write                  |        | audit |
 | /api/attendance/by-dates                      |         | authenticated                     |        | audit |
 | /api/attendance/qr                            |         | attendance.write                  |        | audit |
 | /api/attendance/ranking                       |         | attendance.read                   |        |       |
 | /api/attendance/register                      |         | publico                           |        |       |
-| /api/attendance                               |         | publico                           |        | audit |
-| /api/attendance/stats                         |         | publico                           |        |       |
-| /api/attendance/today                         |         | publico                           |        |       |
+| /api/attendance                               |         | attendance.read                   |        |       |
+| /api/attendance/stats                         |         | attendance.read                   |        |       |
+| /api/attendance/today                         |         | attendance.read                   |        |       |
 | /api/attendance/user                          |         | authenticated                     |        | audit |
-| /api/audit-logs                               |         | publico                           |        |       |
+| /api/audit-logs                               |         | settings.read                     |        |       |
 | /api/auth/change-password                     |         | authenticated                     |        | audit |
 | /api/auth/check-session                       |         | authenticated                     |        | audit |
 | /api/auth/check-users                         |         | publico                           |        |       |
@@ -217,10 +217,10 @@ migración no puede romper.
 | /api/bar/containers/confirm                   |         | products.confirm_container_return |        | audit |
 | /api/bar/containers                           |         | products.read                     |        |       |
 | /api/bar/containers/summary                   |         | products.read                     |        |       |
-| /api/bar/movements                            |         | publico                           |        |       |
+| /api/bar/movements                            |         | products.read                     |        |       |
 | /api/bar/reorder                              |         | products.write                    |        | audit |
-| /api/bar                                      |         | publico                           |        | audit |
-| /api/bar/shots                                |         | publico                           |        |       |
+| /api/bar                                      |         | products.write                    |        | audit |
+| /api/bar/shots                                |         | products.read                     |        |       |
 | /api/biometric/devices/:id/credentials        |         | administrator                     |        | audit |
 | /api/biometric/devices/:id/discover           |         | administrator                     |        | audit |
 | /api/biometric/devices/:id/poller             |         | administrator                     |        | audit |
@@ -234,14 +234,14 @@ migración no puede romper.
 | /api/biometric/records/poll                   |         | administrator                     |        | audit |
 | /api/biometric/status                         |         | administrator                     |        |       |
 | /api/biometrico/identificar                   |         | users.read                        |        |       |
-| /api/calendar/data                            |         | publico                           |        |       |
-| /api/calendar                                 |         | publico                           |        |       |
+| /api/calendar/data                            |         | authenticated                     |        |       |
+| /api/calendar                                 |         | authenticated                     |        |       |
 | /api/cash-register/bar-sales                  |         | finances.view_details             |        |       |
 | /api/cash-register/champagne-sales            |         | finances.view_details             |        |       |
 | /api/cash-register/hostess-drinks             |         | finances.view_details             |        |       |
 | /api/cash-register/sales-by-product           |         | finances.view_details             |        |       |
 | /api/cash-register/stats                      |         | finances.read                     |        |       |
-| /api/cashregister/:id                         |         | publico                           |        | audit |
+| /api/cashregister/:id                         |         | finances.read                     |        |       |
 | /api/cashregister/:id/whatsapp                |         | administrator                     |        | audit |
 | /api/cashregister/closing-pdf                 |         | publico                           |        |       |
 | /api/cashregister/closing-request             |         | publico                           |        |       |
@@ -250,43 +250,43 @@ migración no puede romper.
 | /api/cashregister/pdf-report                  |         | publico                           |        |       |
 | /api/cashregister/process-closing             |         | publico                           |        |       |
 | /api/cashregister                             |         | finances.read                     |        | audit |
-| /api/cashregister/status                      |         | publico                           |        |       |
+| /api/cashregister/status                      |         | finances.read                     |        |       |
 | /api/cashregister/withdrawals                 |         | finances.read                     |        | audit |
 | /api/categories/:id                           |         | categories.delete                 |        |       |
 | /api/categories/reorder                       |         | categories.write                  |        | audit |
-| /api/categories                               |         | publico                           |        | audit |
+| /api/categories                               |         | categories.read                   |        |       |
 | /api/cleaning                                 |         | authenticated                     |        | audit |
-| /api/clients/:id                              |         | publico                           |        | audit |
-| /api/clients/history                          |         | publico                           |        |       |
+| /api/clients/:id                              |         | clients.read                      |        |       |
+| /api/clients/history                          |         | clients.read                      |        |       |
 | /api/clients/prepaid                          |         | clients.write                     |        | audit |
 | /api/clients/return/approve                   |         | clients.write                     |        | audit |
 | /api/clients/return/reminder                  |         | clients.write                     |        | audit |
 | /api/clients/return/requests                  |         | clients.read                      |        |       |
 | /api/clients/return                           |         | clients.write                     |        | audit |
-| /api/clients                                  |         | publico                           |        | audit |
+| /api/clients                                  |         | clients.read                      |        |       |
 | /api/code/current                             |         | authenticated                     |        | audit |
-| /api/commissions/:id/details                  |         | publico                           |        |       |
+| /api/commissions/:id/details                  |         | commissions.read                  |        |       |
 | /api/commissions/:id                          |         | commissions.write                 |        | audit |
-| /api/commissions                              |         | publico                           |        | audit |
+| /api/commissions                              |         | commissions.read                  |        |       |
 | /api/commissions/user                         |         | authenticated                     |        | audit |
 | /api/configurations                           |         | settings.write                    |        | audit |
-| /api/cron/check-timers                        |         | publico                           |        |       |
+| /api/cron/check-timers                        |         | authenticated                     |        |       |
 | /api/csp-violation                            | POST    | SIN_WRAPPER                       |        |       |
 | /api/dashboard/composite                      |         | dashboard.read                    |        | audit |
 | /api/error-logs                               |         | publico                           |        |       |
 | /api/events/detail/:id                        |         | authenticated                     |        | audit |
 | /api/events/stats                             |         | authenticated                     |        | audit |
 | /api/events/user                              |         | authenticated                     |        | audit |
-| /api/gratifications/:id                       |         | gratificaciones.delete            |        | audit |
-| /api/gratifications/approve                   | PUT     | SIN_WRAPPER                       |        |       |
+| /api/gratifications/:id                       |         | gratificaciones.edit              |        | audit |
+| /api/gratifications/approve                   |         | publico                           |        |       |
 | /api/gratifications/me                        |         | authenticated                     |        | audit |
-| /api/gratifications/request-details           | GET     | SIN_WRAPPER                       |        |       |
+| /api/gratifications/request-details           |         | publico                           |        |       |
 | /api/gratifications                           |         | gratificaciones.write             |        | audit |
 | /api/health                                   |         | publico                           |        |       |
 | /api/hostesses/:id/release                    |         | users.write                       |        | audit |
 | /api/hostesses/:id/status                     |         | users.write                       |        | audit |
-| /api/hostesses/available                      |         | publico                           |        |       |
-| /api/hostesses                                |         | publico                           |        |       |
+| /api/hostesses/available                      |         | authenticated                     |        |       |
+| /api/hostesses                                |         | authenticated                     |        |       |
 | /api/images/products/:id                      | GET     | SIN_WRAPPER                       |        |       |
 | /api/images/users/:id                         | GET     | SIN_WRAPPER                       |        |       |
 | /api/kiosk/attendance/challenge               | POST    | SIN_WRAPPER                       |        |       |
@@ -309,8 +309,8 @@ migración no puede romper.
 | /api/orders/:id/baucher                       |         | orders.read                       |        |       |
 | /api/orders/:id                               |         | orders.delete                     |        | audit |
 | /api/orders/check-active-room                 |         | publico                           |        |       |
-| /api/orders/detail                            |         | publico                           |        |       |
-| /api/orders                                   |         | publico                           |        | audit |
+| /api/orders/detail                            |         | orders.read                       |        |       |
+| /api/orders                                   |         | orders.read                       |        |       |
 | /api/orders/sse                               | GET     | SIN_WRAPPER                       |        |       |
 | /api/orders/user                              |         | authenticated                     |        | audit |
 | /api/overtime/by-dates                        |         | authenticated                     |        | audit |
@@ -319,16 +319,17 @@ migración no puede romper.
 | /api/payroll                                  |         | publico                           |        | audit |
 | /api/permissions/:id                          |         | settings.write                    |        | audit |
 | /api/permissions/invalidate-cache             |         | administrator                     |        | audit |
-| /api/permissions                              |         | publico                           |        | audit |
+| /api/permissions                              |         | settings.write                    |        | audit |
 | /api/permissions/setup-cashier                |         | administrator                     |        | audit |
 | /api/ping                                     |         | publico                           |        |       |
 | /api/products/:id                             |         | products.write                    |        | audit |
-| /api/products/:id/tiers                       |         | publico                           |        | audit |
+| /api/products/:id/tiers                       |         | products.read                     |        |       |
 | /api/products/expired                         |         | products.read                     |        |       |
-| /api/products/for-sale                        |         | publico                           |        |       |
+| /api/products/for-sale                        |         | products.read                     |        |       |
 | /api/products/presentations                   |         | products.read                     |        |       |
 | /api/products/reorder                         |         | products.write                    |        | audit |
-| /api/products                                 |         | publico                           |        | audit |
+| /api/products                                 |         | products.read                     |        |       |
+| /api/products/stock-reconciliation            |         | products.read                     |        | audit |
 | /api/products/units/printed                   |         | products.write                    |        | audit |
 | /api/products/units                           |         | products.read                     |        |       |
 | /api/public/users                             | GET     | SIN_WRAPPER                       |        |       |
@@ -348,44 +349,43 @@ migración no puede romper.
 | /api/roles/admin/permissions                  |         | publico                           |        |       |
 | /api/roles                                    |         | publico                           |        | audit |
 | /api/roles/setup                              |         | administrator                     |        | audit |
-| /api/rooms/:id                                |         | publico                           |        | audit |
+| /api/rooms/:id                                |         | rooms.read                        |        |       |
 | /api/rooms/reorder                            |         | rooms.write                       |        | audit |
-| /api/rooms                                    |         | publico                           |        | audit |
+| /api/rooms                                    |         | rooms.write                       |        | audit |
 | /api/sales/:id/baucher                        |         | sales.read                        |        |       |
-| /api/sales/:id                                |         | publico                           |        | audit |
-| /api/sales/cancellation-request               | GET     | SIN_WRAPPER                       |        |       |
+| /api/sales/:id                                |         | sales.read                        |        |       |
+| /api/sales/cancellation-request               |         | publico                           |        |       |
 | /api/sales/cancellation                       |         | sales.anulate                     |        | audit |
-| /api/sales/process-cancellation               | POST    | SIN_WRAPPER                       |        |       |
-| /api/sales                                    |         | publico                           |        | audit |
-| /api/sales/stats                              |         | publico                           |        |       |
+| /api/sales/process-cancellation               |         | publico                           |        |       |
+| /api/sales                                    |         | sales.read                        |        | audit |
+| /api/sales/stats                              |         | sales.read                        |        |       |
 | /api/service-requests/:id/approve             |         | orders.process                    |        | audit |
 | /api/service-requests/:id/reject              |         | orders.process                    |        | audit |
-| /api/service-requests/pending-count           |         | publico                           |        |       |
-| /api/service-requests                         |         | publico                           |        | audit |
+| /api/service-requests/pending-count           |         | authenticated                     |        |       |
+| /api/service-requests                         |         | orders.write                      |        | audit |
 | /api/services/:id/hostesses                   |         | private_rooms.write               |        | audit |
-| /api/services/:id                             |         | publico                           |        | audit |
-| /api/services/by-dates                        |         | publico                           |        |       |
+| /api/services/:id                             |         | authenticated                     |        | audit |
+| /api/services/by-dates                        |         | authenticated                     |        |       |
 | /api/services/cancellation-request            | GET     | authenticated                     |        | audit |
 | /api/services/cancellation                    |         | authenticated                     |        | audit |
-| /api/services/process-cancellation            | POST    | SIN_WRAPPER                       |        |       |
-| /api/services                                 |         | publico                           |        | audit |
+| /api/services/process-cancellation            |         | publico                           |        |       |
+| /api/services                                 |         | authenticated                     |        | audit |
 | /api/services/temporary                       |         | authenticated                     |        | audit |
 | /api/services/user                            |         | authenticated                     |        | audit |
 | /api/settings/backup/:id/download             |         | settings.read                     |        | audit |
 | /api/settings/backup/:id/restore              |         | settings.write                    |        | audit |
 | /api/settings/backup                          |         | settings.write                    |        | audit |
-| /api/settings/database-clean                  |         | publico                           |        |       |
+| /api/settings/database-clean                  |         | settings.write                    |        |       |
 | /api/settings/presence                        |         | settings.read                     |        | audit |
 | /api/stats/dashboard-summary                  |         | dashboard.read                    |        | audit |
 | /api/stats/logged-users                       |         | users.read                        |        |       |
 | /api/stats/sales-by-month                     |         | sales.read                        |        |       |
 | /api/stats/sales-by-week                      |         | sales.read                        |        |       |
 | /api/sync-operations                          |         | authenticated                     |        |       |
-| /api/test-auth                                |         | publico                           |        |       |
 | /api/tickets/:id/anular                       |         | entradas.deliver                  |        | audit |
 | /api/tickets/:id/baucher                      |         | entradas.view                     |        |       |
 | /api/tickets/:id/entregar                     |         | entradas.deliver                  |        | audit |
-| /api/tickets/cancellation-request             | GET     | SIN_WRAPPER                       |        |       |
+| /api/tickets/cancellation-request             |         | authenticated                     |        |       |
 | /api/tickets/cortesia-solicitudes/:id/approve |         | SIN_WRAPPER                       |        |       |
 | /api/tickets/cortesia-solicitudes/:id/reject  |         | SIN_WRAPPER                       |        |       |
 | /api/tickets/cortesia-solicitudes             |         | SIN_WRAPPER                       |        |       |
@@ -397,7 +397,7 @@ migración no puede romper.
 | /api/tickets/process-cancellation             |         | entradas.deliver                  |        | audit |
 | /api/tickets                                  |         | entradas.view                     |        |       |
 | /api/timers/active                            |         | publico                           |        |       |
-| /api/tips/:id                                 |         | publico                           |        |       |
+| /api/tips/:id                                 |         | tips.read                         |        |       |
 | /api/tips                                     |         | tips.read                         |        | audit |
 | /api/tips/user                                |         | authenticated                     |        | audit |
 | /api/transfers/:id/accept                     |         | products.accept_transfer          |        | audit |
@@ -409,14 +409,14 @@ migración no puede romper.
 | /api/users/:id/biometric                      |         | users.write                       |        | audit |
 | /api/users/:id/biometric/sync                 |         | users.write                       |        | audit |
 | /api/users/:id/biometric/verify               |         | users.write                       |        | audit |
-| /api/users/:id/permissions                    |         | publico                           |        |       |
+| /api/users/:id/permissions                    |         | authenticated                     |        |       |
 | /api/users/:id                                |         | users.write                       |        | audit |
 | /api/users/me/stats                           |         | authenticated                     |        | audit |
 | /api/users/profile                            |         | authenticated                     |        | audit |
 | /api/users/recovery-email-reminder            |         | users.write                       |        | audit |
 | /api/users                                    |         | users.write                       |        | audit |
 | /api/users/status                             |         | authenticated                     |        | audit |
-| /api/waiters                                  |         | publico                           |        |       |
+| /api/waiters                                  |         | authenticated                     |        |       |
 | /api/whatsapp/administradores                 |         | administrator                     |        | audit |
 | /api/whatsapp/status                          | POST    | SIN_WRAPPER                       |        |       |
 | /api/whatsapp/test                            |         | settings.read                     |        |       |
@@ -430,17 +430,17 @@ poder restringir.
 | origen ↓ / destino →    | modules/aplicacion | modules/infraestructura | workflows | app/api | app/ui | components | hooks | lib/api | lib/business | lib/services | lib/repositories | lib/database | lib/identidad | lib/biometric | lib/integrations | lib/otros | scripts | raiz | tests |
 | ----------------------- | ------------------ | ----------------------- | --------- | ------- | ------ | ---------- | ----- | ------- | ------------ | ------------ | ---------------- | ------------ | ------------- | ------------- | ---------------- | --------- | ------- | ---- | ----- |
 | modules/aplicacion      |                    | 22                      |           |         |        |            |       | 11      | 47           |              |                  | 23           | 3             |               |                  | 108       |         | 8    |       |
-| modules/infraestructura | 24                 |                         |           |         |        |            |       | 9       | 76           |              |                  | 127          | 2             |               |                  | 172       |         | 4    |       |
+| modules/infraestructura | 24                 |                         |           |         |        |            |       | 9       | 78           |              |                  | 127          | 2             |               |                  | 173       |         | 4    |       |
 | workflows               | 4                  |                         |           |         |        |            |       | 4       | 11           |              |                  |              |               |               |                  | 25        |         |      |       |
-| app/api                 | 1                  |                         | 27        |         |        |            |       | 306     | 40           |              |                  | 3            | 16            |               | 4                | 93        |         |      |       |
-| app/ui                  | 3                  |                         |           |         |        | 6          | 64    | 7       | 6            |              |                  |              |               |               |                  | 57        |         | 14   |       |
-| components              | 10                 |                         |           |         |        |            | 159   | 3       | 60           |              |                  |              |               |               |                  | 411       |         | 94   |       |
-| hooks                   | 2                  |                         |           |         |        | 20         |       | 8       | 19           |              |                  |              |               |               |                  | 111       |         | 40   |       |
-| lib/api                 | 1                  |                         |           |         |        |            |       |         | 2            |              |                  | 2            | 4             |               |                  | 8         |         |      |       |
-| lib/business            | 6                  |                         |           |         |        | 1          |       | 3       |              |              |                  |              |               |               |                  | 15        |         | 4    |       |
+| app/api                 | 1                  |                         | 27        |         |        |            |       | 318     | 40           |              |                  | 3            | 16            |               | 4                | 93        |         |      |       |
+| app/ui                  | 3                  |                         |           |         |        | 6          | 64    | 7       | 7            |              |                  |              |               |               |                  | 57        |         | 14   |       |
+| components              | 13                 |                         |           |         |        |            | 161   | 3       | 60           |              |                  |              |               |               |                  | 420       |         | 95   |       |
+| hooks                   | 3                  |                         |           |         |        | 20         |       | 9       | 19           |              |                  |              |               |               |                  | 112       |         | 41   |       |
+| lib/api                 | 1                  |                         |           |         |        |            |       |         | 2            |              |                  | 2            | 4             |               |                  | 9         |         |      |       |
+| lib/business            | 7                  |                         |           |         |        | 1          |       | 3       |              |              |                  |              |               |               |                  | 15        |         | 4    |       |
 | lib/database            |                    |                         |           |         |        |            |       |         | 1            |              |                  |              |               |               |                  | 4         |         |      |       |
 | lib/identidad           |                    |                         |           |         |        |            |       |         |              |              |                  |              |               |               |                  | 5         |         |      |       |
 | lib/integrations        |                    |                         |           |         |        |            |       |         |              |              |                  |              |               |               |                  |           |         |      |       |
-| lib/otros               |                    |                         |           |         |        | 3          |       | 2       | 7            |              |                  | 3            |               |               |                  |           |         | 8    |       |
+| lib/otros               |                    |                         |           |         |        | 3          |       | 2       | 7            |              |                  | 3            | 1             |               |                  |           |         | 9    |       |
 | scripts                 |                    |                         |           |         |        |            |       |         |              |              |                  |              |               |               |                  |           |         |      |       |
 | raiz                    | 1                  |                         |           |         |        |            | 6     | 2       |              |              |                  |              | 2             |               |                  | 13        |         |      |       |

@@ -30,12 +30,14 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.restoreAllMocks();
-  global.IntersectionObserver = vi.fn().mockImplementation(() => ({
-    observe: vi.fn(),
-    unobserve: vi.fn(),
-    disconnect: vi.fn(),
-    takeRecords: vi.fn()
-  }));
+  global.IntersectionObserver = vi.fn().mockImplementation(function IntersectionObserverMock() {
+    return {
+      observe: vi.fn(),
+      unobserve: vi.fn(),
+      disconnect: vi.fn(),
+      takeRecords: vi.fn()
+    };
+  });
 });
 
 const catalog: PurchaseCatalogItem[] = [

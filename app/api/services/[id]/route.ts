@@ -1,11 +1,12 @@
 import { assertServiceMutationAllowed } from '@/lib/business/serviceAccess';
 import { NextResponse } from 'next/server';
-import { withPublicRoute, withRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { ServiceService } from '@/modules/operacion';
 import { sendNotificationToAll } from '@/lib/api/sseService';
 
-export const GET = withPublicRoute(
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+export const GET = withRoute<{ id: string }>(
+  { auth: true, access: 'authenticated' },
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const data = await ServiceService.getById(id);
     if (!data)
@@ -17,7 +18,7 @@ export const GET = withPublicRoute(
   }
 );
 
-export const PUT = withRoute(
+export const PUT = withRoute<{ id: string }>(
   { auth: true, access: 'authenticated', audit: true },
   async (request: Request, { params, user }) => {
     assertServiceMutationAllowed(user.role);
@@ -33,9 +34,9 @@ export const PUT = withRoute(
   }
 );
 
-export const PATCH = withRoute(
+export const PATCH = withRoute<{ id: string }>(
   { auth: true, access: 'authenticated', audit: true },
-  async (request: Request, { params, user }: { params: Promise<{ id: string }>; user: any }) => {
+  async (request: Request, { params, user }) => {
     assertServiceMutationAllowed(user.role);
     const id = (await params).id;
     const body = await request.json();
@@ -67,12 +68,15 @@ export const PATCH = withRoute(
   }
 );
 
-export const DELETE = withRoute({ auth: true, access: 'authenticated', audit: true }, async () => {
-  return NextResponse.json(
-    {
-      success: false,
-      message: 'La eliminacion fisica de servicios esta deshabilitada. Use el flujo de anulacion.'
-    },
-    { status: 409 }
-  );
-});
+export const DELETE = withRoute<{ id: string }>(
+  { auth: true, access: 'authenticated', audit: true },
+  async () => {
+    return NextResponse.json(
+      {
+        success: false,
+        message: 'La eliminacion fisica de servicios esta deshabilitada. Use el flujo de anulacion.'
+      },
+      { status: 409 }
+    );
+  }
+);

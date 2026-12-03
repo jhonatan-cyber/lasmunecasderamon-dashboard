@@ -17,8 +17,13 @@ const productHarness = vi.hoisted(() => ({
   obtenerPresentacion: vi.fn().mockResolvedValue(null),
   listarPresentaciones: vi.fn().mockResolvedValue([]),
   listarPresentacionesPorProductos: vi.fn().mockResolvedValue({}),
+  listarProductos: vi.fn().mockResolvedValue([]),
+  buscarProductos: vi.fn().mockResolvedValue([]),
+  eliminarProducto: vi.fn().mockResolvedValue(undefined),
+  reordenarProductos: vi.fn().mockResolvedValue(undefined),
   listarUnidades: vi.fn().mockResolvedValue({ total: 0, unidades: [] }),
   registrarUnidades: vi.fn().mockResolvedValue([]),
+  eliminarUnidades: vi.fn().mockResolvedValue(1),
   cambiarEstadoUnidades: vi.fn().mockResolvedValue(4),
   esEstadoUnidadValido: (v: unknown) => v === 'almacen' || v === 'inactivo',
   listarStockBar: vi.fn().mockResolvedValue([]),
@@ -60,6 +65,19 @@ import {
   actualizarPresentacion,
   buscarPresentacionPorCodigo,
   cambiarEstadoUnidades,
+  crearPresentacion,
+  eliminarUnidades,
+  actualizarFotoPresentacion,
+  listarPresentacionesPorProductos,
+  listarProductos,
+  buscarProductos,
+  eliminarProducto,
+  reordenarProductos,
+  listarUnidades,
+  listarStockBar,
+  listarParaVenta,
+  listarMovimientosRecientes,
+  obtenerPresentacion,
   listarPresentaciones,
   rechazarTransferencia,
   registrarUnidades,
@@ -167,6 +185,37 @@ describe('ProductService.createProduct', () => {
         foto: null,
         cantidad: 2
       }
+    ]);
+  });
+
+  it('parsea presentaciones serializadas, prioriza fotos subidas y conserva datos de lote', async () => {
+    vi.mocked(obtenerProductoPorCodigoONombre).mockResolvedValue(null);
+    vi.mocked(crearProducto).mockResolvedValue({ id: 'new-1' } as any);
+
+    await ProductService.createProduct({
+      ...validProduct,
+      presentaciones: JSON.stringify([
+        {
+          nombre: ' 750 ml ',
+          codigo_barras: ' 7801111111111 ',
+          fecha_elaboracion: '2026-01-01',
+          duracion_meses: '12',
+          foto: 'original.jpg'
+        }
+      ]),
+      presentacion_fotos: ['subida.jpg']
+    } as any);
+
+    expect(crearProducto).toHaveBeenCalledWith(expect.anything(), 'default.png', [
+      expect.objectContaining({
+        nombre: '750 ml',
+        codigo_barras: '7801111111111',
+        cantidad: 0,
+        precio_compra: 0,
+        foto: 'subida.jpg',
+        fecha_elaboracion: '2026-01-01',
+        duracion_meses: 12
+      })
     ]);
   });
 
@@ -635,5 +684,224 @@ describe('ProductService.updateProduct', () => {
     await ProductService.updateProduct('prod-1', { name: 'Nuevo nombre' }, 'nueva.jpg');
 
     expect(actualizarProducto).toHaveBeenCalledWith('prod-1', expect.anything(), 'nueva.jpg', []);
+  });
+});
+
+describe('ProductService presentations and stock', () => {
+  it('creates a presentation from an object or JSON and rejects missing products or invalid payloads', async () => {
+    vi.mocked(obtenerProductoPorId)
+      .mockResolvedValueOnce({ id: 'prod-1' } as any)
+      .mockResolvedValueOnce(null);
+    vi.mocked(buscarPresentacionPorCodigo).mockResolvedValue(null);
+    const presentation = {
+      nombre: ' 750 ml ',
+      codigo_barras: ' 7801234567890 ',
+      precio_compra: '1200',
+      fecha_elaboracion: '2026-02-01',
+      duracion_meses: '6',
+      foto: 'presentacion.jpg'
+    };
+
+    await ProductService.addPresentation('prod-1', JSON.stringify(presentation));
+
+    expect(crearPresentacion).toHaveBeenCalledWith(
+      expect.objectContaining({
+        producto_id: 'prod-1',
+        nombre: '750 ml',
+        codigo_barras: '7801234567890',
+        precio_compra: 1200,
+        foto: 'presentacion.jpg',
+        fecha_elaboracion: '2026-02-01',
+        duracion_meses: 6,
+        fecha_vencimiento: null
+      })
+    );
+
+    await expect(ProductService.addPresentation('missing', { nombre: '750 ml' })).rejects.toThrow(
+      'no encontrado'
+    );
+    await expect(ProductService.addPresentation('prod-1', { nombre: ' ' })).rejects.toThrow(
+      'Presentación inválida'
+    );
+  });
+
+  it('rejects empty or invalid presentation updates and invalid lot chronology', async () => {
+    await expect(ProductService.updatePresentation('pres-1', {})).rejects.toThrow(
+      'Nada que actualizar'
+    );
+    await expect(
+      ProductService.updatePresentation('pres-1', { fecha_elaboracion: '01-02-2026' })
+    ).rejects.toThrow('Presentación inválida');
+
+    await expect(
+      ProductService.updatePresentation('pres-1', {
+        fecha_elaboracion: '2026-03-01',
+        fecha_vencimiento: '2026-02-01'
+      })
+    ).rejects.toThrow('no puede ser anterior');
+    expect(actualizarPresentacion).not.toHaveBeenCalled();
+  });
+
+  it('validates stock limits and updates optional lot and bottle fields', async () => {
+    productHarness.esPresentacionSimple.mockResolvedValue(true);
+    vi.mocked(obtenerPresentacion).mockResolvedValue({
+      stock_minimo: 2,
+      stock_maximo: 20,
+      fecha_elaboracion: '2026-01-01',
+      duracion_meses: 12,
+      fecha_vencimiento: null
+    } as any);
+
+    await ProductService.updatePresentation('pres-1', {
+      stock_minimo: 4,
+      stock_maximo: 24,
+      opciones_venta: [{ tipo: 'botella', precio: 25000, comision: 1000 }],
+      ml_botella: '',
+      fecha_elaboracion: '',
+      duracion_meses: '',
+      fecha_vencimiento: ''
+    });
+
+    expect(actualizarPresentacion).toHaveBeenCalledWith('pres-1', {
+      stock_minimo: 4,
+      stock_maximo: 24,
+      opciones_venta: [{ tipo: 'botella', precio: 25000, comision: 1000 }],
+      ml_botella: null,
+      fecha_elaboracion: null,
+      duracion_meses: null,
+      fecha_vencimiento: null
+    });
+
+    await expect(
+      ProductService.updatePresentation('pres-1', { stock_minimo: 30, stock_maximo: 10 })
+    ).rejects.toThrow();
+  });
+
+  it('rejects an invalid presentation image and updates a valid image', async () => {
+    await expect(ProductService.updatePresentationFoto('pres-1', '')).rejects.toThrow(
+      'Foto es requerida'
+    );
+    await ProductService.updatePresentationFoto('pres-1', 'foto.jpg');
+    expect(actualizarFotoPresentacion).toHaveBeenCalledWith('pres-1', 'foto.jpg');
+  });
+
+  it('deletes selected units only for an existing product and normalizes ids', async () => {
+    vi.mocked(obtenerProductoPorId).mockResolvedValue({ id: 'prod-1' } as any);
+
+    await expect(ProductService.deleteUnits('prod-1', ['u-1', '', 3])).resolves.toBe(1);
+    expect(eliminarUnidades).toHaveBeenCalledWith('prod-1', ['u-1', '3']);
+    await expect(ProductService.deleteUnits('prod-1', null)).rejects.toThrow('entre 1 y 1000');
+
+    vi.mocked(obtenerProductoPorId).mockResolvedValue(null);
+    await expect(ProductService.deleteUnits('missing', ['u-1'])).rejects.toThrow('no encontrado');
+  });
+});
+
+describe('ProductService saved bar options', () => {
+  const presentationWithStock = {
+    id: 'pres-1',
+    producto_id: 'prod-1',
+    activa: true,
+    nombre: '750 ml',
+    codigo_barras: null,
+    precio_compra: 8000,
+    precio_venta: 0,
+    comision: 0,
+    foto: null,
+    stock: 5
+  };
+
+  it('reuses valid saved options or the configured bottle price when manual values are absent', async () => {
+    vi.mocked(obtenerProductoPorId).mockResolvedValue({ id: 'prod-1' } as any);
+    vi.mocked(listarPresentaciones).mockResolvedValue([
+      {
+        ...presentationWithStock,
+        opciones_venta: [{ tipo: 'botella', precio: '20000', comision: '1500' }]
+      }
+    ] as any);
+
+    await ProductService.traspasarAlBar('prod-1', 'pres-1', 1, undefined, undefined);
+    expect(traspasarAlBar).toHaveBeenCalledWith(
+      expect.objectContaining({
+        precio_venta: 20000,
+        comision: 1500,
+        opciones_venta: [{ tipo: 'botella', precio: 20000, comision: 1500 }],
+        usuario_id: null
+      })
+    );
+
+    vi.mocked(listarPresentaciones).mockResolvedValue([
+      { ...presentationWithStock, precio_venta: 8000, opciones_venta: [] }
+    ]);
+    await ProductService.traspasarAlBar('prod-1', 'pres-1', 1, undefined, undefined);
+    expect(traspasarAlBar).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        precio_venta: 8000,
+        comision: 0,
+        opciones_venta: [{ tipo: 'botella', precio: 8000, comision: 0 }]
+      })
+    );
+  });
+
+  it('rejects missing saved prices, invalid saved options, and non-numeric commissions', async () => {
+    vi.mocked(obtenerProductoPorId).mockResolvedValue({ id: 'prod-1' } as any);
+    vi.mocked(listarPresentaciones).mockResolvedValue([
+      { ...presentationWithStock, precio_venta: 0, opciones_venta: [] }
+    ]);
+    await expect(
+      ProductService.traspasarAlBar('prod-1', 'pres-1', 1, undefined, undefined)
+    ).rejects.toThrow('precio configurado');
+
+    vi.mocked(listarPresentaciones).mockResolvedValue([
+      {
+        ...presentationWithStock,
+        precio_venta: 0,
+        opciones_venta: [{ tipo: 'botella', precio: -1, comision: 0 }]
+      }
+    ] as any);
+    await expect(
+      ProductService.traspasarAlBar('prod-1', 'pres-1', 1, undefined, undefined)
+    ).rejects.toThrow('precio configurado');
+
+    vi.mocked(listarPresentaciones).mockResolvedValue([presentationWithStock]);
+    await expect(
+      ProductService.traspasarAlBar('prod-1', 'pres-1', 1, 1000, 'not-a-number')
+    ).rejects.toThrow('Comisión');
+  });
+});
+
+describe('ProductService remaining public methods', () => {
+  it('reorders products, lists units, categories and stock, and clamps movement limits', async () => {
+    await ProductService.reorder([{ id: 'p1', orden: 3 }]);
+    expect(reordenarProductos).toHaveBeenCalledWith([{ id: 'p1', display_order: 3 }]);
+
+    await ProductService.listUnits('p1', 'pres-1');
+    expect(listarUnidades).toHaveBeenCalledWith('p1', 1000, undefined, 'pres-1');
+    await ProductService.listBarStock('p1', true);
+    await ProductService.listForSale({ solo_cover: true });
+    await ProductService.listPresentationsMap(['p1', 'p2']);
+
+    await ProductService.listMovimientosRecientes(5.8);
+    await ProductService.listMovimientosRecientes(800);
+    await ProductService.listMovimientosRecientes(Number.NaN);
+    expect(listarMovimientosRecientes).toHaveBeenNthCalledWith(1, 5);
+    expect(listarMovimientosRecientes).toHaveBeenNthCalledWith(2, 500);
+    expect(listarMovimientosRecientes).toHaveBeenNthCalledWith(3, 100);
+  });
+
+  it('normalizes champagne tiers and validates required ids and ranges', async () => {
+    await expect(ProductService.getChampagneTiers('')).rejects.toThrow('ID de producto');
+    await expect(ProductService.saveChampagneTiers('', [])).rejects.toThrow('ID de producto');
+    await expect(ProductService.saveChampagneTiers('p1', [])).rejects.toThrow('Tramos inválidos');
+    await expect(
+      ProductService.saveChampagneTiers('p1', [{ anfitrionas: 21, precio: -1, comision: -1 }])
+    ).rejects.toThrow('Tramos inválidos');
+
+    await expect(
+      ProductService.saveChampagneTiers('p1', '[{"anfitrionas":"2","precio":"","comision":null}]')
+    ).resolves.toEqual([{ anfitrionas: 2, precio: 0, comision: 0 }]);
+    expect(guardarNivelesChampagne).toHaveBeenCalledWith('p1', [
+      { anfitrionas: 2, precio: 0, comision: 0 }
+    ]);
   });
 });

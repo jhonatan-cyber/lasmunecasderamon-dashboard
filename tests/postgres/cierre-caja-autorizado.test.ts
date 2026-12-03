@@ -651,6 +651,7 @@ describe('el detalle de caja que se envía al administrador', () => {
       // Es la misma llamada que hace la página pública del link al abrirla.
       const solicitud = await CashRegisterRepository.getSolicitudCierreByToken(token);
       expect(solicitud).not.toBeNull();
+      if (!solicitud) throw new Error('La solicitud de cierre no debería ser nula');
 
       // Movimiento del turno: lo que la caja produjo.
       expect(Number(solicitud.venta)).toBe(78000);

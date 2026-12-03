@@ -4,6 +4,9 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { TransferModal, type BarStockItem } from '@/components/bar/TransferModal';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/hooks/shared/useConfigValue', () => ({
+  useConfigValue: (_category: string, _key: string, defaultValue: unknown) => defaultValue
+}));
 
 const item: BarStockItem = {
   id: 'pres-1',

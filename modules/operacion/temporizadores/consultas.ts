@@ -8,12 +8,25 @@ import { actualizarDisponibilidad } from '@/modules/identidad';
 import { liberarHabitacionPorAnulacion } from '../facturacion/servicio';
 import { resolverTransaccion } from '@/lib/transaction/infrastructure';
 
+/** Fila cruda de los tres orígenes de temporizador (servicio, venta, cuenta). */
+type TemporizadorActivoFila = {
+  id: string;
+  tipoTransaccion: string;
+  servicioId?: string | null;
+  startTime: string | Date;
+  estado: number;
+  pausedAt: string | Date | null;
+  duration?: number | string | null;
+  es_temporal?: number | string | null;
+  servicio_original_id?: string | null;
+};
+
 export class TimerRepository {
   static async getActive() {
     const now = new Date();
 
     const [activeServices, activeVentas, activeCuentas] = await Promise.all([
-      query(
+      query<TemporizadorActivoFila[]>(
         `
         SELECT s.id_servicio as id, s.codigo, s.id_servicio AS "servicioId", h.nombre AS "roomName",
                s.tiempo as duration, (s.fecha_crea AT TIME ZONE 'America/Santiago') AS "startTime", s.estado, (s.paused_at AT TIME ZONE 'America/Santiago') AS "pausedAt",
@@ -39,7 +52,7 @@ export class TimerRepository {
       `,
         [now.toISOString()]
       ),
-      query(
+      query<TemporizadorActivoFila[]>(
         `
         SELECT v.id_venta as id, v.codigo, v.id_venta AS "servicioId", h.nombre AS "roomName",
                v.tiempo as duration, (v.fecha_crea AT TIME ZONE 'America/Santiago') AS "startTime", v.estado, (v.paused_at AT TIME ZONE 'America/Santiago') AS "pausedAt",
@@ -61,7 +74,7 @@ export class TimerRepository {
       `,
         [now.toISOString()]
       ),
-      query(
+      query<TemporizadorActivoFila[]>(
         `
         SELECT c.id_cuenta as id, c.codigo, c.id_cuenta AS "servicioId", COALESCE(h.nombre, 'Sin habitacion') AS "roomName",
                COALESCE(c.tiempo_actual, c.tiempo) as duration, (COALESCE(c.tiempo_inicio_actual, c.fecha_crea) AT TIME ZONE 'America/Santiago') AS "startTime", c.estado, NULL AS "pausedAt",
@@ -80,7 +93,7 @@ export class TimerRepository {
       )
     ]);
 
-    const formatItem = (item: any) => {
+    const formatItem = (item: TemporizadorActivoFila) => {
       const startTime = parseBusinessDate(item.startTime);
       const isPaused = item.estado === 3;
       const pausedAt = item.pausedAt ? parseBusinessDate(item.pausedAt) : null;
@@ -108,9 +121,9 @@ export class TimerRepository {
     };
 
     return [
-      ...(activeServices as any[]).map(formatItem),
-      ...(activeVentas as any[]).map(formatItem),
-      ...(activeCuentas as any[]).map(formatItem)
+      ...activeServices.map(formatItem),
+      ...activeVentas.map(formatItem),
+      ...activeCuentas.map(formatItem)
     ];
   }
 

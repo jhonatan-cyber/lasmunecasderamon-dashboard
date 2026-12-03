@@ -11,6 +11,8 @@
  * endpoint— y §5 sólo le permite importar `contracts.ts`. Por eso este archivo
  * reexporta las piezas públicas del registro.
  */
+export const CLAVE_MOSTRAR_MENU_SERVICIOS = 'mostrar_menu_servicios' as const;
+
 export {
   CLAVES_CONFIG,
   CLAVES_CON_CACHE,

@@ -1,54 +1,18 @@
 {
   "resumen": {
-    "commit": "93a67d6c237d9b78488344f47c5903e993485486",
-    "generado": "2026-11-28T19:30:07.416Z",
-    "archivos": 2387,
-    "rutas": 251,
+    "commit": "9f56945b7fc1c3b6babb6a773eb4b02e6fb46855",
+    "generado": "2026-12-03T06:50:44.515Z",
+    "archivos": 2409,
+    "rutas": 250,
     "sqlFueraDeRepositorio": 0,
     "tablasConEscritoresMultiples": 0,
     "ciclos": 0,
     "procesosPeriodicos": 21,
     "caches": 32,
     "rutasApiConSqlDirecto": 0,
-    "rutasSinWrapper": 27
+    "rutasSinWrapper": 19
   },
   "rutas": [
-    {
-      "ruta": "/api/sync/v1/ack",
-      "archivo": "app/api/sync/v1/ack/route.ts",
-      "metodos": ["POST"],
-      "nivel": "SIN_WRAPPER",
-      "audit": false,
-      "moduloDominio": null,
-      "usaDriver": false
-    },
-    {
-      "ruta": "/api/sync/v1/events",
-      "archivo": "app/api/sync/v1/events/route.ts",
-      "metodos": ["POST"],
-      "nivel": "SIN_WRAPPER",
-      "audit": false,
-      "moduloDominio": null,
-      "usaDriver": false
-    },
-    {
-      "ruta": "/api/sync/v1/outbox",
-      "archivo": "app/api/sync/v1/outbox/route.ts",
-      "metodos": ["POST"],
-      "nivel": "SIN_WRAPPER",
-      "audit": false,
-      "moduloDominio": null,
-      "usaDriver": false
-    },
-    {
-      "ruta": "/api/sync/v1/relay",
-      "archivo": "app/api/sync/v1/relay/route.ts",
-      "metodos": ["POST"],
-      "nivel": "SIN_WRAPPER",
-      "audit": false,
-      "moduloDominio": null,
-      "usaDriver": false
-    },
     {
       "ruta": "/api/accounts/:id/charge-with-sale",
       "archivo": "app/api/accounts/[id]/charge-with-sale/route.ts",
@@ -71,8 +35,8 @@
       "ruta": "/api/accounts/:id",
       "archivo": "app/api/accounts/[id]/route.ts",
       "metodos": [],
-      "nivel": "publico",
-      "audit": true,
+      "nivel": "accounts.read",
+      "audit": false,
       "moduloDominio": null,
       "usaDriver": false
     },
@@ -88,8 +52,8 @@
     {
       "ruta": "/api/accounts/cancellation-request",
       "archivo": "app/api/accounts/cancellation-request/route.ts",
-      "metodos": ["GET"],
-      "nivel": "SIN_WRAPPER",
+      "metodos": [],
+      "nivel": "publico",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -106,8 +70,8 @@
     {
       "ruta": "/api/accounts/process-cancellation",
       "archivo": "app/api/accounts/process-cancellation/route.ts",
-      "metodos": ["POST"],
-      "nivel": "SIN_WRAPPER",
+      "metodos": [],
+      "nivel": "publico",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -116,8 +80,8 @@
       "ruta": "/api/accounts",
       "archivo": "app/api/accounts/route.ts",
       "metodos": [],
-      "nivel": "publico",
-      "audit": true,
+      "nivel": "accounts.read",
+      "audit": false,
       "moduloDominio": null,
       "usaDriver": false
     },
@@ -206,7 +170,7 @@
       "ruta": "/api/attendance/:id/detail",
       "archivo": "app/api/attendance/[id]/detail/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "attendance.read",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -260,8 +224,8 @@
       "ruta": "/api/attendance",
       "archivo": "app/api/attendance/route.ts",
       "metodos": [],
-      "nivel": "publico",
-      "audit": true,
+      "nivel": "attendance.read",
+      "audit": false,
       "moduloDominio": null,
       "usaDriver": false
     },
@@ -269,7 +233,7 @@
       "ruta": "/api/attendance/stats",
       "archivo": "app/api/attendance/stats/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "attendance.read",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -278,7 +242,7 @@
       "ruta": "/api/attendance/today",
       "archivo": "app/api/attendance/today/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "attendance.read",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -296,7 +260,7 @@
       "ruta": "/api/audit-logs",
       "archivo": "app/api/audit-logs/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "settings.read",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -431,7 +395,7 @@
       "ruta": "/api/bar/movements",
       "archivo": "app/api/bar/movements/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "products.read",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -449,7 +413,7 @@
       "ruta": "/api/bar",
       "archivo": "app/api/bar/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "products.write",
       "audit": true,
       "moduloDominio": null,
       "usaDriver": false
@@ -458,7 +422,7 @@
       "ruta": "/api/bar/shots",
       "archivo": "app/api/bar/shots/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "products.read",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -584,7 +548,7 @@
       "ruta": "/api/calendar/data",
       "archivo": "app/api/calendar/data/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "authenticated",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -593,7 +557,7 @@
       "ruta": "/api/calendar",
       "archivo": "app/api/calendar/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "authenticated",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -647,8 +611,8 @@
       "ruta": "/api/cashregister/:id",
       "archivo": "app/api/cashregister/[id]/route.ts",
       "metodos": [],
-      "nivel": "publico",
-      "audit": true,
+      "nivel": "finances.read",
+      "audit": false,
       "moduloDominio": null,
       "usaDriver": false
     },
@@ -728,7 +692,7 @@
       "ruta": "/api/cashregister/status",
       "archivo": "app/api/cashregister/status/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "finances.read",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -764,8 +728,8 @@
       "ruta": "/api/categories",
       "archivo": "app/api/categories/route.ts",
       "metodos": [],
-      "nivel": "publico",
-      "audit": true,
+      "nivel": "categories.read",
+      "audit": false,
       "moduloDominio": null,
       "usaDriver": false
     },
@@ -782,8 +746,8 @@
       "ruta": "/api/clients/:id",
       "archivo": "app/api/clients/[id]/route.ts",
       "metodos": [],
-      "nivel": "publico",
-      "audit": true,
+      "nivel": "clients.read",
+      "audit": false,
       "moduloDominio": null,
       "usaDriver": false
     },
@@ -791,7 +755,7 @@
       "ruta": "/api/clients/history",
       "archivo": "app/api/clients/history/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "clients.read",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -845,8 +809,8 @@
       "ruta": "/api/clients",
       "archivo": "app/api/clients/route.ts",
       "metodos": [],
-      "nivel": "publico",
-      "audit": true,
+      "nivel": "clients.read",
+      "audit": false,
       "moduloDominio": null,
       "usaDriver": false
     },
@@ -863,7 +827,7 @@
       "ruta": "/api/commissions/:id/details",
       "archivo": "app/api/commissions/[id]/details/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "commissions.read",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -881,8 +845,8 @@
       "ruta": "/api/commissions",
       "archivo": "app/api/commissions/route.ts",
       "metodos": [],
-      "nivel": "publico",
-      "audit": true,
+      "nivel": "commissions.read",
+      "audit": false,
       "moduloDominio": null,
       "usaDriver": false
     },
@@ -908,7 +872,7 @@
       "ruta": "/api/cron/check-timers",
       "archivo": "app/api/cron/check-timers/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "authenticated",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -971,7 +935,7 @@
       "ruta": "/api/gratifications/:id",
       "archivo": "app/api/gratifications/[id]/route.ts",
       "metodos": [],
-      "nivel": "gratificaciones.delete",
+      "nivel": "gratificaciones.edit",
       "audit": true,
       "moduloDominio": null,
       "usaDriver": false
@@ -979,8 +943,8 @@
     {
       "ruta": "/api/gratifications/approve",
       "archivo": "app/api/gratifications/approve/route.ts",
-      "metodos": ["PUT"],
-      "nivel": "SIN_WRAPPER",
+      "metodos": [],
+      "nivel": "publico",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -997,8 +961,8 @@
     {
       "ruta": "/api/gratifications/request-details",
       "archivo": "app/api/gratifications/request-details/route.ts",
-      "metodos": ["GET"],
-      "nivel": "SIN_WRAPPER",
+      "metodos": [],
+      "nivel": "publico",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -1043,7 +1007,7 @@
       "ruta": "/api/hostesses/available",
       "archivo": "app/api/hostesses/available/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "authenticated",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -1052,7 +1016,7 @@
       "ruta": "/api/hostesses",
       "archivo": "app/api/hostesses/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "authenticated",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -1259,7 +1223,7 @@
       "ruta": "/api/orders/detail",
       "archivo": "app/api/orders/detail/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "orders.read",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -1268,8 +1232,8 @@
       "ruta": "/api/orders",
       "archivo": "app/api/orders/route.ts",
       "metodos": [],
-      "nivel": "publico",
-      "audit": true,
+      "nivel": "orders.read",
+      "audit": false,
       "moduloDominio": null,
       "usaDriver": false
     },
@@ -1349,7 +1313,7 @@
       "ruta": "/api/permissions",
       "archivo": "app/api/permissions/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "settings.write",
       "audit": true,
       "moduloDominio": null,
       "usaDriver": false
@@ -1385,8 +1349,8 @@
       "ruta": "/api/products/:id/tiers",
       "archivo": "app/api/products/[id]/tiers/route.ts",
       "metodos": [],
-      "nivel": "publico",
-      "audit": true,
+      "nivel": "products.read",
+      "audit": false,
       "moduloDominio": null,
       "usaDriver": false
     },
@@ -1403,7 +1367,7 @@
       "ruta": "/api/products/for-sale",
       "archivo": "app/api/products/for-sale/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "products.read",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -1430,8 +1394,8 @@
       "ruta": "/api/products",
       "archivo": "app/api/products/route.ts",
       "metodos": [],
-      "nivel": "publico",
-      "audit": true,
+      "nivel": "products.read",
+      "audit": false,
       "moduloDominio": null,
       "usaDriver": false
     },
@@ -1619,8 +1583,8 @@
       "ruta": "/api/rooms/:id",
       "archivo": "app/api/rooms/[id]/route.ts",
       "metodos": [],
-      "nivel": "publico",
-      "audit": true,
+      "nivel": "rooms.read",
+      "audit": false,
       "moduloDominio": null,
       "usaDriver": false
     },
@@ -1637,7 +1601,7 @@
       "ruta": "/api/rooms",
       "archivo": "app/api/rooms/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "rooms.write",
       "audit": true,
       "moduloDominio": null,
       "usaDriver": false
@@ -1655,16 +1619,16 @@
       "ruta": "/api/sales/:id",
       "archivo": "app/api/sales/[id]/route.ts",
       "metodos": [],
-      "nivel": "publico",
-      "audit": true,
+      "nivel": "sales.read",
+      "audit": false,
       "moduloDominio": null,
       "usaDriver": false
     },
     {
       "ruta": "/api/sales/cancellation-request",
       "archivo": "app/api/sales/cancellation-request/route.ts",
-      "metodos": ["GET"],
-      "nivel": "SIN_WRAPPER",
+      "metodos": [],
+      "nivel": "publico",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -1681,8 +1645,8 @@
     {
       "ruta": "/api/sales/process-cancellation",
       "archivo": "app/api/sales/process-cancellation/route.ts",
-      "metodos": ["POST"],
-      "nivel": "SIN_WRAPPER",
+      "metodos": [],
+      "nivel": "publico",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -1691,7 +1655,7 @@
       "ruta": "/api/sales",
       "archivo": "app/api/sales/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "sales.read",
       "audit": true,
       "moduloDominio": null,
       "usaDriver": false
@@ -1700,7 +1664,7 @@
       "ruta": "/api/sales/stats",
       "archivo": "app/api/sales/stats/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "sales.read",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -1727,7 +1691,7 @@
       "ruta": "/api/service-requests/pending-count",
       "archivo": "app/api/service-requests/pending-count/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "authenticated",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -1736,7 +1700,7 @@
       "ruta": "/api/service-requests",
       "archivo": "app/api/service-requests/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "orders.write",
       "audit": true,
       "moduloDominio": null,
       "usaDriver": false
@@ -1754,7 +1718,7 @@
       "ruta": "/api/services/:id",
       "archivo": "app/api/services/[id]/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "authenticated",
       "audit": true,
       "moduloDominio": null,
       "usaDriver": false
@@ -1763,7 +1727,7 @@
       "ruta": "/api/services/by-dates",
       "archivo": "app/api/services/by-dates/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "authenticated",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -1789,8 +1753,8 @@
     {
       "ruta": "/api/services/process-cancellation",
       "archivo": "app/api/services/process-cancellation/route.ts",
-      "metodos": ["POST"],
-      "nivel": "SIN_WRAPPER",
+      "metodos": [],
+      "nivel": "publico",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -1799,7 +1763,7 @@
       "ruta": "/api/services",
       "archivo": "app/api/services/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "authenticated",
       "audit": true,
       "moduloDominio": null,
       "usaDriver": false
@@ -1853,7 +1817,7 @@
       "ruta": "/api/settings/database-clean",
       "archivo": "app/api/settings/database-clean/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "settings.write",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -1913,10 +1877,37 @@
       "usaDriver": false
     },
     {
-      "ruta": "/api/test-auth",
-      "archivo": "app/api/test-auth/route.ts",
-      "metodos": [],
-      "nivel": "publico",
+      "ruta": "/api/sync/v1/ack",
+      "archivo": "app/api/sync/v1/ack/route.ts",
+      "metodos": ["POST"],
+      "nivel": "SIN_WRAPPER",
+      "audit": false,
+      "moduloDominio": null,
+      "usaDriver": false
+    },
+    {
+      "ruta": "/api/sync/v1/events",
+      "archivo": "app/api/sync/v1/events/route.ts",
+      "metodos": ["POST"],
+      "nivel": "SIN_WRAPPER",
+      "audit": false,
+      "moduloDominio": null,
+      "usaDriver": false
+    },
+    {
+      "ruta": "/api/sync/v1/outbox",
+      "archivo": "app/api/sync/v1/outbox/route.ts",
+      "metodos": ["POST"],
+      "nivel": "SIN_WRAPPER",
+      "audit": false,
+      "moduloDominio": null,
+      "usaDriver": false
+    },
+    {
+      "ruta": "/api/sync/v1/relay",
+      "archivo": "app/api/sync/v1/relay/route.ts",
+      "metodos": ["POST"],
+      "nivel": "SIN_WRAPPER",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -1951,8 +1942,8 @@
     {
       "ruta": "/api/tickets/cancellation-request",
       "archivo": "app/api/tickets/cancellation-request/route.ts",
-      "metodos": ["GET"],
-      "nivel": "SIN_WRAPPER",
+      "metodos": [],
+      "nivel": "authenticated",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -2060,7 +2051,7 @@
       "ruta": "/api/tips/:id",
       "archivo": "app/api/tips/[id]/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "tips.read",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -2168,7 +2159,7 @@
       "ruta": "/api/users/:id/permissions",
       "archivo": "app/api/users/[id]/permissions/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "authenticated",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -2231,7 +2222,7 @@
       "ruta": "/api/waiters",
       "archivo": "app/api/waiters/route.ts",
       "metodos": [],
-      "nivel": "publico",
+      "nivel": "authenticated",
       "audit": false,
       "moduloDominio": null,
       "usaDriver": false
@@ -2276,11 +2267,6 @@
   "sqlFueraDeRepositorio": [],
   "escriturasCruzadas": [],
   "transacciones": [
-    {
-      "archivo": "modules/sincronizacion/persistencia/repositorio.ts",
-      "capa": "modules/infraestructura",
-      "modulo": "sincronizacion"
-    },
     {
       "archivo": "app/api/hostesses/[id]/release/route.ts",
       "capa": "app/api",
@@ -2330,6 +2316,11 @@
       "archivo": "modules/colaciones/repositorio.ts",
       "capa": "modules/infraestructura",
       "modulo": "colaciones"
+    },
+    {
+      "archivo": "modules/configuracion/claves/repositorio.ts",
+      "capa": "modules/infraestructura",
+      "modulo": "configuracion"
     },
     {
       "archivo": "modules/entradas/repositorio.ts",
@@ -2532,6 +2523,11 @@
       "modulo": "personal"
     },
     {
+      "archivo": "modules/sincronizacion/persistencia/repositorio.ts",
+      "capa": "modules/infraestructura",
+      "modulo": "sincronizacion"
+    },
+    {
       "archivo": "workflows/anulaciones-entrada.ts",
       "capa": "workflows",
       "modulo": null
@@ -2677,7 +2673,7 @@
     },
     {
       "archivo": "lib/api/sseService.ts",
-      "linea": 88,
+      "linea": 92,
       "tipo": "setInterval",
       "texto": "this.heartbeatInterval = setInterval(() => {"
     },
@@ -2730,12 +2726,12 @@
   "caches": [
     {
       "archivo": "lib/api/sseBus.ts",
-      "linea": 112,
+      "linea": 124,
       "texto": "publisher = new Redis(process.env.REDIS_URL!, options);"
     },
     {
       "archivo": "lib/api/sseBus.ts",
-      "linea": 113,
+      "linea": 125,
       "texto": "subscriber = new Redis(process.env.REDIS_URL!, options);"
     },
     {
@@ -2891,48 +2887,6 @@
   ],
   "ciclos": [],
   "matriz": {
-    "app/api": {
-      "modules/aplicacion": 4,
-      "lib/otros": 97,
-      "workflows": 28,
-      "lib/api": 306,
-      "lib/identidad": 17,
-      "lib/business": 40,
-      "lib/database": 3,
-      "lib/integrations": 4
-    },
-    "lib/business": {
-      "lib/api": 3,
-      "lib/otros": 15,
-      "modules/aplicacion": 6,
-      "raiz": 4,
-      "components": 1
-    },
-    "modules/aplicacion": {
-      "lib/database": 24,
-      "modules/infraestructura": 22,
-      "lib/otros": 108,
-      "lib/business": 47,
-      "lib/api": 11,
-      "lib/identidad": 3,
-      "raiz": 8
-    },
-    "modules/infraestructura": {
-      "lib/database": 128,
-      "lib/otros": 173,
-      "lib/business": 78,
-      "modules/aplicacion": 24,
-      "lib/api": 9,
-      "lib/identidad": 2,
-      "raiz": 4
-    },
-    "scripts": {},
-    "workflows": {
-      "modules/aplicacion": 5,
-      "lib/otros": 25,
-      "lib/business": 11,
-      "lib/api": 4
-    },
     "app/ui": {
       "hooks": 64,
       "lib/otros": 57,
@@ -2940,15 +2894,25 @@
       "components": 6,
       "modules/aplicacion": 3,
       "raiz": 14,
-      "lib/business": 6
+      "lib/business": 7
+    },
+    "app/api": {
+      "lib/api": 318,
+      "workflows": 28,
+      "lib/otros": 97,
+      "lib/identidad": 17,
+      "lib/business": 40,
+      "modules/aplicacion": 4,
+      "lib/database": 3,
+      "lib/integrations": 4
     },
     "components": {
-      "hooks": 158,
-      "lib/otros": 418,
+      "hooks": 161,
+      "lib/otros": 420,
       "raiz": 95,
       "lib/business": 60,
       "lib/api": 3,
-      "modules/aplicacion": 10
+      "modules/aplicacion": 13
     },
     "raiz": {
       "hooks": 6,
@@ -2959,11 +2923,11 @@
     },
     "hooks": {
       "raiz": 41,
-      "lib/otros": 111,
+      "lib/otros": 112,
       "lib/api": 9,
       "components": 20,
       "lib/business": 19,
-      "modules/aplicacion": 2
+      "modules/aplicacion": 3
     },
     "lib/api": {
       "lib/otros": 9,
@@ -2975,18 +2939,51 @@
     "lib/identidad": {
       "lib/otros": 5
     },
+    "lib/business": {
+      "lib/api": 3,
+      "lib/otros": 15,
+      "modules/aplicacion": 7,
+      "raiz": 4,
+      "components": 1
+    },
     "lib/otros": {
       "lib/database": 3,
       "lib/api": 2,
       "lib/business": 7,
       "raiz": 9,
-      "components": 3
+      "components": 3,
+      "lib/identidad": 1
     },
     "lib/database": {
       "lib/otros": 4,
       "lib/business": 1
     },
-    "lib/integrations": {}
+    "lib/integrations": {},
+    "modules/infraestructura": {
+      "lib/database": 129,
+      "lib/otros": 173,
+      "lib/business": 78,
+      "modules/aplicacion": 24,
+      "lib/api": 9,
+      "lib/identidad": 2,
+      "raiz": 6
+    },
+    "modules/aplicacion": {
+      "modules/infraestructura": 22,
+      "lib/otros": 108,
+      "lib/business": 47,
+      "lib/database": 24,
+      "lib/api": 11,
+      "lib/identidad": 3,
+      "raiz": 8
+    },
+    "scripts": {},
+    "workflows": {
+      "lib/otros": 25,
+      "lib/business": 11,
+      "lib/api": 4,
+      "modules/aplicacion": 5
+    }
   },
   "ordenCapas": [
     "modules/aplicacion",

@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute, withRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { ServiceRequestService } from '@/modules/operacion';
 import { sendNotificationToAll } from '@/lib/api/sseService';
 import { ValidationError } from '@/lib/errors/errors';
 import { ServiceRequestCreateSchema } from '@/lib/business/schemas/service-request';
 import { AuthenticatedUser } from '@/lib/middleware/auth';
 
-export const GET = withPublicRoute(async (request: Request) => {
+export const GET = withRoute({ auth: true, access: 'authenticated' }, async (request: Request) => {
   const { searchParams } = new URL(request.url);
   const estado = searchParams.get('estado') || undefined;
   const data = await ServiceRequestService.getAll(estado);
@@ -15,7 +15,7 @@ export const GET = withPublicRoute(async (request: Request) => {
 
 export const POST = withRoute(
   { auth: true, audit: true, module: 'orders', action: 'write' },
-  async (request: Request, { user }: { params: unknown; user: AuthenticatedUser }) => {
+  async (request: Request, { user }) => {
     const body = await request.json();
     const parsedBody = ServiceRequestCreateSchema.safeParse(body);
     if (!parsedBody.success)

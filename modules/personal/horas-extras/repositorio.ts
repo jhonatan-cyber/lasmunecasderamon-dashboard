@@ -21,6 +21,21 @@ import type {
   HoraExtraRegistrada
 } from '../contracts';
 
+/** Fila de `horas_extras` con los datos del usuario (join) que sale del SELECT. */
+interface HoraExtraFila {
+  id_hora_extra: string;
+  id_usuario: string;
+  usuario: string | null;
+  usuario_foto: string | null;
+  usuario_nick: string | null;
+  hora: number | string;
+  monto: number | string;
+  total: number | string;
+  fecha_crea: string | Date;
+  fecha_mod: string | Date | null;
+  estado: number | string;
+}
+
 /** El pool si la operación va aislada; la transacción de la unidad si participa. */
 function ejecutor(contexto?: ContextoOperacion): TransactionQuery {
   if (!contexto) return query;
@@ -38,7 +53,7 @@ export async function buscarTodas(
       INNER JOIN usuarios U ON U.id_usuario = HR.usuario_id
       WHERE 1=1
     `;
-  const params: any[] = [];
+  const params: unknown[] = [];
   if (filtros.usuarioId) {
     sql += ' AND HR.usuario_id = ?';
     params.push(filtros.usuarioId);
@@ -49,7 +64,7 @@ export async function buscarTodas(
   }
   sql += ' ORDER BY HR.fecha_crea DESC';
 
-  const rows = await trx<any[]>(sql, params);
+  const rows = await trx<HoraExtraFila[]>(sql, params);
   return rows.map(row => ({
     id_hora_extra: row.id_hora_extra,
     id_usuario: row.id_usuario,
@@ -79,7 +94,7 @@ export async function buscarPorFechas(
       WHERE HR.usuario_id = ? AND DATE(HR.fecha_crea) IN (?)
       ORDER BY HR.fecha_crea DESC
     `;
-  const rows = await trx<any[]>(sql, [usuarioId, fechas]);
+  const rows = await trx<HoraExtraFila[]>(sql, [usuarioId, fechas]);
   return rows.map(row => ({
     id_hora_extra: row.id_hora_extra,
     id_usuario: row.id_usuario,
@@ -112,8 +127,11 @@ export async function insertar(
     fecha_crea: now,
     estado: 1
   });
-  const res = await trx<any[]>('SELECT * FROM horas_extras WHERE id_hora_extra = ?', [id]);
-  return res.length > 0 ? (res[0] as HoraExtraRegistrada) : null;
+  const res = await trx<HoraExtraRegistrada[]>(
+    'SELECT * FROM horas_extras WHERE id_hora_extra = ?',
+    [id]
+  );
+  return res.length > 0 ? res[0] : null;
 }
 
 export async function actualizar(
@@ -127,8 +145,11 @@ export async function actualizar(
     ...data,
     fecha_mod: now
   });
-  const res = await trx<any[]>('SELECT * FROM horas_extras WHERE id_hora_extra = ?', [id]);
-  return res.length > 0 ? (res[0] as HoraExtraRegistrada) : null;
+  const res = await trx<HoraExtraRegistrada[]>(
+    'SELECT * FROM horas_extras WHERE id_hora_extra = ?',
+    [id]
+  );
+  return res.length > 0 ? res[0] : null;
 }
 
 export async function eliminar(id: string, contexto?: ContextoOperacion): Promise<void> {

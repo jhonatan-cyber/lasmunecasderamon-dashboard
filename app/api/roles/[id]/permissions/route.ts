@@ -2,17 +2,15 @@ import { NextResponse } from 'next/server';
 import { withPublicRoute, withRoute } from '@/lib/api/withRoute';
 import { actualizarPermisosDeRol, listarMatrizDeRol } from '@/modules/identidad';
 
-export const GET = withPublicRoute(
-  async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    const roleId = (await params).id;
+export const GET = withPublicRoute<{ id: string }>(async (_request: Request, { params }) => {
+  const roleId = (await params).id;
 
-    return NextResponse.json({ success: true, data: await listarMatrizDeRol(roleId) });
-  }
-);
+  return NextResponse.json({ success: true, data: await listarMatrizDeRol(roleId) });
+});
 
-export const PUT = withRoute(
+export const PUT = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'roles', action: 'write' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const roleId = (await params).id;
     const body = await request.json();
     const permissionIds = Array.isArray(body?.permissions) ? body.permissions : [];

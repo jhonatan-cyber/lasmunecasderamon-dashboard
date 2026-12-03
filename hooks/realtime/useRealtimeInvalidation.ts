@@ -12,6 +12,7 @@ export function useRealtimeInvalidation(): void {
 
   const pending = useRef<Set<string>>(new Set());
   const flushTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reconcileTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const flush = useCallback(() => {
     flushTimer.current = null;
@@ -32,28 +33,69 @@ export function useRealtimeInvalidation(): void {
     [flush]
   );
 
+  const scheduleReconciliation = useCallback(() => {
+    if (reconcileTimer.current) return;
+    reconcileTimer.current = setTimeout(() => {
+      reconcileTimer.current = null;
+      if (flushTimer.current) {
+        clearTimeout(flushTimer.current);
+        flushTimer.current = null;
+      }
+      pending.current.clear();
+      void queryClient.invalidateQueries({ refetchType: 'active' });
+    }, 250);
+  }, [queryClient]);
+
   useEffect(
     () => () => {
       if (flushTimer.current) {
         clearTimeout(flushTimer.current);
         flushTimer.current = null;
       }
+      if (reconcileTimer.current) {
+        clearTimeout(reconcileTimer.current);
+        reconcileTimer.current = null;
+      }
       pending.current.clear();
     },
     []
   );
+
+  useEffect(() => {
+    if (!user || typeof window === 'undefined') return;
+
+    const handleFocus = () => scheduleReconciliation();
+    const handleVisibility = () => {
+      if (!document.hidden) scheduleReconciliation();
+    };
+
+    window.addEventListener('focus', handleFocus);
+    window.addEventListener('online', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('online', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [scheduleReconciliation, user]);
 
   const sseUrl = user ? '/api/notifications/sse' : null;
 
   useSharedSSE(sseUrl, payload => {
     if (typeof payload?.type !== 'string') return;
 
-    // Al reconectar, no invalidar todas las queries: eso fuerza un refetch masivo
-    // que hace parecer que el dashboard "se recarga". Solo se sincronizan los
-    // datos realmente afectados por eventos posteriores.
+    // El servidor envía `connected` al establecer o recuperar el SSE. Como no hay
+    // replay de eventos, se reconcilian las consultas activas antes de continuar.
     if (payload.type === 'connected') {
+      scheduleReconciliation();
       return;
     }
-    schedule(realtimeTargets(payload));
+    const targets = realtimeTargets(payload);
+    if (targets.includes('*')) {
+      scheduleReconciliation();
+      return;
+    }
+    schedule(targets);
   });
 }

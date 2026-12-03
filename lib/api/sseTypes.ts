@@ -156,6 +156,11 @@ export interface CleaningUpdatedData {
   [key: string]: unknown;
 }
 
+export interface ConfigurationsUpdatedData {
+  claves?: string[];
+  mostrar_menu_servicios?: boolean;
+}
+
 // ─── Caché de autorización y sesión ────────────────────────────────────────
 
 export interface PermissionsUpdatedData {
@@ -312,6 +317,7 @@ export interface SseEventMap {
   resource_updated: ResourceUpdatedData;
   presence_updated: PresenceUpdatedData;
   cleaning_updated: CleaningUpdatedData;
+  configurations_updated: ConfigurationsUpdatedData;
 
   // Caché de autorización
   'permissions-updated': PermissionsUpdatedData;

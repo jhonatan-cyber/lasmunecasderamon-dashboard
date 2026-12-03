@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 export const GET = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (request: Request, { user }: { params: any; user: any }) => {
+  async (request: Request, { user }) => {
     const { searchParams } = new URL(request.url);
     const type = searchParams.get('type');
 
@@ -24,7 +24,7 @@ export const GET = withRoute(
 
 export const POST = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (request: Request, { user }: { params: any; user: any }) => {
+  async (request: Request, { user }) => {
     const { token, deviceType } = await request.json();
     await NotificationService.registerToken(user.id.toString(), token, deviceType);
     return NextResponse.json({ success: true, message: 'Token registrado' });
@@ -33,7 +33,7 @@ export const POST = withRoute(
 
 export const PATCH = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (request: Request, { user }: { params: any; user: any }) => {
+  async (request: Request, { user }) => {
     const result = z.object({ id: z.string().uuid().optional() }).safeParse(await request.json());
     if (!result.success)
       return NextResponse.json({ error: 'Notificación inválida' }, { status: 400 });

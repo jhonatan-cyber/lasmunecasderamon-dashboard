@@ -5,7 +5,7 @@ import { ValidationError } from '@/lib/errors/errors';
 import { puedeAutorizarCovers } from '@/lib/business/coverAuthorization';
 import { obtenerSolicitudCover, rechazarSolicitudCover } from '@/modules/entradas';
 
-export const PATCH = withRoute(
+export const PATCH = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'entradas', action: 'authorize_cover' },
   async (request, { params, user }) => {
     // La solicitud la responde caja o administración; el barman solo la envía.

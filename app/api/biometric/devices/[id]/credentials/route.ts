@@ -2,9 +2,9 @@ import { NextResponse } from 'next/server';
 import { withRoute } from '@/lib/api/withRoute';
 import { guardarCredenciales, probarConexion } from '@/modules/asistencia';
 
-export const GET = withRoute(
+export const GET = withRoute<{ id: string }>(
   { auth: true, access: 'administrator' },
-  async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (_request: Request, { params }) => {
     const { id } = await params;
     const resultado = await probarConexion(id);
     return NextResponse.json(
@@ -14,9 +14,9 @@ export const GET = withRoute(
   }
 );
 
-export const POST = withRoute(
+export const POST = withRoute<{ id: string }>(
   { auth: true, access: 'administrator', audit: true },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const { id } = await params;
     const body = await request.json();
     const ip = String(body?.ip || '').trim();

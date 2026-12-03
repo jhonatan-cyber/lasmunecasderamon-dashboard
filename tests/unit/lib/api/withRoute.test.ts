@@ -51,6 +51,9 @@ vi.mock('@/lib/api/date-response', () => ({
   normalizeJsonResponseDates: (r: any) => r
 }));
 
+const sse = vi.hoisted(() => ({ sendNotificationToAll: vi.fn() }));
+vi.mock('@/lib/api/sseService', () => sse);
+
 vi.mock('next/server', () => ({
   NextResponse: { json: (body: unknown, init?: ResponseInit) => Response.json(body, init) }
 }));
@@ -58,6 +61,7 @@ vi.mock('next/server', () => ({
 import { withRoute, withPublicRoute } from '@/lib/api/withRoute';
 import { ErrorLogService } from '@/modules/auditoria/errores/servicio';
 import { ApiResponse } from '@/lib/api/api-response';
+import { sendNotificationToAll } from '@/lib/api/sseService';
 
 const okHandler = (_req: Request, _ctx: { params: any }) =>
   Promise.resolve(Response.json({ success: true }));
@@ -66,6 +70,38 @@ describe('withRoute middleware', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockAuthUser = null;
+  });
+
+  describe('realtime invalidation', () => {
+    it('notifies all modules after an authenticated write without a permission module', async () => {
+      mockAuthUser = { id: 'admin-1', role: 'administrador', permissions: {} };
+      const wrapped = withRoute({ auth: true, access: 'administrator' }, async () =>
+        Response.json({ success: true })
+      );
+
+      const response = await wrapped(
+        new Request('http://localhost/api/roles/setup', { method: 'POST' }),
+        { params: {} }
+      );
+
+      expect(response.status).toBe(200);
+      expect(sendNotificationToAll).toHaveBeenCalledWith('resource_updated', { module: 'system' });
+    });
+
+    it('does not notify for reads or failed writes', async () => {
+      mockAuthUser = { id: 'admin-1', role: 'administrador', permissions: {} };
+      const wrapped = withRoute(
+        { auth: true, access: 'administrator' },
+        async (_request, _context) => Response.json({ success: false }, { status: 409 })
+      );
+
+      await wrapped(new Request('http://localhost/api/roles/setup'), { params: {} });
+      await wrapped(new Request('http://localhost/api/roles/setup', { method: 'POST' }), {
+        params: {}
+      });
+
+      expect(sendNotificationToAll).not.toHaveBeenCalled();
+    });
   });
 
   describe('withPublicRoute', () => {

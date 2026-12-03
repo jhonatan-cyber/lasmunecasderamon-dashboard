@@ -4,6 +4,7 @@ import { hoyDelNegocio } from '@/lib/business/vencimiento';
 import { getTopeSimple } from '../bar/configuracion';
 import { completarOpciones } from '../helpers';
 import { ESTADO_UNIDAD_ACTIVA } from '../estados';
+import type { SaleOption } from '@/types/sale-options';
 
 export interface FiltrosParaVenta {
   category_id?: string;
@@ -13,8 +14,54 @@ export interface FiltrosParaVenta {
   solo_colaciones_analcoholicas?: boolean;
 }
 
-export async function listarParaVenta(filters?: FiltrosParaVenta): Promise<any[]> {
-  const params: any[] = [];
+export interface FilaCatalogoVenta {
+  presentacion_id: string;
+  presentacion_nombre: string;
+  codigo_barras: string | null;
+  presentacion_foto: string | null;
+  precio_venta: number | string | null;
+  presentacion_comision: number | string | null;
+  opciones_venta: unknown;
+  ml_botella: number | string | null;
+  stock_bar: number | string | null;
+  ml_abierta: number | string | null;
+  producto_id: string;
+  producto_codigo: string;
+  producto_nombre: string;
+  producto_foto: string | null;
+  categoria_id: string | null;
+  categoria_nombre: string | null;
+  ml_shot: number | string | null;
+  ml_shot_anfitriona: number | string | null;
+  max_anfitrionas: number | string | null;
+}
+
+/** Presentación lista para vender en el bar, ya con precios y stock numéricos. */
+export interface PresentacionParaVenta {
+  presentacion_id: string;
+  presentacion_nombre: string;
+  codigo_barras: string | null;
+  foto: string;
+  precio_venta: number;
+  comision: number;
+  stock_bar: number;
+  ml_botella: number | null;
+  ml_shot: number | null;
+  ml_shot_anfitriona: number | null;
+  max_anfitrionas: number | null;
+  ml_abierta: number;
+  opciones_venta?: SaleOption[];
+  producto_id: string;
+  producto_codigo: string;
+  producto_nombre: string;
+  categoria_id: string | null;
+  categoria_nombre: string | null;
+}
+
+export async function listarParaVenta(
+  filters?: FiltrosParaVenta
+): Promise<PresentacionParaVenta[]> {
+  const params: unknown[] = [];
   const hoy = hoyDelNegocio();
   params.push(hoy, hoy, hoy);
   const whereColacion = filters?.solo_colaciones
@@ -60,7 +107,7 @@ export async function listarParaVenta(filters?: FiltrosParaVenta): Promise<any[]
     params.push(like, like, like, like, like);
   }
   if (filters?.solo_colaciones_analcoholicas) params.push(CATEGORIA_BEBIDAS_ANALCOHOLICAS);
-  const rows = await query<any[]>(
+  const rows = await query<FilaCatalogoVenta[]>(
     `SELECT p.id AS presentacion_id, p.nombre AS presentacion_nombre,
       p.codigo_barras, p.foto AS presentacion_foto,
       p.precio_venta, p.comision AS presentacion_comision,
@@ -84,7 +131,7 @@ export async function listarParaVenta(filters?: FiltrosParaVenta): Promise<any[]
     params
   );
   const topeSimple = await getTopeSimple();
-  return rows.map(row => ({
+  return rows.map<PresentacionParaVenta>(row => ({
     presentacion_id: row.presentacion_id,
     presentacion_nombre: row.presentacion_nombre,
     codigo_barras: row.codigo_barras ?? null,

@@ -4,7 +4,7 @@ import { UserService } from '@/modules/identidad';
 
 export const GET = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (_request: Request, { user }: { params: any; user: any }) => {
+  async (_request: Request, { user }) => {
     const fullUser = await UserService.getById(user.id.toString());
     if (!fullUser)
       return NextResponse.json(

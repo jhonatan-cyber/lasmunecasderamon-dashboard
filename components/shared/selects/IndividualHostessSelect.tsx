@@ -18,8 +18,8 @@ import {
 } from '@/components/shared/selectStyles';
 
 interface Hostess {
-  id_usuario?: number;
-  id?: number;
+  id_usuario?: number | string;
+  id?: number | string;
   nombre?: string;
   name?: string;
   apellido?: string;

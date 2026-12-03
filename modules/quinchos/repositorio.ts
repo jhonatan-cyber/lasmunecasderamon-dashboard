@@ -145,10 +145,12 @@ export async function marcarReservaUsado(
   contexto: ContextoOperacion
 ): Promise<ReservaQuincho> {
   const trx = resolverTransaccion(contexto);
-  await trx(
-    'UPDATE reservas_quincho SET estado = ?, fecha_uso = ? WHERE id = ? AND estado = ?',
-    ['usado', getNowInBusinessTimezone(), id, 'activa']
-  );
+  await trx('UPDATE reservas_quincho SET estado = ?, fecha_uso = ? WHERE id = ? AND estado = ?', [
+    'usado',
+    getNowInBusinessTimezone(),
+    id,
+    'activa'
+  ]);
   const rows = await trx<Record<string, unknown>[]>(`${SELECT_RESERVA} WHERE r.id = ?`, [id]);
   return mapReserva(rows[0]);
 }
@@ -171,10 +173,10 @@ export async function buscarReservasPasadasActivas(): Promise<ReservaQuincho[]> 
  */
 export async function marcarTodasLasPasadasComoUsado(): Promise<number> {
   const hoy = fechaDeNegocio();
-  const result = await query(
+  const result = await query<{ affectedRows?: number; changeRows?: number }>(
     'UPDATE reservas_quincho SET estado = ?, fecha_uso = ? WHERE fecha_reserva < ? AND estado = ?',
     ['usado', getNowInBusinessTimezone(), hoy, 'activa']
   );
   // PostgreSQL returns { affectedRows } or similar; use changeRows if available
-  return Number((result as any).affectedRows ?? (result as any).changeRows ?? 0);
+  return Number(result?.affectedRows ?? result?.changeRows ?? 0);
 }

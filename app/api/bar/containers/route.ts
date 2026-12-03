@@ -10,7 +10,7 @@ export const GET = withRoute({ auth: true, module: 'products', action: 'read' },
 
 export const POST = withRoute(
   { auth: true, audit: true, module: 'products', action: 'return_container' },
-  async (request: Request, context: { params: any; user: { id: string } }) => {
+  async (request: Request, context) => {
     const payload = await request.json().catch(() => null);
     const codigos = Array.isArray(payload?.codigos)
       ? [

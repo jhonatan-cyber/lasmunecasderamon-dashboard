@@ -22,31 +22,27 @@ export const POST = withRoute(
         return ApiResponse.error(new Error('Cliente no encontrado'));
       }
 
-      const saldoActual = Number((cliente as any).saldo || 0);
+      const saldoActual = Number(cliente.saldo || 0);
       if (montoNum > saldoActual) {
         return ApiResponse.error(
           new Error(`Saldo insuficiente. Disponible: $${saldoActual.toLocaleString('es-CL')}`)
         );
       }
-      const solicitadoPor =
-        (user as any)?.username ||
-        (user as any)?.nick ||
-        (user as any)?.name ||
-        String((user as any)?.id || 'cajero');
-      const clienteNombre = `${(cliente as any).name} ${(cliente as any).lastName}`.trim();
+      const solicitadoPor = user.username || user.nick || user.name || String(user.id);
+      const clienteNombre = `${cliente.name} ${cliente.lastName}`.trim();
 
       // Guardar solicitud para que admin la vea en dashboard
       const { solicitud_id: solicitudId } = await registrarRecordatorio({
         clienteId: String(cliente_id),
         monto: montoNum,
         motivo: motivo || 'Solicitud de devolucion',
-        solicitadoPor: String((user as any)?.id || (user as any)?.userId || '')
+        solicitadoPor: String(user.id)
       });
 
       await enviarRecordatorioDevolucionSaldo({
         clienteNombre,
-        clienteRun: (cliente as any).run || null,
-        telefono: (cliente as any).phone || null,
+        clienteRun: cliente.run || null,
+        telefono: cliente.phone || null,
         monto: montoNum,
         motivo: motivo || 'Solicitud de devolucion de saldo',
         solicitadoPor,

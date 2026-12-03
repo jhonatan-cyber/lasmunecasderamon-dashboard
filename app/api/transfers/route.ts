@@ -15,7 +15,7 @@ export const GET = withRoute({ auth: true, module: 'products', action: 'read' },
 
 export const PATCH = withRoute(
   { auth: true, audit: true, module: 'products', action: 'accept_transfer' },
-  async (request: Request, context: any) => {
+  async (request: Request, context) => {
     const payload = await request.json();
 
     if (!payload.id || !payload.accion) {

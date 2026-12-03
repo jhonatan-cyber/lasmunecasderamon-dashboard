@@ -406,14 +406,14 @@ export async function listarServicios(params: {
   caja_id?: string;
   limit?: string;
   page?: string;
-}): Promise<any> {
+}): Promise<{ data: ServiceType[]; total: number | string }> {
   try {
     const lNum = parseInt(params.limit || '50');
     const pNum = parseInt(params.page || '1');
     const offset = (pNum - 1) * lNum;
 
     let where = 'WHERE 1=1';
-    let sqlParams: any[] = [];
+    let sqlParams: unknown[] = [];
     if (params.estado) {
       where = 'WHERE s.estado = ?';
       sqlParams.push(Number(params.estado));
@@ -451,8 +451,8 @@ export async function listarServicios(params: {
       LIMIT ? OFFSET ?
     `;
     const countSql = `SELECT COUNT(*) as count FROM servicios s ${where}`;
-    const data = await query<any[]>(sql, [...sqlParams, lNum, offset]);
-    const count = await query<any[]>(countSql, sqlParams);
+    const data = await query<Record<string, unknown>[]>(sql, [...sqlParams, lNum, offset]);
+    const count = await query<{ count: string | number }[]>(countSql, sqlParams);
 
     return {
       data: data.map(row => mapServiceFromDB(row)),
@@ -469,7 +469,7 @@ export async function listarServiciosPorFechas(
   endDate: string
 ): Promise<ServiceType[]> {
   try {
-    const results = await query<any[]>(
+    const results = await query<Record<string, unknown>[]>(
       `SELECT s.*,
       (SELECT CONCAT(pr.nombre, ' · ', ip.nombre) FROM inventario_presentaciones ip JOIN productos pr ON pr.id_producto = ip.producto_id WHERE ip.id = s.producto_incluido_presentacion_id) AS producto_incluido_nombre,
       (SELECT COALESCE(SUM(dc.comision),0) FROM detalle_servicios dc WHERE dc.servicio_id = s.id_servicio) AS comision_registrada, h.nombre as habitacion_nombre, cl.nombre as cliente_nombre
@@ -493,9 +493,9 @@ export async function listarServiciosPorFechas(
   }
 }
 
-export async function listarServiciosDeUsuario(userId: string): Promise<any[]> {
+export async function listarServiciosDeUsuario(userId: string): Promise<Record<string, unknown>[]> {
   try {
-    return await query<any[]>(
+    return await query<Record<string, unknown>[]>(
       `SELECT
         s.id_servicio, s.codigo, s.tiempo, s.fecha_crea, s.precio_servicio,
         s.precio_habitacion, s.total, s.metodo_pago, s.estado,
@@ -535,7 +535,7 @@ export async function obtenerServicioDetallado(id: string): Promise<
   | null
 > {
   try {
-    const res = await query<any[]>(
+    const res = await query<Record<string, unknown>[]>(
       `SELECT s.*,
       (SELECT CONCAT(pr.nombre, ' · ', ip.nombre) FROM inventario_presentaciones ip JOIN productos pr ON pr.id_producto = ip.producto_id WHERE ip.id = s.producto_incluido_presentacion_id) AS producto_incluido_nombre,
       (SELECT COALESCE(SUM(dc.comision),0) FROM detalle_servicios dc WHERE dc.servicio_id = s.id_servicio) AS comision_registrada, h.comision_anfitriona AS habitacion_comision, h.nombre as habitacion_name, cl.nombre as cliente_name,
@@ -558,7 +558,15 @@ export async function obtenerServicioDetallado(id: string): Promise<
       [id]
     );
     if (!res.length) return null;
-    const usuarios = await query<any[]>(
+    const usuarios = await query<
+      Array<{
+        id_usuario: string;
+        nombre: string;
+        apellido: string;
+        nick: string | null;
+        estado_servicio: number;
+      }>
+    >(
       `SELECT DISTINCT u.id_usuario, u.nombre, u.apellido, u.nick, u.estado_servicio
        FROM detalle_servicios ds
        JOIN usuarios u ON u.id_usuario = ds.usuario_id

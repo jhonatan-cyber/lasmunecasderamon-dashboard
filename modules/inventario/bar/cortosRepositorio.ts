@@ -28,7 +28,37 @@ const CORTOS_DE_HOY = `dv.tipo_venta = 'shot' AND v.estado IN (1, 2) AND dv.fech
  * calcular los ml de cada corto cuando el producto no tiene los suyos.
  */
 export async function listarCortosServidosHoy(shotMl: number): Promise<CortoVendidoHoy[]> {
-  const rows = await query<any[]>(
+  const rows = await query<
+    {
+      id: string;
+      venta_id: string | null;
+      venta_codigo: string | null;
+      fecha_crea: string | Date | null;
+      cantidad: number | string | null;
+      precio: number | string | null;
+      comision: number | string | null;
+      sub_total: number | string | null;
+      shot_anfitriona: boolean | null;
+      producto_id: string | null;
+      producto_nombre: string | null;
+      producto_foto: string | null;
+      presentacion_nombre: string | null;
+      servicio_id: string | null;
+      cuenta_id: string | null;
+      habitacion_id: string | null;
+      pedido_id: string | null;
+      anfitriona_nombre: string | null;
+      cliente_nombre: string | null;
+      habitacion_nombre: string | null;
+      vendido_por: string | null;
+      mesero_nombre: string | null;
+      metodo_pago: string | null;
+      venta_total: number | string | null;
+      ml_shot: number | string | null;
+      ml_shot_anfitriona: number | string | null;
+      acompanamiento: unknown;
+    }[]
+  >(
     `SELECT dv.id_detalle_venta AS id,
             dv.venta_id,
             v.codigo AS venta_codigo,
@@ -85,10 +115,10 @@ export async function listarCortosServidosHoy(shotMl: number): Promise<CortoVend
   return rows.map(row => {
     // El volumen del trago es el del producto; sin el suyo manda el global
     // (misma regla con la que el bar descuenta stock al vender).
-    const mlCliente = resolveShotMl(row.ml_shot, shotMl);
+    const mlCliente = resolveShotMl(Number(row.ml_shot ?? 0), shotMl);
     const mlUnitario =
       row.shot_anfitriona === true
-        ? resolveShotMlAnfitriona(row.ml_shot_anfitriona, mlCliente)
+        ? resolveShotMlAnfitriona(Number(row.ml_shot_anfitriona ?? 0), mlCliente)
         : mlCliente;
     const cantidad = Number(row.cantidad ?? 0);
     // El servicio manda sobre la habitación: un corto consumido en un servicio

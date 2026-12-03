@@ -3,9 +3,9 @@ import { withRoute } from '@/lib/api/withRoute';
 import { ServiceRequestService } from '@/modules/operacion';
 import { sendNotificationToAll } from '@/lib/api/sseService';
 
-export const PATCH = withRoute(
+export const PATCH = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'orders', action: 'process' },
-  async (request: Request, { params, user }: { params: Promise<{ id: string }>; user: any }) => {
+  async (request: Request, { params, user }) => {
     const { id } = await params;
     const body = await request.json().catch(() => ({}));
     const result = await ServiceRequestService.approve(
@@ -22,7 +22,7 @@ export const PATCH = withRoute(
       id_solicitud: id,
       estado: 'aprobada',
       servicio_id: result.servicio_id
-    } as any);
+    });
     sendNotificationToAll('timers_updated', { timestamp: new Date().toISOString() });
 
     return NextResponse.json({ success: true, data: result });

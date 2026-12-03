@@ -63,7 +63,7 @@ export class NotificationRepository {
   }
 
   static async getPendingCount(userId: string) {
-    const res = await query<any[]>(
+    const res = await query<{ count: string | number }[]>(
       `SELECT COUNT(*) as count FROM notificaciones WHERE ${destinatario} AND leida = 0`,
       [userId, userId]
     );

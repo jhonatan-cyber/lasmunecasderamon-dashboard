@@ -2,9 +2,9 @@ import { NextResponse } from 'next/server';
 import { withRoute } from '@/lib/api/withRoute';
 import { CommissionService } from '@/modules/personal';
 
-export const PUT = withRoute(
+export const PUT = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'commissions', action: 'write' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
     const body = await request.json();
     await CommissionService.update(id, body);
@@ -12,9 +12,9 @@ export const PUT = withRoute(
   }
 );
 
-export const DELETE = withRoute(
+export const DELETE = withRoute<{ id: string }>(
   { auth: true, audit: true, module: 'commissions', action: 'delete' },
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }) => {
     const id = (await params).id;
     await CommissionService.delete(id);
     return NextResponse.json({ success: true, message: 'Comisión eliminada' });

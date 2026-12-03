@@ -31,6 +31,9 @@ vi.mock('@/components/settings/SettingsAttendanceTab', () => ({
 vi.mock('@/components/settings/SettingsBarTab', () => ({
   SettingsBarTab: () => <div>panel-bar</div>
 }));
+vi.mock('@/components/settings/SettingsMenuTab', () => ({
+  SettingsMenuTab: () => <div>panel-menu</div>
+}));
 vi.mock('@/components/settings/SettingsWhatsAppTab', () => ({
   SettingsWhatsAppTab: () => <div>panel-whatsapp</div>
 }));
@@ -95,6 +98,14 @@ describe('pestaña activa de Configuraciones', () => {
 
     expect(await screen.findByText('panel-logs')).toBeInTheDocument();
     expect(window.localStorage.getItem('settings_tab')).toBe('logs');
+  });
+
+  it('muestra y recuerda el tab de visibilidad del menú', async () => {
+    render(<Settings />);
+    abrirTab('Menú');
+
+    expect(await screen.findByText('panel-menu')).toBeInTheDocument();
+    expect(window.localStorage.getItem('settings_tab')).toBe('menu');
   });
 
   it('un tab guardado que ya no existe no deja la página en blanco', async () => {

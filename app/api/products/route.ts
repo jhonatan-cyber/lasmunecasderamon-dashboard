@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { withPublicRoute, withRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { ProductService } from '@/modules/inventario';
 import { processAndSaveImage } from '@/lib/utils/image-utils';
 
@@ -38,39 +38,43 @@ function countPresentaciones(payload: Record<string, unknown>): number {
   }
 }
 
-export const GET = withPublicRoute(async (request: Request) => {
-  const { searchParams } = new URL(request.url);
-  const categoryId = searchParams.get('category_id') || searchParams.get('categoryId') || undefined;
-  const term = searchParams.get('term');
-  const id = searchParams.get('id');
+export const GET = withRoute(
+  { auth: true, module: 'products', action: 'read' },
+  async (request: Request) => {
+    const { searchParams } = new URL(request.url);
+    const categoryId =
+      searchParams.get('category_id') || searchParams.get('categoryId') || undefined;
+    const term = searchParams.get('term');
+    const id = searchParams.get('id');
 
-  // Catálogo para ventas: solo presentaciones con stock en el bar.
-  if (searchParams.get('for_sale') === '1') {
-    const data = await ProductService.listForSale({
-      category_id: categoryId,
-      term: term || undefined
-    });
+    // Catálogo para ventas: solo presentaciones con stock en el bar.
+    if (searchParams.get('for_sale') === '1') {
+      const data = await ProductService.listForSale({
+        category_id: categoryId,
+        term: term || undefined
+      });
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (id) {
+      const data = await ProductService.getById(id);
+      if (!data)
+        return NextResponse.json(
+          { success: false, message: 'Producto no encontrado' },
+          { status: 404 }
+        );
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (term) {
+      const data = await ProductService.search(term);
+      return NextResponse.json({ success: true, data });
+    }
+
+    const data = await ProductService.getAll(categoryId);
     return NextResponse.json({ success: true, data });
   }
-
-  if (id) {
-    const data = await ProductService.getById(id);
-    if (!data)
-      return NextResponse.json(
-        { success: false, message: 'Producto no encontrado' },
-        { status: 404 }
-      );
-    return NextResponse.json({ success: true, data });
-  }
-
-  if (term) {
-    const data = await ProductService.search(term);
-    return NextResponse.json({ success: true, data });
-  }
-
-  const data = await ProductService.getAll(categoryId);
-  return NextResponse.json({ success: true, data });
-});
+);
 
 export const POST = withRoute(
   { auth: true, audit: true, module: 'products', action: 'write' },
@@ -107,7 +111,13 @@ export const POST = withRoute(
       }
     }
 
-    const data = await ProductService.createProduct(payload as any, fotoName);
+    // `payload` viene de FormData o JSON: el módulo es quien lo valida con su schema,
+    // así que la frontera se declara acá en vez de dejar el handler sin tipo.
+    type EntradaDeProducto = Parameters<typeof ProductService.createProduct>[0];
+    const data = await ProductService.createProduct(
+      payload as unknown as EntradaDeProducto,
+      fotoName
+    );
     return NextResponse.json(
       { success: true, message: 'Producto creado correctamente', data },
       { status: 201 }

@@ -61,7 +61,13 @@ export async function registrarVenta(
 ) {
   const requestedOrder = body.pedido_id || body.id_pedido;
   if (requestedOrder && !options.desdeCuenta) {
-    body = await prepararVentaPedido(requestedOrder, Number(body.tiempo || 0), contexto, body);
+    // La instantánea del pedido la valida `SaleCreateSchema` en la línea siguiente.
+    body = (await prepararVentaPedido(
+      requestedOrder,
+      Number(body.tiempo || 0),
+      contexto,
+      body
+    )) as EntradaRegistroVenta;
   }
   const validated = SaleCreateSchema.parse(body);
   validarCambioAnfitrionasVenta(validated);

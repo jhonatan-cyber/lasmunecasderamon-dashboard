@@ -1,13 +1,13 @@
 import { assertServiceMutationAllowed } from '@/lib/business/serviceAccess';
 import { runIdempotent } from '@/lib/api/idempotency';
 import { NextResponse } from 'next/server';
-import { withPublicRoute, withRoute } from '@/lib/api/withRoute';
+import { withRoute } from '@/lib/api/withRoute';
 import { ServiceService } from '@/modules/operacion';
 import { sendNotificationToAll } from '@/lib/api/sseService';
 import { ServiceCreateSchema } from '@/lib/business/schemas/service';
 import { validateOrResponse } from '@/lib/api/validate';
 
-export const GET = withPublicRoute(async (request: Request) => {
+export const GET = withRoute({ auth: true, access: 'authenticated' }, async (request: Request) => {
   const { searchParams } = new URL(request.url);
   const params = {
     all: searchParams.get('all') || undefined,

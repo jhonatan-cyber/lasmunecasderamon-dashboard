@@ -4,7 +4,7 @@ import { AuthService } from '@/modules/identidad';
 
 export const GET = withRoute(
   { auth: true, access: 'authenticated', audit: true },
-  async (_request: Request, { user }: { params: any; user: any }) => {
+  async (_request: Request, { user }) => {
     const result = await AuthService.checkSession(user.id.toString());
     return NextResponse.json(result);
   }

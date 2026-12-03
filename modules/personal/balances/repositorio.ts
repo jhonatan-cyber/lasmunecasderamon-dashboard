@@ -28,7 +28,7 @@ let cachedTableChecks: { hasGratificaciones: boolean; hasHorasExtras: boolean } 
 export async function getAnticipoBalances(usuarioId: string): Promise<AnticipoBalances> {
   try {
     if (!cachedTableChecks) {
-      const tableChecks = await query<any[]>(
+      const tableChecks = await query<{ table_name: string }[]>(
         `SELECT table_name
          FROM information_schema.tables
          WHERE table_schema = current_schema()
@@ -56,16 +56,16 @@ export async function getAnticipoBalances(usuarioId: string): Promise<AnticipoBa
       FROM usuarios U
       LEFT JOIN (
         SELECT usuario_id, COUNT(*) AS total_asistencias
-        FROM asistencias WHERE estado = 1 AND fecha >= DATE_TRUNC('month', CURRENT_DATE)::date AND fecha < (DATE_TRUNC('month', CURRENT_DATE) + INTERVAL '1 month')::date GROUP BY usuario_id
+        FROM asistencias WHERE estado = 1 AND fecha_pago IS NULL AND fecha >= DATE_TRUNC('month', CURRENT_DATE)::date AND fecha < (DATE_TRUNC('month', CURRENT_DATE) + INTERVAL '1 month')::date GROUP BY usuario_id
       ) A ON U.id_usuario = A.usuario_id
       LEFT JOIN (
         SELECT usuario_id, COUNT(DISTINCT TO_CHAR(fecha, 'IYYY-IW')) AS total_semanas
-        FROM asistencias WHERE estado = 1 AND fecha >= DATE_TRUNC('month', CURRENT_DATE)::date AND fecha < (DATE_TRUNC('month', CURRENT_DATE) + INTERVAL '1 month')::date GROUP BY usuario_id
+        FROM asistencias WHERE estado = 1 AND fecha_pago IS NULL AND fecha >= DATE_TRUNC('month', CURRENT_DATE)::date AND fecha < (DATE_TRUNC('month', CURRENT_DATE) + INTERVAL '1 month')::date GROUP BY usuario_id
       ) S ON U.id_usuario = S.usuario_id
       WHERE U.id_usuario = ?
     `;
 
-    const result = await query<any[]>(mainSql, [usuarioId]);
+    const result = await query<Record<string, number | string | null>[]>(mainSql, [usuarioId]);
     const data = result[0] || {
       monto_sueldo: 0,
       monto_aporte: 0,

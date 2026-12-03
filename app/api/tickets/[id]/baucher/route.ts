@@ -22,9 +22,9 @@ const MIME_TYPES: Record<string, string> = {
  * lectura de entradas, y el nombre del archivo sale de la fila, nunca del
  * cliente.
  */
-export const GET = withRoute(
+export const GET = withRoute<{ id: string }>(
   { auth: true, module: 'entradas', action: 'view' },
-  async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (_request: Request, { params }) => {
     const id = (await params).id;
     const filename = await obtenerBaucherEntrada(id);
     if (!filename || filename !== path.basename(filename)) {

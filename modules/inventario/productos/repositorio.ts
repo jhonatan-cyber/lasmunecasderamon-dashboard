@@ -53,14 +53,42 @@ function normalizeSearchText(value: string | null | undefined): string {
     .trim();
 }
 
-function mapProductFromDB(row: any): ProductType & {
-  categoria?: string;
-  search_text?: string;
+/** Fila de `productos` con los nombres que agregan los joins. */
+interface FilaProducto {
+  id_producto: string;
+  codigo: string;
+  nombre: string;
+  categoria_id: string;
+  precio: number | string | null;
+  comision: number | string | null;
+  descripcion: string | null;
+  estado: number;
+  stock_almacen?: number | string | null;
+  foto?: string | null;
+  display_order?: number | null;
+  max_anfitrionas?: number | null;
+  ml_shot?: number | null;
+  ml_shot_anfitriona?: number | null;
+  fecha_elaboracion?: string | Date | null;
+  duracion_meses?: number | null;
+  fecha_vencimiento?: string | Date | null;
+  fecha_crea: string;
+  fecha_mod?: string | null;
+  categoria?: string | null;
+  search_text?: string | null;
+}
+
+/** Producto con los datos de búsqueda que agregan listado y buscador. */
+export type ProductoConDetalle = ProductType & {
+  categoria?: string | null;
+  search_text?: string | null;
   nombre?: string;
-  precio?: number;
-  comision?: number;
+  precio?: number | string | null;
+  comision?: number | string | null;
   id_producto?: string;
-} {
+};
+
+function mapProductFromDB(row: FilaProducto): ProductoConDetalle {
   return {
     ...ProductSchema.parse({
       id: row.id_producto,
@@ -93,9 +121,9 @@ function mapProductFromDB(row: any): ProductType & {
   };
 }
 
-export async function listarProductos(categoryId?: string): Promise<ProductType[]> {
+export async function listarProductos(categoryId?: string): Promise<ProductoConDetalle[]> {
   let where = 'WHERE 1=1';
-  let params: any[] = [];
+  let params: unknown[] = [];
   if (categoryId && categoryId !== 'undefined' && categoryId !== 'NaN') {
     where = 'WHERE P.categoria_id = ?';
     params.push(categoryId);
@@ -108,12 +136,12 @@ export async function listarProductos(categoryId?: string): Promise<ProductType[
       ${where}
       ORDER BY P.categoria_id ASC, P.display_order ASC, P.id_producto ASC
     `;
-  const results = await query<any[]>(sql, params);
+  const results = await query<FilaProducto[]>(sql, params);
   return results.map(mapProductFromDB);
 }
 
 export async function obtenerProductoPorId(id: string): Promise<ProductType | null> {
-  const row = await BaseRepository.findOne<any>(query, 'productos', 'id_producto', id);
+  const row = await BaseRepository.findOne<FilaProducto>(query, 'productos', 'id_producto', id);
   return row ? mapProductFromDB(row) : null;
 }
 
@@ -122,7 +150,7 @@ export async function obtenerProductoPorCodigoONombre(
   name: string,
   categoryId: string | number
 ): Promise<ProductType | null> {
-  const results = await query<any[]>(
+  const results = await query<FilaProducto[]>(
     'SELECT * FROM productos WHERE (codigo = ? OR (LOWER(nombre) = LOWER(?) AND categoria_id = ?)) LIMIT 1',
     [code, name, categoryId]
   );
@@ -214,7 +242,7 @@ export async function actualizarProducto(
   // asi que nunca bloqueaba nada. Ademas hoy las presentaciones SE editan
   // desde el formulario de producto, con lo cual bloquear por tener
   // presentaciones romperia ese mismo flujo.
-  const updateData: any = { fecha_mod: getNowInBusinessTimezone() };
+  const updateData: Record<string, unknown> = { fecha_mod: getNowInBusinessTimezone() };
 
   if (data.code !== undefined) updateData.codigo = data.code;
   if (data.name !== undefined) updateData.nombre = data.name;
@@ -282,13 +310,13 @@ export async function actualizarProducto(
   await sincronizarStockTotal(trx, id);
 }
 
-export async function buscarProductos(term: string): Promise<ProductType[]> {
+export async function buscarProductos(term: string): Promise<ProductoConDetalle[]> {
   const normalizedTerm = normalizeSearchText(term);
   if (!normalizedTerm) return [];
 
   const searchTerm = term.trim();
   const termWithWildcards = `%${searchTerm}%`;
-  const results = await query<any[]>(
+  const results = await query<FilaProducto[]>(
     `
       SELECT p.*, c.nombre as categoria
       FROM productos p
@@ -319,12 +347,12 @@ export async function buscarProductos(term: string): Promise<ProductType[]> {
   const allProducts = await listarProductos();
   return allProducts.filter(product => {
     const haystack = [
-      (product as any).nombre,
+      product.nombre,
       product.name,
       product.code,
       product.description,
-      (product as any).categoria,
-      (product as any).search_text
+      product.categoria,
+      product.search_text
     ]
       .map(value => normalizeSearchText(value))
       .join(' ');
@@ -461,7 +489,13 @@ export async function eliminarProducto(id: string): Promise<void> {
 export async function obtenerNivelesChampagne(
   productoId: string
 ): Promise<{ anfitrionas: number; precio: number; comision: number }[]> {
-  const rows = await query<any[]>(
+  const rows = await query<
+    {
+      anfitrionas: number | string;
+      precio: number | string | null;
+      comision: number | string | null;
+    }[]
+  >(
     'SELECT anfitrionas, precio, comision FROM producto_champagne_tiers WHERE producto_id = ? ORDER BY anfitrionas ASC',
     [productoId]
   );

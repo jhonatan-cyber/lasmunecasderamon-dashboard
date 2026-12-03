@@ -10,9 +10,13 @@ export const POST = withRoute(
     try {
       const result = await registrarAsistenciaMasivaDeHoy(ip);
       return NextResponse.json(result);
-    } catch (error: any) {
+    } catch (error: unknown) {
       return NextResponse.json(
-        { success: false, message: error.message || 'Error en el registro masivo' },
+        {
+          success: false,
+          message:
+            error instanceof Error && error.message ? error.message : 'Error en el registro masivo'
+        },
         { status: 500 }
       );
     }

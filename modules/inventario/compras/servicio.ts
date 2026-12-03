@@ -14,7 +14,7 @@ import { withTransaction } from '@/lib/database/db';
 import { ValidationError, NotFoundError } from '@/lib/errors/errors';
 import { resolverVencimiento } from '@/lib/business/vencimiento';
 import { z } from 'zod';
-import type { PurchaseCreate, PurchaseGeneratedCode } from '@/types/purchase';
+import type { PurchaseCreate, PurchaseGeneratedCode, PurchaseRecord } from '@/types/purchase';
 import { generarUnidades, sincronizarStockTotal } from '../unidades/repositorio';
 import { listarPresentacionesPorProductos } from '../presentaciones/repositorio';
 import type { PresentacionRow } from '../tipos';
@@ -204,7 +204,7 @@ export async function registrarCompra(
   return { ...compra, codigos_generados: codigosGenerados };
 }
 
-export async function listar(limit?: unknown): Promise<any[]> {
+export async function listar(limit?: unknown): Promise<PurchaseRecord[]> {
   const n = Number(limit);
   return await listarCompras(Number.isFinite(n) && n > 0 ? Math.min(Math.floor(n), 500) : 100);
 }

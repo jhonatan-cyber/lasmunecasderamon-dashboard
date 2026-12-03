@@ -19,6 +19,40 @@ import type { TraspasoInput, TraspasoResultado } from '../contracts';
 import type { TransferRecord } from '@/types/transfer';
 import { TRANSFER_RESOLVE_PERMISSION } from '@/lib/constants/transferPermissions';
 import { preciosCortoAnfitriona } from '@/lib/sales/hostessShortPrices';
+/** Fila de `inventario_movimientos` y sus joins, tal como la leen los mapeos. */
+interface FilaTransferencia {
+  id: string;
+  producto_id: string;
+  presentacion_id: string | null;
+  cantidad: number | string;
+  fecha_crea: string | Date;
+  /** `integer` en la base. */
+  precio_venta: number | string | null;
+  comision: number | string | null;
+  opciones_venta: unknown;
+  estado: string;
+  usuario_id: string | null;
+  aceptado_por: string | null;
+  fecha_aceptacion: string | Date | null;
+  producto_nombre?: string | null;
+  presentacion_nombre?: string | null;
+  usuario_nombre?: string | null;
+  aceptado_nombre?: string | null;
+  categoria_nombre?: string | null;
+  pres_precio?: number | string | null;
+  pres_comision?: number | string | null;
+  producto_precio?: number | string | null;
+  producto_comision?: number | string | null;
+  ml_shot?: number | string | null;
+  ml_shot_anfitriona?: number | string | null;
+  max_anfitrionas?: number | null;
+  ml_botella?: number | string | null;
+}
+
+interface FilaPermisoTransferencia {
+  rol: string;
+  autorizado: boolean;
+}
 
 /**
  * ¿Puede resolver traspasos este usuario? Mismo par que exigen las rutas de
@@ -39,7 +73,7 @@ async function puedeResolverTransferencia(
   trx: TransactionQuery,
   usuarioId: string
 ): Promise<{ autorizado: boolean; esAdministrador: boolean }> {
-  const filas = await trx<any[]>(
+  const filas = await trx<FilaPermisoTransferencia[]>(
     `SELECT LOWER(r.nombre) AS rol,
             EXISTS (
               SELECT 1 FROM role_permissions rp
@@ -86,7 +120,7 @@ export async function traspasarAlBar(
   // Un lote vencido no baja al bar: se queda en bodega hasta que se le da de
   // baja. Entre las que sí bajan sale primero la que vence antes, que es la que
   // hay que consumir antes de que se estropee.
-  const candidatas = await trx<any[]>(
+  const candidatas = await trx<{ id: string }[]>(
     `SELECT u.id FROM inventario_unidades u
      LEFT JOIN inventario_presentaciones p ON p.id = u.presentacion_id
      WHERE u.producto_id = ? AND u.presentacion_id = ?
@@ -99,7 +133,7 @@ export async function traspasarAlBar(
     [input.producto_id, input.presentacion_id, hoyDelNegocio(), input.cantidad]
   );
   if (candidatas.length < input.cantidad) {
-    const vencidas = await trx<any[]>(
+    const vencidas = await trx<{ total: number | string }[]>(
       `SELECT COUNT(*)::int AS total FROM inventario_unidades uv
        LEFT JOIN inventario_presentaciones pv ON pv.id = uv.presentacion_id
        WHERE uv.producto_id = ? AND uv.presentacion_id = ?
@@ -126,7 +160,13 @@ export async function traspasarAlBar(
   let precioVenta = input.precio_venta;
   let comision = input.comision;
   if (!opciones || opciones.length === 0) {
-    const presRows = await trx<any[]>(
+    const presRows = await trx<
+      {
+        opciones_venta: unknown;
+        precio_venta: number | string | null;
+        comision: number | string | null;
+      }[]
+    >(
       'SELECT opciones_venta, precio_venta, comision FROM inventario_presentaciones WHERE id = ? LIMIT 1',
       [input.presentacion_id]
     );
@@ -214,7 +254,7 @@ export async function traspasarAlBar(
     [movimientoId, ...ids]
   );
   await sincronizarStockTotal(trx, input.producto_id);
-  const enBar = await trx<any[]>(
+  const enBar = await trx<{ total: number | string | null }[]>(
     `SELECT COUNT(*) AS total FROM inventario_unidades
      WHERE presentacion_id = ? AND estado = '${ESTADO_UNIDAD_ACTIVA}' AND ubicacion = 'bar'`,
     [input.presentacion_id]
@@ -236,7 +276,7 @@ export async function aceptarTransferencia(
   const resolucion = await puedeResolverTransferencia(trx, usuarioId);
   if (!resolucion.autorizado)
     throw new BusinessError('No tienes permiso para aceptar la transferencia');
-  const lookup = await trx<any[]>(
+  const lookup = await trx<{ producto_id: string }[]>(
     "SELECT producto_id FROM inventario_movimientos WHERE id = ? AND tipo = 'traspaso'",
     [id]
   );
@@ -244,7 +284,7 @@ export async function aceptarTransferencia(
   await trx('SELECT id_producto FROM productos WHERE id_producto = ? FOR UPDATE', [
     lookup[0].producto_id
   ]);
-  const movements = await trx<any[]>(
+  const movements = await trx<FilaTransferencia[]>(
     "SELECT * FROM inventario_movimientos WHERE id = ? AND tipo = 'traspaso' FOR UPDATE",
     [id]
   );
@@ -253,7 +293,7 @@ export async function aceptarTransferencia(
     throw new BusinessError('La transferencia ya fue procesada o no está pendiente');
   if (movement.usuario_id === usuarioId && !resolucion.esAdministrador)
     throw new BusinessError('La recepción debe confirmarla una persona distinta de quien envió');
-  const units = await trx<any[]>(
+  const units = await trx<{ id: string }[]>(
     `SELECT id FROM inventario_unidades WHERE transferencia_id = ? AND ubicacion = 'transito'
      AND estado = '${ESTADO_UNIDAD_ACTIVA}' AND producto_id = ? AND presentacion_id = ? FOR UPDATE`,
     [id, movement.producto_id, movement.presentacion_id]
@@ -282,7 +322,7 @@ export async function rechazarTransferencia(
   const resolucion = await puedeResolverTransferencia(trx, usuarioId);
   if (!resolucion.autorizado)
     throw new BusinessError('No tienes permiso para rechazar la transferencia');
-  const lookup = await trx<any[]>(
+  const lookup = await trx<{ producto_id: string }[]>(
     "SELECT producto_id FROM inventario_movimientos WHERE id = ? AND tipo = 'traspaso'",
     [id]
   );
@@ -290,7 +330,7 @@ export async function rechazarTransferencia(
   await trx('SELECT id_producto FROM productos WHERE id_producto = ? FOR UPDATE', [
     lookup[0].producto_id
   ]);
-  const movements = await trx<any[]>(
+  const movements = await trx<FilaTransferencia[]>(
     "SELECT * FROM inventario_movimientos WHERE id = ? AND tipo = 'traspaso' FOR UPDATE",
     [id]
   );
@@ -315,7 +355,7 @@ export async function rechazarTransferencia(
  * completadas desde presentación y producto. Lectura: va por el pool.
  */
 export async function listarTransferencias(pendientesOnly = false): Promise<TransferRecord[]> {
-  const rows = await query<any[]>(
+  const rows = await query<FilaTransferencia[]>(
     `SELECT m.id, m.producto_id, m.cantidad, m.fecha_crea, m.precio_venta, m.comision, m.opciones_venta, m.estado, m.usuario_id, m.aceptado_por, m.fecha_aceptacion,
       COALESCE(p.nombre, 'Producto eliminado') AS producto_nombre,
       COALESCE(pr.nombre, 'Presentación eliminada') AS presentacion_nombre,

@@ -1,11 +1,14 @@
-import { ServiceRequestRepository } from '@/modules/operacion/solicitudes/repositorio';
+import {
+  ServiceRequestRepository,
+  type SolicitudServicioInput
+} from '@/modules/operacion/solicitudes/repositorio';
 
 export class ServiceRequestService {
   static async getAll(estado?: string) {
     return await ServiceRequestRepository.getAll(estado);
   }
 
-  static async create(data: any, solicitadoPor: string) {
+  static async create(data: SolicitudServicioInput, solicitadoPor: string) {
     return await ServiceRequestRepository.create(data, solicitadoPor);
   }
 

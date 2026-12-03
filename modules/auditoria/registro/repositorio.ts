@@ -9,7 +9,7 @@ export interface AuditLog {
   action: string;
   resource_type?: string;
   resource_id?: string;
-  details?: any;
+  details?: unknown;
   ip_address?: string;
   created_at?: Date | string;
 }
@@ -40,8 +40,8 @@ export class AuditRepository {
     }
   }
 
-  static async getLatest(limit: number = 100): Promise<any[]> {
-    return await query(
+  static async getLatest(limit: number = 100): Promise<Record<string, unknown>[]> {
+    return await query<Record<string, unknown>[]>(
       `
       SELECT a.*, u.nick as usuario_nick, u.nombre as usuario_nombre
       FROM audit_logs a

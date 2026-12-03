@@ -34,9 +34,9 @@ function mensajeEnvioFallido(error: unknown): string {
 }
 
 /** Comparte con el administrador el detalle actual de caja por WhatsApp. */
-export const POST = withRoute(
+export const POST = withRoute<{ id: string }>(
   { auth: true, access: 'administrator', audit: true },
-  async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (_request: Request, { params }) => {
     const { id } = await params;
     const caja = await CashRegisterService.getById(id);
     if (!caja) {
