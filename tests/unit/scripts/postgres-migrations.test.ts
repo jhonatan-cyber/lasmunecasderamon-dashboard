@@ -120,6 +120,82 @@ describe('verificacion de checksums', () => {
     );
     expect(client.executed).toEqual([]);
   });
+
+  it('conserva el checksum historico conocido solo si sus efectos de esquema existen', async () => {
+    const filename = '130_sync_event_transport.sql';
+    const checksum = '7d9a2409a7f45d432b0fd4fef995d33bb168adc5acb9e4c50d36e177e83dd342';
+    const directory = fixtureDir({ [filename]: 'CREATE TABLE sync_nodes (node_id uuid);' });
+    const client = fakeClient(
+      { [filename]: checksum },
+      {
+        schema: {
+          tables: [{ name: 'sync_nodes' }],
+          columns: [{ table_name: 'sync_nodes', column_name: 'node_id', data_type: 'uuid' }]
+        }
+      }
+    );
+    const logger = silentLogger();
+
+    await expect(migrate(client, { directory, logger })).resolves.toBeUndefined();
+
+    expect(client.executed).toEqual([]);
+    expect(client.ledger.get(filename)).toBe(checksum);
+    expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining(filename));
+  });
+
+  it('rechaza un checksum historico conocido si faltan efectos de esquema', async () => {
+    const filename = '130_sync_event_transport.sql';
+    const checksum = '7d9a2409a7f45d432b0fd4fef995d33bb168adc5acb9e4c50d36e177e83dd342';
+    const directory = fixtureDir({ [filename]: 'CREATE TABLE sync_nodes (node_id uuid);' });
+    const client = fakeClient({ [filename]: checksum });
+
+    await expect(migrate(client, { directory, logger: silentLogger() })).rejects.toThrow(
+      'Applied migration changed: 130_sync_event_transport.sql'
+    );
+    expect(client.executed).toEqual([]);
+  });
+
+  it('conserva el checksum anterior de 131 cuando el indice y la tabla ya existen', async () => {
+    const filename = '131_sync_nodes_unique_slot.sql';
+    const checksum = 'ea44ed6c8562e1f7be00a3c82249191272ad2339ddb595765e63d7d61c97083a';
+    const sql = readMigrations(path.resolve(process.cwd(), 'migrations')).find(
+      migration => migration.filename === filename
+    )?.sql;
+    expect(sql).toBeDefined();
+    const directory = fixtureDir({ [filename]: sql! });
+    const client = fakeClient(
+      { [filename]: checksum },
+      {
+        schema: {
+          tables: [{ name: 'sync_node_sequence_state' }],
+          columns: [
+            {
+              table_name: 'sync_node_sequence_state',
+              column_name: 'sequence_name',
+              data_type: 'text'
+            },
+            { table_name: 'sync_node_sequence_state', column_name: 'node_id', data_type: 'uuid' },
+            {
+              table_name: 'sync_node_sequence_state',
+              column_name: 'node_slot',
+              data_type: 'smallint'
+            },
+            {
+              table_name: 'sync_node_sequence_state',
+              column_name: 'configured_at',
+              data_type: 'timestamp with time zone'
+            }
+          ],
+          indexes: [{ name: 'sync_nodes_unique_slot' }]
+        }
+      }
+    );
+
+    await expect(migrate(client, { directory, logger: silentLogger() })).resolves.toBeUndefined();
+
+    expect(client.executed).toEqual([]);
+    expect(client.ledger.get(filename)).toBe(checksum);
+  });
 });
 
 // ── Lectura de disco ────────────────────────────────────────────────────
