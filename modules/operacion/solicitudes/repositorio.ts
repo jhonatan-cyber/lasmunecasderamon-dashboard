@@ -290,6 +290,8 @@ export class ServiceRequestRepository {
             total,
             tiempo: Number(solicitud.tiempo || 0),
             metodo_pago: solicitud.metodo_pago as ServiceType['metodo_pago'],
+            baucher_foto:
+              typeof solicitud.baucher_foto === 'string' ? solicitud.baucher_foto : undefined,
             usuarios: anfitrionasIds.map(String)
           },
           processedBy,

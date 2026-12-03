@@ -16,6 +16,36 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/database/db', () => db);
 
+const approval = vi.hoisted(() => ({
+  trx: vi.fn(),
+  createService: vi.fn(),
+  readRoom: vi.fn(),
+  getService: vi.fn(),
+  executeEffects: vi.fn()
+}));
+vi.mock('@/lib/transaction/contract', () => ({
+  enUnaUnidad: <T>(
+    operation: (unit: {
+      ejecutar: <R>(work: (context: { id: string }) => Promise<R>) => Promise<R>;
+    }) => Promise<T>
+  ) => operation({ ejecutar: work => work({ id: 'unidad-1' }) })
+}));
+vi.mock('@/lib/transaction/infrastructure', () => ({
+  resolverTransaccion: () => approval.trx
+}));
+vi.mock('@/lib/transaction/effects', () => ({
+  ejecutarEfectosConfirmados: approval.executeEffects
+}));
+vi.mock('@/modules/operacion/servicios/creacion', () => ({
+  crearServicioEnUnidad: approval.createService
+}));
+vi.mock('@/modules/operacion/servicios/repositorio', () => ({
+  leerHabitacionParaServicio: approval.readRoom
+}));
+vi.mock('@/modules/operacion/servicios/servicio', () => ({
+  obtenerServicioDetallado: approval.getService
+}));
+
 const baucher = vi.hoisted(() => ({
   guardarFotoBaucher: vi.fn(),
   eliminarFotoBaucher: vi.fn()
@@ -38,7 +68,13 @@ const logger = vi.hoisted(() => ({
   info: vi.fn(),
   debug: vi.fn()
 }));
-vi.mock('@/lib/utils/logger', () => ({ logger, default: logger , setRequestId: vi.fn(), getRequestId: vi.fn(() => 'test-request-id'), clearRequestId: vi.fn()}));
+vi.mock('@/lib/utils/logger', () => ({
+  logger,
+  default: logger,
+  setRequestId: vi.fn(),
+  getRequestId: vi.fn(() => 'test-request-id'),
+  clearRequestId: vi.fn()
+}));
 
 import { BusinessError } from '@/lib/errors/errors';
 import { ServiceRequestRepository } from '@/modules/operacion/solicitudes/repositorio';
@@ -79,6 +115,30 @@ beforeEach(() => {
       return [{ precio: 50000, comision_anfitriona: 0, tiempo: 60 }];
     return [];
   });
+  approval.trx.mockImplementation(async (sql: string) => {
+    if (String(sql).includes('SELECT * FROM solicitudes_servicios'))
+      return [
+        {
+          id_solicitud: 'request-1',
+          estado: 'pendiente',
+          anfitrionas_ids: '[7]',
+          habitacion_id: 'h1',
+          cliente_id: 'client-1',
+          total: 70000,
+          iva: 0,
+          precio_habitacion: 50000,
+          precio_servicio: 20000,
+          tiempo: 60,
+          metodo_pago: 'transferencia',
+          baucher_foto: 'order_1718.webp'
+        }
+      ];
+    return [];
+  });
+  approval.createService.mockResolvedValue({ id: 'service-1', codigo: 'SERV0001' });
+  approval.readRoom.mockResolvedValue({ comision_anfitriona: 0 });
+  approval.getService.mockResolvedValue(undefined);
+  approval.executeEffects.mockResolvedValue(undefined);
   baucher.eliminarFotoBaucher.mockResolvedValue(undefined);
 });
 
@@ -141,5 +201,16 @@ describe('ServiceRequestRepository.create · baucher', () => {
     expect(baucher.eliminarFotoBaucher).toHaveBeenCalledWith('order_1718.webp', 'order', {
       codigo: 'SERV0001'
     });
+  });
+
+  it('traslada el baucher de la solicitud aprobada al servicio creado', async () => {
+    await ServiceRequestRepository.approve('request-1', 'user-1');
+
+    expect(approval.createService).toHaveBeenCalledWith(
+      expect.objectContaining({ baucher_foto: 'order_1718.webp' }),
+      'user-1',
+      { id: 'unidad-1' },
+      expect.any(Function)
+    );
   });
 });
