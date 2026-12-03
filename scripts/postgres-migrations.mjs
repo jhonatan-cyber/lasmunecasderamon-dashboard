@@ -5,6 +5,18 @@ import { createHash } from 'node:crypto';
 import { SCHEMA_INDEX_QUERIES, adoptionByEffects, buildSchemaIndex } from './migration-effects.mjs';
 
 const ADVISORY_LOCK_ID = 72419001;
+// Checksums de versiones desplegadas; solo se conservan si todos sus efectos
+// declarativos siguen presentes. El checksum almacenado no se modifica.
+const HISTORICAL_MIGRATION_CHECKSUMS = new Map([
+  [
+    '130_sync_event_transport.sql',
+    new Set(['7d9a2409a7f45d432b0fd4fef995d33bb168adc5acb9e4c50d36e177e83dd342'])
+  ],
+  [
+    '131_sync_nodes_unique_slot.sql',
+    new Set(['ea44ed6c8562e1f7be00a3c82249191272ad2339ddb595765e63d7d61c97083a'])
+  ]
+]);
 
 /**
  * Directorio de migraciones por defecto. Se resuelve al usarlo y no al
@@ -266,8 +278,21 @@ export async function migrate(
           // suma. Se re-chequea contra ese hash legacy antes de declarar la
           // migración cambiada; un cambio real de contenido sigue fallando.
           const legacyChecksum = createHash('sha256').update(sql).digest('hex');
-          if (previousChecksum !== legacyChecksum)
-            throw new Error(`Applied migration changed: ${filename}`);
+          if (previousChecksum !== legacyChecksum) {
+            const historicalChecksums = HISTORICAL_MIGRATION_CHECKSUMS.get(filename);
+            if (!historicalChecksums?.has(previousChecksum))
+              throw new Error(`Applied migration changed: ${filename}`);
+
+            const compatibility = adoptionByEffects(sql, await readIndex());
+            if (!compatibility.adopt)
+              throw new Error(
+                `Applied migration changed: ${filename} (historical schema check failed: ${compatibility.reason})`
+              );
+
+            logger.warn(
+              `Known historical checksum for ${filename}; schema effects verified and the ledger checksum is preserved.`
+            );
+          }
         }
         continue;
       }

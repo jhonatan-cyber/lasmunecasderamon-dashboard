@@ -1,4 +1,4 @@
-CREATE UNIQUE INDEX sync_nodes_unique_slot ON sync_nodes (node_slot);
+CREATE UNIQUE INDEX IF NOT EXISTS sync_nodes_unique_slot ON sync_nodes (node_slot);
 
 CREATE TABLE sync_node_sequence_state (
   sequence_name text PRIMARY KEY,
