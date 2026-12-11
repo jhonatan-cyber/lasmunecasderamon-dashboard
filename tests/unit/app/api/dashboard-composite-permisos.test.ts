@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  */
 
 const mocks = vi.hoisted(() => ({
-  usuario: { role: 'barman', permissions: {} } as {
+  usuario: { role: 'garzon', permissions: {} } as {
     role: string;
     permissions: Record<string, Record<string, boolean>>;
   },
@@ -70,7 +70,7 @@ beforeEach(() => {
 describe('alcance del composite del panel', () => {
   it('quien no tiene permiso de caja no recibe el estado de caja', async () => {
     mocks.usuario = {
-      role: 'barman',
+      role: 'garzon',
       permissions: { dashboard: { read: true }, finances: { read: false } }
     };
 
@@ -104,7 +104,7 @@ describe('alcance del composite del panel', () => {
 
   it('los alcances no comparten la misma clave de caché', async () => {
     mocks.usuario = {
-      role: 'barman',
+      role: 'garzon',
       permissions: { dashboard: { read: true }, finances: { read: false } }
     };
     await GET(peticion());

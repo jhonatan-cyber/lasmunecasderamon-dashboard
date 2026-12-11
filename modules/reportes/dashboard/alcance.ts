@@ -11,10 +11,15 @@ export type DashboardAlcance = 'completo' | 'operacional';
 /**
  * Qué alcanza a ver quien pide el composite.
  *
- * El estado de caja es del cajero: lo ve quien tiene permiso de caja
- * (`cash_register.view`, que en la matriz de permisos es `finances.read`).
- * El barman opera la barra y no la caja, así que su panel va sin cifras de
- * caja; el administrador tiene acceso implícito a todo.
+ * El estado de caja es del cajero, pero no es exclusivo suyo: la migración
+ * `015_barman_ver_caja.sql` le da al barman `cash_register.view` para que pueda
+ * verificar la caja abierta antes de vender, y ese par del catálogo es
+ * `finances.read` en la matriz. Con ese permiso, el alcance es `completo`.
+ *
+ * El alcance `operacional` queda para los roles sin permiso de caja (garzón y
+ * anfitriona): su composite no lleva cifras de caja. El panel del barman en el
+ * dashboard es el de barra (`BarmanDashboard`), así que igual no ve esta
+ * pantalla, pero la ruta le responde con lo que su permiso dice.
  */
 export function alcanceComposite(
   user: Pick<AuthenticatedUser, 'role' | 'permissions'>

@@ -992,6 +992,11 @@ arma por alcance de rol; si la respuesta es sí, basta con acotar la clave de
 caché y dejar constancia del acceso en la bitácora de auditoría, que la ruta ya
 registra.
 
+**Resuelto (2026-12-11):** el barman **sí** ve el estado de caja — la migración
+`015_barman_ver_caja.sql` le asigna `cash_register.view`, que en la matriz es
+`finances.read`. El alcance `operacional` queda para los roles sin permiso de
+caja (garzón y anfitriona). Ver la bitácora del 2026-12-11.
+
 **Archivos:**
 
 - Modificar: lib/cache/dashboardCache.ts (la clave del composite incluye el
@@ -1439,15 +1444,22 @@ verificación y cualquier desviación. Formato de una línea por tarea.
       `arquitectura:limites` en verde (4 hallazgos, 4 excepciones), 529/529 pruebas
       unitarias dirigidas (60 archivos) y 4/4 del contrato de Postgres. T15 sigue
       abierta: depende de una decisión de negocio sobre el alcance del barman.
-- [x] 2026-12-11 — T15: **decisión de negocio resuelta con evidencia del repo: el barman
-      no ve el estado de caja.** Motivos: (1) el barman tiene su propio panel
-      (`components/bar/BarmanDashboard.tsx`), que muestra recepciones y stock de
-      barra; el panel general no se le renderiza nunca; (2) la ruta del composite
-      exige el permiso `dashboard.read` y el rol barman tiene `dashboard.view`
-      (`migrations/013_permisos_barman.sql:12`), así que hoy no lo alcanza; (3) el
-      efectivo en caja y el balance son del cajero: el permiso de caja es
-      `cash_register.view`, que en la matriz es `finances.read`, y el barman no lo
-      tiene (migraciones 012/013/015/027/031).
+- [x] 2026-12-11 — T15: **decisión de negocio resuelta con evidencia del repo:
+      el barman sí ve el estado de caja.** Motivos: (1) la migración
+      `015_barman_ver_caja.sql` le asigna al rol barman el permiso
+      `cash_register.view` —"el Barman debe poder verificar la caja abierta para
+      vender"— y ese par del catálogo es `finances.read` en la matriz, así que
+      el barman alcanza el alcance `completo`; (2) el panel del barman en el
+      dashboard es el de barra (`components/bar/BarmanDashboard.tsx`), con
+      recepciones y stock de barra, pero la ruta del composite le responde igual
+      con lo que su permiso permite.
+
+      Corrección (mismo día): la primera anotación de esta decisión decía que el
+      barman **no** veía la caja porque le faltaba `cash_register.view`. Eso
+      venía de la base local de desarrollo, que está sembrada a medias (14
+      permisos de 134, sin ese par); contra una base sembrada desde el dump del
+      repo (`pnpm db:setup`: 132 migraciones y 134 permisos) el barman sí lo
+      tiene. La decisión queda como está el código: el barman ve la caja.
 
       Cómo queda acotado: la ruta calcula el **alcance** desde los permisos del
       usuario (`alcanceComposite`): `completo` para quien tiene permiso de caja (o
@@ -1614,9 +1626,11 @@ verificación y cualquier desviación. Formato de una línea por tarea.
   un alcance queda mal declarado, una pantalla puede mostrar datos viejos. La
   mitigación es que el alcance se declara junto a la clave, en el mismo archivo,
   y que la suite de Redis cubre la supervivencia de alcances ajenos.
-- La acotación del composite por rol cambia lo que ve el barman. Es un cambio
-  visible para el usuario: requiere la decisión de negocio de la sección 7, T15,
-  y avisar al equipo antes de desplegar.
+- La acotación del composite por rol cambia lo que ve quien no tiene permiso de
+  caja. Es un cambio visible para el usuario: la decisión de negocio de la
+  sección 7, T15, ya está tomada y documentada en la bitácora (el barman sí ve
+  la caja, porque la migración 015 le da `cash_register.view`), pero conviene
+  avisar al equipo antes de desplegar.
 - La reescritura de la comparativa cambia el SQL de un cálculo central. El plan
   de esta tarea no cambia los nombres de las columnas de salida: cualquier
   diferencia de valor que aparezca debe ser una diferencia real de alcance, no
