@@ -160,6 +160,14 @@ export function buildComparisonParams(now: string, yesterday: string): string[] 
 }
 
 export class StatsQueries {
+  /**
+   * Pronostico del turno: compared la caja abierta con la duracion media de las
+   * ultimas cajas cerradas.
+   *
+   * La CTE de ingresos se limita a las cajas que entran en la comparacion (la
+   * activa y las del historico) y se agrega por caja: antes recorria ventas y
+   * servicios enteros y se materializaba dos veces.
+   */
   static async getShiftForecast() {
     const rows = await query<Record<string, unknown>[]>(
       `WITH active AS (
@@ -172,10 +180,19 @@ export class StatsQueries {
           AND fecha_cierre - fecha_apertura <= INTERVAL '24 hours'
         ORDER BY fecha_cierre DESC LIMIT 14
       ), revenue AS (
-        SELECT caja_id, fecha_crea, total - COALESCE(cargo_tarjeta, 0) AS amount
-        FROM ventas WHERE estado IN (1, 2)
-        UNION ALL
-        SELECT caja_id, fecha_crea, total AS amount FROM servicios WHERE estado IN (1, 2)
+        SELECT caja_id, SUM(amount) AS amount
+        FROM (
+          SELECT caja_id, total - COALESCE(cargo_tarjeta, 0) AS amount
+          FROM ventas
+          WHERE estado IN (1, 2)
+            AND caja_id IN (SELECT id_caja FROM active UNION SELECT id_caja FROM history)
+          UNION ALL
+          SELECT caja_id, total AS amount
+          FROM servicios
+          WHERE estado IN (1, 2)
+            AND caja_id IN (SELECT id_caja FROM active UNION SELECT id_caja FROM history)
+        ) ingresos
+        GROUP BY caja_id
       )
       SELECT a.id_caja AS caja_id,
         EXTRACT(EPOCH FROM (CAST(? AS timestamp) - a.fecha_apertura)) / 60 AS elapsed_minutes,
