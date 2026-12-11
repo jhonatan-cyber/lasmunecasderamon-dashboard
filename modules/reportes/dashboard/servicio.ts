@@ -1,4 +1,5 @@
 import { StatsRepository } from '@/modules/reportes/dashboard/repositorio';
+import type { DashboardAlcance } from '@/modules/reportes/dashboard/alcance';
 
 /**
  * Servicio del panel: expone lo que consume una ruta. Las consultas que no
@@ -22,8 +23,16 @@ export class StatsService {
     return await StatsRepository.getSalesByWeek(offset);
   }
 
-  static async getDashboardComposite() {
-    return await StatsRepository.getDashboardComposite();
+  /**
+   * Composite del panel.
+   *
+   * El alcance decide qué secciones van en la respuesta: `operacional` deja
+   * fuera el estado de caja, que es del cajero.
+   */
+  static async getDashboardComposite(alcance: DashboardAlcance = 'completo') {
+    const composite = await StatsRepository.getDashboardComposite();
+    if (alcance === 'completo') return composite;
+    return { ...composite, cajaStats: null };
   }
 
   static async getUserDashboardSummary(userId: string, role: string) {

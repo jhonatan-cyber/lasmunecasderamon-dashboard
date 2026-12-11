@@ -206,7 +206,8 @@ export const DashboardCompositeSchema = z.object({
   generatedAt: z.iso.datetime({ offset: true }).optional(),
   fromCache: z.boolean().optional(),
   insights: DashboardInsightsSchema,
-  cajaStats: DashboardCajaStatsSchema,
+  // Sin alcance de caja (alcance operacional) el bloque llega nulo.
+  cajaStats: DashboardCajaStatsSchema.nullable(),
   loggedUsers: DashboardLoggedUsersSchema,
   timers: z.array(DashboardTimerSchema),
   // `RoomRepository.getAll()` ya devuelve filas parseadas con este mismo schema.
