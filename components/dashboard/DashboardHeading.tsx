@@ -33,7 +33,7 @@ export function SectionHeading({
 }
 
 interface PanelHeadingProps {
-  icon: LucideIcon;
+  icon?: LucideIcon;
   title: string;
   description?: string;
   tone?: DashboardHeadingTone;
@@ -50,9 +50,11 @@ export function PanelHeading({
 }: PanelHeadingProps) {
   return (
     <div className={cn('flex items-center gap-3 px-1', className)}>
-      <div className={cn('rounded-xl p-2', tones[tone].tile)}>
-        <Icon aria-hidden='true' className='h-4 w-4' />
-      </div>
+      {Icon && (
+        <div className={cn('rounded-xl p-2', tones[tone].tile)}>
+          <Icon aria-hidden='true' className='h-4 w-4' />
+        </div>
+      )}
       <div className='flex flex-col'>
         <span className='text-xs font-black uppercase tracking-widest text-slate-900 dark:text-white'>
           {title}

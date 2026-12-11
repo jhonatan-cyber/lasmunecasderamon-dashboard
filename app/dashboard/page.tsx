@@ -15,6 +15,7 @@ import TopPerformers from '@/components/dashboard/TopPerformers';
 import ForecastInsights from '@/components/dashboard/ForecastInsights';
 import LoggedUsersCards from '@/components/dashboard/LoggedUsersCards';
 import { PanelHeading, SectionHeading } from '@/components/dashboard/DashboardHeading';
+import { DashboardPanel } from '@/components/dashboard/DashboardPanel';
 import { ReplenishmentNotice } from '@/components/purchases/ReplenishmentNotice';
 import { PermissionGuard } from '@/components/auth/PermissionGuard';
 
@@ -131,9 +132,12 @@ function GeneralDashboard({ user }: { user: CurrentUser }) {
                   description='Logs de Turno'
                   tone='slate'
                 />
-                <div className='rounded-2xl border border-slate-200/60 bg-white dark:border-slate-800/60 dark:bg-slate-950/40 p-6 shadow-xl shadow-slate-200/20 dark:shadow-none min-h-[300px]'>
+                <DashboardPanel
+                  className='shadow-xl shadow-slate-200/20 dark:shadow-none min-h-[300px]'
+                  contentClassName='p-6'
+                >
                   <RecentActivityCompact />
-                </div>
+                </DashboardPanel>
               </div>
             </div>
           </section>
