@@ -97,8 +97,8 @@ export interface CajaGeneralStats {
 export const COMPARISON_SQL = `SELECT
           COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= DATE(?) AND v.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS sales_today,
           COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= DATE(?) AND v.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS sales_yesterday,
-          COALESCE((SELECT SUM(s.total) FROM servicios s WHERE s.estado IN (1, 2) AND s.fecha_crea >= DATE(?) AND s.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS services_today,
-          COALESCE((SELECT SUM(s.total) FROM servicios s WHERE s.estado IN (1, 2) AND s.fecha_crea >= DATE(?) AND s.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS services_yesterday,
+          COALESCE((SELECT SUM(s.total) FROM servicios s WHERE s.estado = 1 AND s.fecha_crea >= DATE(?) AND s.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS services_today,
+          COALESCE((SELECT SUM(s.total) FROM servicios s WHERE s.estado = 1 AND s.fecha_crea >= DATE(?) AND s.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS services_yesterday,
           COALESCE((SELECT COUNT(*) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= date_trunc('week', CAST(DATE(?) AS timestamp)) AND v.fecha_crea < (date_trunc('week', CAST(DATE(?) AS timestamp)) + make_interval(days => CAST(7 AS integer)))), 0) AS sales_count_week,
           COALESCE((SELECT COUNT(*) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= (date_trunc('week', CAST(DATE(?) AS timestamp)) - make_interval(days => CAST(7 AS integer))) AND v.fecha_crea < date_trunc('week', CAST(DATE(?) AS timestamp))), 0) AS sales_count_previous_week,
           COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= date_trunc('week', CAST(DATE(?) AS timestamp)) AND v.fecha_crea < (date_trunc('week', CAST(DATE(?) AS timestamp)) + make_interval(days => CAST(7 AS integer)))), 0) AS sales_total_week,
@@ -831,9 +831,9 @@ export class StatsQueries {
               COALESCE(SUM(CASE WHEN v.metodo_pago = 'efectivo' THEN v.total ELSE 0 END), 0) as total_ventas_efectivo,
               COALESCE(SUM(CASE WHEN v.metodo_pago = 'tarjeta' THEN v.total ELSE 0 END), 0) as total_ventas_tarjeta,
               COALESCE(SUM(CASE WHEN v.metodo_pago = 'transferencia' THEN v.total ELSE 0 END), 0) as total_ventas_transferencia,
-              (SELECT COALESCE(SUM(total), 0) FROM servicios WHERE caja_id = ? AND estado IN (1, 2)) as total_servicios,
-              (SELECT COUNT(*) FROM servicios WHERE caja_id = ? AND estado IN (1, 2)) as cantidad_servicios,
-              (SELECT COALESCE(AVG(total), 0) FROM servicios WHERE caja_id = ? AND estado IN (1, 2)) as promedio_servicio
+              (SELECT COALESCE(SUM(total), 0) FROM servicios WHERE caja_id = ? AND estado = 1) as total_servicios,
+              (SELECT COUNT(*) FROM servicios WHERE caja_id = ? AND estado = 1) as cantidad_servicios,
+              (SELECT COALESCE(AVG(total), 0) FROM servicios WHERE caja_id = ? AND estado = 1) as promedio_servicio
             FROM ventas v
             WHERE v.caja_id = ? AND v.estado IN (1, 2)`,
               [cajaId, cajaId, cajaId, cajaId]
