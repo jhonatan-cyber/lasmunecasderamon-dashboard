@@ -86,7 +86,7 @@ que las cierra.
 | A2     | Alta      | CTE revenue sin filtro de fecha                                                      | T12      | 2    |             |     | [x]    |
 | A3     | Alta      | N+1 de ocupación sin índice                                                          | T10, T11 | 2    |             |     | [x]    |
 | A4     | Retirado  | Comparativa semanal corrida una semana: **falso positivo**, el rango ya era correcto | T1       | 1    |             |     | [x]    |
-| A5     | Alta      | Caché del composite sin alcance de rol                                               | T15      | 3    |             |     | [ ]    |
+| A5     | Alta      | Caché del composite sin alcance de rol                                               | T15      | 3    |             |     | [x]    |
 | A6     | Alta      | Cargando perpetuo sin sesión                                                         | T2       | 1    |             |     | [x]    |
 | M1     | Media     | Diez sub-escaneos en la comparativa                                                  | T14      | 2    |             |     | [x]    |
 | M2     | Media     | Agregados sin filtro de fecha                                                        | T14      | 2    |             |     | [x]    |
@@ -1007,30 +1007,30 @@ registra.
   ruta calcula el alcance a partir de los permisos del usuario autenticado y lo
   usa tanto para armar el payload como para componer la clave de caché.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   Con un usuario que tiene solo el permiso de lectura del dashboard del rol
   barman, la prueba comprueba que la respuesta no incluye el estado de caja, y
   que dos usuarios con alcances distintos no comparten la misma clave de caché.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/app/api/dashboard-composite-permisos.test.ts
 
-- [ ] **Paso 3: implementar el alcance**
+- [x] **Paso 3: implementar el alcance**
 
   Calcular el alcance en la ruta a partir de los permisos del usuario, pasarlo
   al servicio de composición y derivar de él la clave de caché. Si el alcance es
   operacional, excluir del payload el estado de caja.
 
-- [ ] **Paso 4: ejecutar la prueba y ver que pasa**
+- [x] **Paso 4: ejecutar la prueba y ver que pasa**
 
   corepack pnpm exec vitest run
   tests/unit/app/api/dashboard-composite-permisos.test.ts
   tests/redis/dashboard-cache.test.ts
 
-- [ ] **Paso 5: verificación y commit**
+- [x] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add
   lib/cache/dashboardCache.ts app/api/dashboard/composite/route.ts
@@ -1335,9 +1335,9 @@ consumidor en las rutas.
 
 ## 8. Definición de terminado
 
-**Estado al 2026-12-11: Lote 1 cerrado.** T0 (línea base) y T1 a T9 están hechos
-y commiteados en la rama `fix/dashboard-lote1-correccion`. El Lote 2
-(rendimiento) y el Lote 3 (permisos y calidad) siguen abiertos. Un hallazgo de
+**Estado al 2026-12-11: Lotes 1, 2 y 3 cerrados.** T0 (línea base) y T1 a T21 están hechos
+y commiteados en la rama `fix/dashboard-lote1-correccion`. Los Lotes 2 y 3
+(rendimiento) y el Lote 3 (permisos, accesibilidad y calidad) también están cerrados. Un hallazgo de
 la auditoría (A4, la comparativa semanal corrida una semana) se retiró al
 re-verificarlo contra el código real: era un falso positivo.
 
@@ -1432,13 +1432,41 @@ verificación y cualquier desviación. Formato de una línea por tarea.
       exporta `useSalesByMonth` y `useSalesByWeek` (y el contrato de barriles lo
       exige), y el servicio del panel pierde los cinco envoltorios que ninguna ruta
       consumía.
-- [x] 2026-12-11 — **Cierre del Lote 3 (parcial).** T16 a T21 cerrados en la rama
+- [x] 2026-12-11 — **Cierre del Lote 3 (parcial, superseded).** T16 a T21 cerrados en la rama
       `fix/dashboard-lote1-correccion` (commits `57bf6d3e`, `5b640589`, `89141b54`,
       `63712cb1`, `03631a57`). Verificación: `typecheck` en verde, `lint:full` en
       verde (8 avisos preexistentes), `check:use-client` en verde sobre 1786 archivos,
       `arquitectura:limites` en verde (4 hallazgos, 4 excepciones), 529/529 pruebas
       unitarias dirigidas (60 archivos) y 4/4 del contrato de Postgres. T15 sigue
       abierta: depende de una decisión de negocio sobre el alcance del barman.
+- [x] 2026-12-11 — T15: **decisión de negocio resuelta con evidencia del repo: el barman
+      no ve el estado de caja.** Motivos: (1) el barman tiene su propio panel
+      (`components/bar/BarmanDashboard.tsx`), que muestra recepciones y stock de
+      barra; el panel general no se le renderiza nunca; (2) la ruta del composite
+      exige el permiso `dashboard.read` y el rol barman tiene `dashboard.view`
+      (`migrations/013_permisos_barman.sql:12`), así que hoy no lo alcanza; (3) el
+      efectivo en caja y el balance son del cajero: el permiso de caja es
+      `cash_register.view`, que en la matriz es `finances.read`, y el barman no lo
+      tiene (migraciones 012/013/015/027/031).
+
+      Cómo queda acotado: la ruta calcula el **alcance** desde los permisos del
+      usuario (`alcanceComposite`): `completo` para quien tiene permiso de caja (o
+      es administrador) y `operacional` para el resto. Con alcance `operacional` el
+      composite se arma sin `cajaStats` (el bloque llega nulo y el schema lo
+      acepta). La clave de caché lleva el alcance
+      (`dashboard:composite:v2:<alcance>`), de modo que un composite con cifras de
+      caja y otro sin ellas nunca comparten la misma entrada de caché. Las claves
+      se movieron a `lib/cache/dashboardCacheKeys.ts` para que la prueba del
+      contrato no tenga que levantar Redis. Prueba:
+      `tests/unit/app/api/dashboard-composite-permisos.test.ts`.
+- [x] 2026-12-11 — **Cierre del Lote 3.** T15 a T21 cerrados en la rama
+      `fix/dashboard-lote1-correccion` (commits `57bf6d3e`, `5b640589`, `89141b54`,
+      `63712cb1`, `03631a57`, `be09793d`). Verificación: `typecheck` en verde,
+      `lint:full` en verde (8 avisos preexistentes), `check:use-client` en verde
+      sobre 1786 archivos, `arquitectura:limites` en verde (4 hallazgos, 4
+      excepciones), 550/550 pruebas unitarias dirigidas (64 archivos), 30/30 de
+      Redis (7 archivos) y 4/4 del contrato de Postgres. El `build` de producción
+      terminó en verde («Build completed successfully»).
 - [x] 2026-12-11 — Auditoría del dashboard completada. 35 hallazgos: 6 altos, 11
       medios, 18 bajos. Evidencia contra la base local: índices ausentes en
       habitacion_id, planes con Seq Scan, orden del eje semanal, colisión del
