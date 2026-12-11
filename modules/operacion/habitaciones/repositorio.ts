@@ -18,19 +18,29 @@ const SQL_SOLO_VENTAS =
  * cuenta abierta con tiempo siguen usando la habitación, aunque `habitaciones`
  * no tenga el estado 2 guardado.
  */
-const SQL_OCUPADA = `(
-  EXISTS (SELECT 1 FROM servicios s WHERE s.habitacion_id = h.id_habitacion AND s.estado IN (2, 3))
-  OR EXISTS (
-    SELECT 1 FROM ventas v
-    WHERE v.habitacion_id = h.id_habitacion AND v.estado IN (2, 3) AND COALESCE(v.tiempo, 0) > 0
-  )
-  OR EXISTS (
-    SELECT 1 FROM cuentas c
-    WHERE c.habitacion_id = h.id_habitacion AND c.estado = 1 AND COALESCE(c.tiempo_actual, c.tiempo) > 0
-  )
+/**
+ * Habitaciones ocupadas de verdad.
+ *
+ * Un servicio en uso (2) o pausado (3), una venta con tiempo, o una cuenta
+ * abierta con tiempo siguen usando la habitación, aunque `habitaciones` no tenga
+ * el estado 2 guardado.
+ *
+ * Antes eran tres sub-consultas correladas (`EXISTS` sobre servicios, ventas y
+ * cuentas) que se evaluaban una vez por cada habitación, y no habia ningun
+ * indice sobre `habitacion_id`: cada habitacion recorria entera las tres
+ * tablas. Ahora el conjunto de ocupadas se calcula una sola vez por consulta
+ * (CTE) y se une por identificador.
+ */
+const SQL_OCUPADAS_CTE = `ocupadas AS (
+  SELECT habitacion_id FROM servicios WHERE estado IN (2, 3)
+  UNION
+  SELECT habitacion_id FROM ventas WHERE estado IN (2, 3) AND COALESCE(tiempo, 0) > 0
+  UNION
+  SELECT habitacion_id FROM cuentas WHERE estado = 1 AND COALESCE(tiempo_actual, tiempo) > 0
 )`;
 
-const SQL_SELECT_OCUPADA = `CASE WHEN ${SQL_OCUPADA} THEN 1 ELSE 0 END AS ocupada`;
+/** La habitacion esta ocupada si aparece en el conjunto de ocupadas. */
+const SQL_SELECT_OCUPADA = 'CASE WHEN o.habitacion_id IS NOT NULL THEN 1 ELSE 0 END AS ocupada';
 
 export class RoomRepository {
   private static mapRoomFromDB(row: Record<string, unknown>): RoomType {
@@ -55,52 +65,57 @@ export class RoomRepository {
     });
   }
 
+  /**
+   * Consulta de habitaciones con su estado de ocupacion.
+   *
+   * `where` se interpola en la consulta: solo lo usan las cuatro variantes de
+   * `getAll`, y los valores viajan siempre como parametros.
+   */
+  private static async consultarHabitaciones(
+    where: string,
+    params: unknown[] = []
+  ): Promise<RoomType[]> {
+    const rows = await query<Record<string, unknown>[]>(
+      `WITH ${SQL_OCUPADAS_CTE}
+       SELECT h.*, ${SQL_SELECT_OCUPADA}
+       FROM habitaciones h
+       LEFT JOIN ocupadas o ON o.habitacion_id = h.id_habitacion
+       ${where}
+       ORDER BY h.display_order ASC, h.id_habitacion ASC`,
+      params
+    );
+    return rows.map(row => this.mapRoomFromDB(row));
+  }
+
   static async getAll(status?: string): Promise<RoomType[]> {
-    const order = 'ORDER BY h.display_order ASC, h.id_habitacion ASC';
-    let results: Record<string, unknown>[];
     if (status === '1') {
       // Disponibles: activas y sin actividad, más las de solo ventas (nunca se
       // ocupan) mientras estén activas.
-      results = await query<Record<string, unknown>[]>(
-        `SELECT h.*, ${SQL_SELECT_OCUPADA}
-         FROM habitaciones h
-         WHERE (${SQL_SOLO_VENTAS} AND h.estado <> 0)
-            OR (h.estado = 1 AND NOT ${SQL_OCUPADA})
-         ${order}`,
-        []
-      );
-    } else if (status === '2') {
-      results = await query<Record<string, unknown>[]>(
-        `SELECT h.*, ${SQL_SELECT_OCUPADA}
-         FROM habitaciones h
-         WHERE NOT ${SQL_SOLO_VENTAS}
-           AND h.estado <> 0
-           AND (h.estado = 2 OR ${SQL_OCUPADA})
-         ${order}`,
-        []
-      );
-    } else if (status !== undefined) {
-      results = await query<Record<string, unknown>[]>(
-        `SELECT h.*, ${SQL_SELECT_OCUPADA}
-         FROM habitaciones h
-         WHERE h.estado = ?
-         ${order}`,
-        [status]
-      );
-    } else {
-      results = await query<Record<string, unknown>[]>(
-        `SELECT h.*, ${SQL_SELECT_OCUPADA}
-         FROM habitaciones h
-         ${order}`,
-        []
+      return this.consultarHabitaciones(
+        `WHERE (${SQL_SOLO_VENTAS} AND h.estado <> 0)
+            OR (h.estado = 1 AND o.habitacion_id IS NULL)`
       );
     }
-    return results.map(row => this.mapRoomFromDB(row));
+    if (status === '2') {
+      return this.consultarHabitaciones(
+        `WHERE NOT ${SQL_SOLO_VENTAS}
+          AND h.estado <> 0
+          AND (h.estado = 2 OR o.habitacion_id IS NOT NULL)`
+      );
+    }
+    if (status !== undefined) {
+      return this.consultarHabitaciones('WHERE h.estado = ?', [status]);
+    }
+    return this.consultarHabitaciones('');
   }
 
   static async getById(id: string): Promise<RoomType | null> {
     const rows = await query<Record<string, unknown>[]>(
-      `SELECT h.*, ${SQL_SELECT_OCUPADA} FROM habitaciones h WHERE h.id_habitacion = ?`,
+      `WITH ${SQL_OCUPADAS_CTE}
+       SELECT h.*, ${SQL_SELECT_OCUPADA}
+       FROM habitaciones h
+       LEFT JOIN ocupadas o ON o.habitacion_id = h.id_habitacion
+       WHERE h.id_habitacion = ?`,
       [id]
     );
     return rows[0] ? this.mapRoomFromDB(rows[0]) : null;
