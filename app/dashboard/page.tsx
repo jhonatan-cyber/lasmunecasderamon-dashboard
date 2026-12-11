@@ -32,10 +32,26 @@ const BarmanDashboard = dynamic(() => import('@/components/bar/BarmanDashboard')
 
 export default function Dashboard() {
   const { user, loading } = useCurrentUser();
-  if (loading || !user)
+  const router = useRouter();
+
+  // Sin sesión no hay dashboard que mostrar: se avisa y se manda al login.
+  // Antes las dos condiciones se mezclaban en una sola guarda y la pantalla
+  // quedaba en "Cargando dashboard…" para siempre cuando la sesión no existía.
+  useEffect(() => {
+    if (!loading && !user) router.replace('/login?redirect=%2Fdashboard');
+  }, [loading, user, router]);
+
+  if (loading)
     return (
       <p role='status' className='p-4 text-muted-foreground sm:p-6'>
         Cargando dashboard…
+      </p>
+    );
+
+  if (!user)
+    return (
+      <p role='status' className='p-4 text-muted-foreground sm:p-6'>
+        Sesión no disponible. Redirigiendo al inicio de sesión…
       </p>
     );
   if (user.role?.toLowerCase() === 'barman')

@@ -267,29 +267,29 @@ y nunca redirige al login.
 - Produce: tres ramas explícitas: cargando (skeleton), sin sesión (redirección a
   /login) y con sesión (dashboard).
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   Con el hook useCurrentUser simulado devolviendo user null y loading false, el
   componente debe renderizar un estado de sesión ausente y no el texto Cargando
   dashboard….
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run tests/unit/app/dashboard-sesion.test.tsx
 
-- [ ] **Paso 3: separar las dos ramas**
+- [x] **Paso 3: separar las dos ramas**
 
   Reemplazar la guarda única por tres: si loading, mostrar el skeleton actual
   con role status; si no hay user, invocar router.replace('/login') en un
   useEffect y renderizar null; si hay user, continuar con el flujo actual que ya
   distingue barman, anfitriona y garzon.
 
-- [ ] **Paso 4: ejecutar la prueba y ver que pasa**
+- [x] **Paso 4: ejecutar la prueba y ver que pasa**
 
   corepack pnpm exec vitest run tests/unit/app/dashboard-sesion.test.tsx
   tests/unit/app/dashboard.test.tsx
 
-- [ ] **Paso 5: verificación y commit**
+- [x] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add app/dashboard/page.tsx
   tests/unit/app/dashboard-sesion.test.tsx git commit -m "fix(dashboard):
@@ -1398,6 +1398,7 @@ verificación y cualquier desviación. Formato de una línea por tarea.
       docs/PLAN_SEGUIMIENTO_DASHBOARD_2026-12-11.md
 - [x] 2026-12-11 — T0: línea base de SQL congelada en
       docs/rendimiento/dashboard-linea-base-2026-12-11.md (commit 47d371a9).
+- [x] 2026-12-11 — T2: la pantalla del dashboard separa carga, ausencia de sesión y sesión activa; sin sesión avisa y redirige al login en vez de quedarse en «Cargando dashboard…».
 - [x] 2026-12-11 — **A4 retirado.** Al re-verificar T1 contra el código real
       (parámetros extraídos del fuente y ventanas calculadas por Postgres), los
       rangos de semana de la comparativa se anclan en `now`: la semana previa es

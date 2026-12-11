@@ -1,14 +1,19 @@
 import type { ReactNode } from 'react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import Dashboard from '@/app/dashboard/page';
 
-const mocks = vi.hoisted(() => ({ role: 'admin', replace: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  role: 'admin',
+  replace: vi.fn(),
+  cargando: false,
+  sinSesion: false
+}));
 
 vi.mock('@/hooks/auth/useCurrentUser', () => ({
   useCurrentUser: () => ({
-    user: { id: 1, name: 'Usuario de prueba', role: mocks.role },
-    loading: false
+    user: mocks.sinSesion ? null : { id: 1, name: 'Usuario de prueba', role: mocks.role },
+    loading: mocks.cargando
   })
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: mocks.replace }) }));
@@ -32,6 +37,8 @@ vi.mock('@/components/purchases/ReplenishmentNotice', () => ({
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.role = 'admin';
+  mocks.cargando = false;
+  mocks.sinSesion = false;
 });
 afterEach(cleanup);
 
@@ -62,4 +69,30 @@ it('prioriza los reportes para cajeros', () => {
   expectBefore('Métricas Críticas de Operación', 'Reportes del Cajero');
   expectBefore('Reportes del Cajero', 'Operación en Tiempo Real');
   expectBefore('Reportes del Cajero', 'Tendencias de Venta Diaria');
+});
+
+describe('estado de la sesión', () => {
+  it('muestra el estado de carga solo mientras se resuelve la sesión', () => {
+    mocks.cargando = true;
+    render(<Dashboard />);
+
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando dashboard…');
+    expect(mocks.replace).not.toHaveBeenCalled();
+  });
+
+  it('sin sesión avisa y redirige al login en vez de quedar cargando', () => {
+    mocks.sinSesion = true;
+    render(<Dashboard />);
+
+    const estado = screen.getByRole('status');
+    expect(estado).not.toHaveTextContent('Cargando dashboard…');
+    expect(estado).toHaveTextContent('Sesión no disponible');
+    expect(mocks.replace).toHaveBeenCalledWith(expect.stringContaining('/login'));
+  });
+
+  it('con sesión no redirige al login', () => {
+    render(<Dashboard />);
+
+    expect(mocks.replace).not.toHaveBeenCalled();
+  });
 });
