@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 
 import { useEffect, useState, useMemo } from 'react';
 import { useSalesByMonth, useSalesByWeek } from '@/hooks/statistics/useSalesChart';
+import { construirEjeMensual, etiquetaDePeriodo } from '@/components/dashboard/eje-mensual';
 
 import {
   BarChart3,
@@ -155,38 +156,9 @@ export default function MiniSalesChart() {
         : weekData?.summary?.promedioDiario || 0;
 
     if (viewMode === 'month' && monthData?.data) {
-      const monthNames = [
-        'ENE',
-        'FEB',
-        'MAR',
-        'ABR',
-        'MAY',
-        'JUN',
-        'JUL',
-        'AGO',
-        'SEP',
-        'OCT',
-        'NOV',
-        'DIC'
-      ];
-
-      const fullYearData = monthNames.map((name, index) => ({
-        label: name,
-        ventas: 0,
-        cantidad_ventas: 0,
-        promedio: monthData.summary.promedioMensual || 0,
-        mes_num: index + 1
-      }));
-
-      monthData.data.forEach(item => {
-        const monthIndex = item.mes_num - 1;
-        if (fullYearData[monthIndex]) {
-          fullYearData[monthIndex].ventas = item.total;
-          fullYearData[monthIndex].cantidad_ventas = item.cantidad_ventas;
-        }
-      });
-
-      return fullYearData;
+      // El eje se arma desde el texto del mes (YYYY-MM): dos meses con el mismo
+      // nombre de dos años distintos no pueden ocupar la misma ranura.
+      return construirEjeMensual(monthData.data, monthData.summary.promedioMensual || 0);
     }
     if (viewMode === 'week' && weekData?.data) {
       return weekData.data.map(item => ({
@@ -206,7 +178,7 @@ export default function MiniSalesChart() {
       : (weekData?.summary.promedioDiario ?? 0);
   const currentPeriod =
     viewMode === 'month'
-      ? `AÑO ${monthData?.year || new Date().getFullYear()}`
+      ? etiquetaDePeriodo(monthData?.data ?? [], monthData?.year || new Date().getFullYear())
       : `SEMANA ${weekData?.startDate ? new Date(weekData.startDate).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }) : ''} - ${weekData?.endDate ? new Date(weekData.endDate).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }) : ''}`;
 
   if (!mounted || (loading && !monthData && !weekData))

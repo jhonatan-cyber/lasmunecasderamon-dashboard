@@ -5,8 +5,8 @@ import { queryKeys } from '@/lib/api/queryClient';
 import logger from '@/lib/utils/logger';
 
 export interface MonthSalesData {
+  /** Mes en texto YYYY-MM: el grafico deriva de el la etiqueta y el anio. */
   mes: string;
-  mes_num: number;
   total: number;
   cantidad_ventas: number;
 }

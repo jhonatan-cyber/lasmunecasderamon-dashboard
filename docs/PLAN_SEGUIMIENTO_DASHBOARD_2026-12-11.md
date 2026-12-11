@@ -90,7 +90,7 @@ que las cierra.
 | A6     | Alta      | Cargando perpetuo sin sesión                                                         | T2       | 1    |             |     | [ ]    |
 | M1     | Media     | Diez sub-escaneos en la comparativa                                                  | T14      | 2    |             |     | [ ]    |
 | M2     | Media     | Agregados sin filtro de fecha                                                        | T14      | 2    |             |     | [ ]    |
-| M3     | Media     | Colisión mes_num en el eje mensual                                                   | T3       | 1    |             |     | [ ]    |
+| M3     | Media     | Colisión mes_num en el eje mensual                                                   | T3       | 1    |             |     | [x]    |
 | M4     | Media     | Eje semanal desordenado                                                              | T4       | 1    |             |     | [ ]    |
 | M5     | Media     | Doble fetch de personal                                                              | T8       | 1    |             |     | [ ]    |
 | M6     | Media     | Cinco skeletons y cinco errores                                                      | T7       | 1    |             |     | [ ]    |
@@ -322,25 +322,25 @@ anterior.
 - La respuesta conserva year y summary; el encabezado del gráfico debe mostrar
   el rango real cubierto en vez de un único año.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   Con una respuesta que contiene 2025-12 y 2026-12 más los meses intermedios, el
   gráfico debe mostrar dos barras distintas para diciembre de cada año y ninguna
   debe pisarse. La prueba además comprueba que las etiquetas salen del texto mes
   y no de un arreglo fijo.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/components/dashboard/mini-sales-chart-mes.test.tsx
 
-- [ ] **Paso 3: quitar mes_num de la ruta y del tipo**
+- [x] **Paso 3: quitar mes_num de la ruta y del tipo**
 
   En la ruta, dejar de emitir mes_num. En hooks/statistics/useSalesChart.ts,
   quitar la propiedad mes_num de MonthSalesData y actualizar el test del hook
   que la menciona.
 
-- [ ] **Paso 4: reconstruir el chartData del componente**
+- [x] **Paso 4: reconstruir el chartData del componente**
 
   Ordenar monthData.data de forma ascendente por mes y mapear una ranura por
   fila, con la etiqueta derivada del mes (ene, feb, …, dic) y el año disponible
@@ -348,13 +348,13 @@ anterior.
   existentes sin rellenos con cero, para no sugerir que hubo ventas en meses que
   no aparecen en la consulta.
 
-- [ ] **Paso 5: ejecutar las pruebas y ver que pasan**
+- [x] **Paso 5: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run
   tests/unit/components/dashboard/mini-sales-chart-mes.test.tsx
   tests/unit/hooks/useSalesChart.test.tsx
 
-- [ ] **Paso 6: verificación y commit**
+- [x] **Paso 6: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add
   app/api/stats/sales-by-month/route.ts hooks/statistics/useSalesChart.ts
@@ -1398,6 +1398,7 @@ verificación y cualquier desviación. Formato de una línea por tarea.
       docs/PLAN_SEGUIMIENTO_DASHBOARD_2026-12-11.md
 - [x] 2026-12-11 — T0: línea base de SQL congelada en
       docs/rendimiento/dashboard-linea-base-2026-12-11.md (commit 47d371a9).
+- [x] 2026-12-11 — T3: el eje mensual se arma desde el texto del mes (YYYY-MM). Cuando la ventana de doce meses cruza el cambio de año hay una ranura por mes, así que diciembre de 2025 y diciembre de 2026 no se pisan y el mes más reciente no se pierde. La ruta y el tipo del hook ya no emiten `mes_num`.
 - [x] 2026-12-11 — T2: la pantalla del dashboard separa carga, ausencia de sesión y sesión activa; sin sesión avisa y redirige al login en vez de quedarse en «Cargando dashboard…».
 - [x] 2026-12-11 — **A4 retirado.** Al re-verificar T1 contra el código real
       (parámetros extraídos del fuente y ventanas calculadas por Postgres), los

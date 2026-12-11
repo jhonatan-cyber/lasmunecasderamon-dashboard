@@ -26,9 +26,10 @@ export const GET = withRoute(
         now.setMonth(now.getMonth() - offset * 12);
         const fallbackYear = now.getFullYear();
         const year = rows.length > 0 ? parseInt(rows[0].mes.slice(0, 4)) : fallbackYear;
+        // El mes viaja como texto (YYYY-MM): el grafico deriva de el la etiqueta y
+        // el anio, y asi dos meses con el mismo nombre de anios distintos no se pisan.
         const data = rows.map(r => ({
           mes: r.mes,
-          mes_num: parseInt(r.mes.slice(5, 7)),
           total: Number(r.total_ventas),
           cantidad_ventas: Number(r.cantidad_ventas)
         }));
