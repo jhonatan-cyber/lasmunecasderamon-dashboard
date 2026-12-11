@@ -53,7 +53,9 @@ vi.mock('@/modules/operacion/pedidos/repositorio', () => ({
 
 vi.mock('@/modules/reportes/dashboard/infraestructura', () => ({
   buildDashboardInsights: (args: any) => ({ args }),
-  buildCajaStatsResult: (args: any) => ({ args })
+  buildCajaStatsResult: (args: any) => ({ args }),
+  efectivoEnCaja: (cajaRow: any) =>
+    Number(cajaRow?.monto_apertura || 0) + Number(cajaRow?.efectivo || 0)
 }));
 
 import { StatsQueries } from '@/modules/reportes/dashboard/consultas';

@@ -10,5 +10,6 @@ export {
   buildDashboardInsights,
   buildPendingDashboardItem,
   buildCajaStatsResult,
+  efectivoEnCaja,
   type PendingDashboardItem
 } from '@/modules/reportes/dashboard/builders';

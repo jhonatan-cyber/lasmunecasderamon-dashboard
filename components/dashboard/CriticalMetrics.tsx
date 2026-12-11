@@ -75,11 +75,10 @@ export default function CriticalMetrics() {
   const sales = Number(businessStats?.total_ventas || 0);
   const services = Number(businessStats?.total_servicios || 0);
   const openingAmount = Number(businessStats?.monto_apertura || 0);
-  const movement =
-    Number(businessStats?.total_efectivo || 0) +
-    Number(businessStats?.total_tarjeta || 0) +
-    Number(businessStats?.total_transferencia || 0) -
-    openingAmount;
+  // Flujo del turno: el total de la caja menos el fondo inicial. Se toma del
+  // balance de la caja (que ya descuenta retiros y saldos prepago) en vez de
+  // sumar los totales por medio de pago, que no son el mismo ambito.
+  const movement = Number(businessStats?.balance_total || 0) - openingAmount;
 
   const pendingOrders = insights?.localStatus.orders.open || 0;
   const expiringServices = insights?.localStatus.services.expiringSoon || 0;

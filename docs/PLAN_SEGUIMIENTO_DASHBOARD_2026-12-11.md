@@ -96,7 +96,7 @@ que las cierra.
 | M6     | Media     | Cinco skeletons y cinco errores                                                      | T7       | 1    |             |     | [ ]    |
 | M7     | Media     | Error repetido con texto técnico                                                     | T7       | 1    |             |     | [ ]    |
 | M8     | Media     | Alcances cruzados en las KPIs                                                        | T6       | 1    |             |     | [ ]    |
-| M9     | Media     | Dos definiciones de efectivo en caja                                                 | T5       | 1    |             |     | [ ]    |
+| M9     | Media     | Dos definiciones de efectivo en caja                                                 | T5       | 1    |             |     | [x]    |
 | M10    | Media     | Gráfico sin estado de error                                                          | T7, T9   | 1    |             |     | [ ]    |
 | M11    | Media     | Contraste AA insuficiente                                                            | T17      | 3    |             |     | [ ]    |
 | B1-B18 | Baja      | Ver sección 9                                                                        | T16-T21  | 3    |             |     | [ ]    |
@@ -432,36 +432,38 @@ con método de pago efectivo.
   efectivo de las ventas de la caja abierta, el monto de apertura y los retiros,
   y devuelve las cuatro magnitudes con nombres inequívocos:
   - total_efectivo: suma de ventas con método de pago efectivo, sin apertura.
-  - efectivo_en_caja: efectivo en caja más apertura menos retiros.
+  - efectivo_en_caja: el cajón real, con la definición canónica del módulo de caja
+    (apertura + movimiento del turno; los retiros ya vienen descontados de
+    `cajas.efectivo` y solo se descuentan los saldos prepago pendientes).
   - monto_apertura: fondo inicial.
   - monto_retiros: retiros de la caja.
 - El compositor usa esa función y ninguna otra ruta recalcula estas magnitudes.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   La prueba llama al constructor con efectivo 100000, apertura 20000 y retiros
   5000, y afirma que total_efectivo vale 100000, efectivo_en_caja vale 115000 y
   que la apertura no se suma dos veces. Una segunda afirmación compara el
   resultado con el que devuelve la ruta de consultas para la misma fila.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/modules/reportes/dashboard-caja.test.ts
 
-- [ ] **Paso 3: unificar el cálculo**
+- [x] **Paso 3: unificar el cálculo**
 
   Reescribir buildCajaStatsResult con las cuatro magnitudes explícitas y
   eliminar el cálculo equivalente que vive en consultas.ts, dejando que ambos
   caminos llamen a la misma función. Revisar que el compositor y la ruta de
   resumen entreguen las mismas magnitudes con el mismo nombre.
 
-- [ ] **Paso 4: ejecutar la prueba y ver que pasa**
+- [x] **Paso 4: ejecutar la prueba y ver que pasa**
 
   corepack pnpm exec vitest run
   tests/unit/modules/reportes/dashboard-caja.test.ts
 
-- [ ] **Paso 5: verificación y commit**
+- [x] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add
   modules/reportes/dashboard/builders.ts modules/reportes/dashboard/consultas.ts
@@ -1398,6 +1400,7 @@ verificación y cualquier desviación. Formato de una línea por tarea.
       docs/PLAN_SEGUIMIENTO_DASHBOARD_2026-12-11.md
 - [x] 2026-12-11 — T0: línea base de SQL congelada en
       docs/rendimiento/dashboard-linea-base-2026-12-11.md (commit 47d371a9).
+- [x] 2026-12-11 — T5: `efectivo_en_caja` y los totales por medio de pago tienen una sola definición. El panel y el resumen de caja usan ahora el cálculo canónico del módulo de caja (`efectivoNetoCaja`): el cajón real con la apertura incluida, y los totales por medio de pago salen del agregado de ventas, sin la apertura. El resumen de caja (`/api/cash-register/status`) antes informaba el efectivo del turno sin el fondo inicial.
 - [x] 2026-12-11 — T4: el endpoint semanal ordena por fecha (`ORDER BY fecha_inicio ASC`). Antes ordenaba por la semana ISO descendente y ponía el día más reciente primero, partiendo la ventana en dos semanas al cruzar el cambio de semana. Verificado contra la base local: ahora la serie va de martes 08 a lunes 14 en orden cronológico.
 - [x] 2026-12-11 — T3: el eje mensual se arma desde el texto del mes (YYYY-MM). Cuando la ventana de doce meses cruza el cambio de año hay una ranura por mes, así que diciembre de 2025 y diciembre de 2026 no se pisan y el mes más reciente no se pierde. La ruta y el tipo del hook ya no emiten `mes_num`.
 - [x] 2026-12-11 — T2: la pantalla del dashboard separa carga, ausencia de sesión y sesión activa; sin sesión avisa y redirige al login en vez de quedarse en «Cargando dashboard…».

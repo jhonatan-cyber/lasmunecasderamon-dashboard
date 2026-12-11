@@ -96,6 +96,7 @@ export const DashboardCajaStatsSchema = z.object({
   caja_id: z.string().nullish(),
   monto_apertura: numero,
   efectivo_en_caja: numero,
+  monto_retiros: numero,
   total_efectivo: numero,
   total_tarjeta: numero,
   total_transferencia: numero,

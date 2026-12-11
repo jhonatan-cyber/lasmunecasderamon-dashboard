@@ -10,7 +10,8 @@ import { RoomService } from '@/modules/operacion';
 import { OrderService } from '@/modules/operacion';
 import {
   buildDashboardInsights,
-  buildCajaStatsResult
+  buildCajaStatsResult,
+  efectivoEnCaja
 } from '@/modules/reportes/dashboard/infraestructura';
 import type {
   CountRow,
@@ -631,7 +632,8 @@ export class StatsQueries {
         total_comision: Number(cajaRow.comision || 0),
         total_iva: Number(cajaRow.iva || 0),
         monto_apertura: Number(cajaRow.monto_apertura || 0),
-        efectivo_en_caja: Number(cajaRow.efectivo || 0),
+        // Misma definicion que el panel: apertura mas el movimiento del turno.
+        efectivo_en_caja: efectivoEnCaja(cajaRow),
         tiempo_abierta_horas: Number(cajaRow.horas_abierta || 0),
         tiempo_abierta_minutos: Number(cajaRow.minutos_abierta || 0),
         fecha_apertura_raw: (cajaRow.fecha_apertura as string | Date | null) || null,
@@ -958,7 +960,8 @@ export class StatsQueries {
       const cajaStatsResult = buildCajaStatsResult({
         cajaId,
         cajaRow,
-        cajaStats
+        cajaStats,
+        retiros: Number(withdrawalsRows[0]?.total || 0)
       });
 
       insights.forecast = {

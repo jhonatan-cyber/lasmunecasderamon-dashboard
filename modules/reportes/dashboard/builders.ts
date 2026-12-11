@@ -1,4 +1,4 @@
-import { totalCaja } from '@/lib/business/cajaEfectivo';
+import { totalCaja, efectivoNetoCaja, type CajaEfectivo } from '@/lib/business/cajaEfectivo';
 import { buildShiftForecast } from './forecast';
 import {
   buildAnomalies,
@@ -27,8 +27,43 @@ type CajaStatsResultInput = {
     cantidad_ventas?: unknown;
     total_servicios?: unknown;
     cantidad_servicios?: unknown;
+    /** Totales por medio de pago del agregado de ventas (nombre del composite). */
+    total_ventas_efectivo?: unknown;
+    total_ventas_tarjeta?: unknown;
+    total_ventas_transferencia?: unknown;
+    /** Totales por medio de pago (nombre del resumen de caja). */
+    total_efectivo?: unknown;
+    total_tarjeta?: unknown;
+    total_transferencia?: unknown;
   };
+  /** Retiros de la caja, ya descontados de `cajas.efectivo`. */
+  retiros?: number;
 };
+
+/** Convierte la fila cruda de `cajas` en lo que espera el calculo canonico del cajon. */
+function comoCajaEfectivo(cajaRow: Record<string, unknown> | null): CajaEfectivo {
+  const numero = (valor: unknown): number => parseFloat(String(valor ?? 0)) || 0;
+  return {
+    monto_apertura: numero(cajaRow?.monto_apertura),
+    efectivo: numero(cajaRow?.efectivo),
+    tarjeta: numero(cajaRow?.tarjeta),
+    transferencia: numero(cajaRow?.transferencia),
+    devolucion: numero(cajaRow?.devolucion),
+    saldo_clientes_descontado: numero(cajaRow?.saldo_clientes_descontado)
+  };
+}
+
+/**
+ * Efectivo real del cajon: apertura mas el movimiento del turno.
+ *
+ * `cajas.efectivo` ya viene neto de retiros, anticipos y devoluciones, asi que no
+ * se resta nada otra vez; solo quedan los saldos prepago pendientes. Es la misma
+ * funcion que usa el modulo de caja, para que el panel y la app digan el mismo
+ * numero.
+ */
+export function efectivoEnCaja(cajaRow: Record<string, unknown> | null): number {
+  return efectivoNetoCaja(comoCajaEfectivo(cajaRow));
+}
 
 export function buildDashboardInsights({
   salesToday,
@@ -179,18 +214,35 @@ export function buildPendingDashboardItem(
   };
 }
 
-export function buildCajaStatsResult({ cajaId, cajaRow, cajaStats }: CajaStatsResultInput) {
+export function buildCajaStatsResult({
+  cajaId,
+  cajaRow,
+  cajaStats,
+  retiros = 0
+}: CajaStatsResultInput) {
+  const numero = (valor: unknown): number => parseFloat(String(valor ?? 0)) || 0;
+  // Los totales por medio de pago salen del agregado de ventas, que es la misma
+  // fuente que usa el resumen de caja: no incluyen el monto de apertura.
+  const primerValor = (...valores: unknown[]): number => {
+    for (const valor of valores) {
+      if (valor !== undefined && valor !== null) return numero(valor);
+    }
+    return 0;
+  };
+
   return {
     caja_id: cajaId,
-    monto_apertura: parseFloat(String(cajaRow?.monto_apertura || '0')),
-    efectivo_en_caja:
-      parseFloat(String(cajaRow?.monto_apertura || '0')) +
-      parseFloat(String(cajaRow?.efectivo || '0')),
-    total_efectivo:
-      parseFloat(String(cajaRow?.monto_apertura || '0')) +
-      parseFloat(String(cajaRow?.efectivo || '0')),
-    total_tarjeta: parseFloat(String(cajaRow?.tarjeta || '0')),
-    total_transferencia: parseFloat(String(cajaRow?.transferencia || '0')),
+    monto_apertura: numero(cajaRow?.monto_apertura),
+    // Plata fisica en el cajon (apertura + movimiento del turno, menos saldos prepago).
+    efectivo_en_caja: efectivoEnCaja(cajaRow),
+    // Cobrado por medio de pago: sin el monto de apertura.
+    total_efectivo: primerValor(cajaStats.total_ventas_efectivo, cajaStats.total_efectivo),
+    total_tarjeta: primerValor(cajaStats.total_ventas_tarjeta, cajaStats.total_tarjeta),
+    total_transferencia: primerValor(
+      cajaStats.total_ventas_transferencia,
+      cajaStats.total_transferencia
+    ),
+    monto_retiros: retiros,
     total_anticipo: parseFloat(String(cajaRow?.anticipo || '0')),
     total_devolucion: parseFloat(String(cajaRow?.devolucion || '0')),
     total_comision: parseFloat(String(cajaRow?.comision || '0')),
@@ -200,7 +252,7 @@ export function buildCajaStatsResult({ cajaId, cajaRow, cajaStats }: CajaStatsRe
     cantidad_ventas: parseInt(String(cajaStats.cantidad_ventas || '0')),
     total_servicios: parseFloat(String(cajaStats.total_servicios || '0')),
     cantidad_servicios: parseInt(String(cajaStats.cantidad_servicios || '0')),
-    balance_total: totalCaja(cajaRow),
+    balance_total: totalCaja(comoCajaEfectivo(cajaRow)),
     tiempo_abierta_horas: cajaRow?.horas_abierta || 0,
     tiempo_abierta_minutos: cajaRow?.minutos_abierta || 0,
     fecha_apertura_raw: (cajaRow?.fecha_apertura as string | Date | null) || null,
