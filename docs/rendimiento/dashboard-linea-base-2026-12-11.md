@@ -1,34 +1,41 @@
 # Linea base de SQL del dashboard — 2026-12-11
 
-Generado por `scripts/diagnostico/dashboard-sql-baseline.mjs` (solo lectura, contra la base local).
+Generado por `scripts/diagnostico/dashboard-sql-baseline.mjs` (solo lectura,
+contra la base local).
 
 Comando:
 
     corepack pnpm exec node --import dotenv/config scripts/diagnostico/dashboard-sql-baseline.mjs
 
-Este documento es la referencia contra la que se contrasta el Lote 2 del plan de seguimiento
-(`docs/PLAN_SEGUIMIENTO_DASHBOARD_2026-12-11.md`). Las consultas de las secciones de EXPLAIN son
-copias de lectura de `modules/reportes/dashboard/consultas.ts`; si esas consultas cambian, hay que
+Este documento es la referencia contra la que se contrasta el Lote 2 del plan de
+seguimiento (`docs/PLAN_SEGUIMIENTO_DASHBOARD_2026-12-11.md`). Las consultas de
+las secciones de EXPLAIN son copias de lectura de
+`modules/reportes/dashboard/consultas.ts`; si esas consultas cambian, hay que
 actualizar el script en el mismo commit.
 
 ## Lectura rapida de los hallazgos
 
-- **La base local es minima** (3 ventas, 4 servicios, 1 caja, 10 habitaciones). Los tiempos absolutos no
-  son representativos de produccion; lo que se congela aqui es la *forma* del plan de ejecucion
-  (recorrido secuencial, ordenacion, ausencia de filtro de fecha), que si escala con el volumen.
-- **No hay ningun indice sobre `habitacion_id`** salvo el de la clave foranea de `detalle_pedidos`:
-  la condicion de ocupacion hace un recorrido secuencial sobre `servicios`, `ventas` y `cuentas` por cada
-  habitacion (hallazgo A3).
-- **Actividad reciente, ventas por mes e ingresos del pronostico** se resuelven con recorrido secuencial y
-  ordenacion en memoria, sin filtro de fecha (hallazgos A2 y M2).
-- **Las ventanas de la comparativa semanal son correctas**: con el ancla en `now`, la semana previa es la
-  que termina el mismo dia en que arranca la actual, para cualquier dia de la semana. El hallazgo A4 de la
-  auditoria era un falso positivo y quedo retirado; el comportamiento queda fijado con pruebas.
-- **El endpoint semanal ya devuelve los dias en orden cronologico** (T4 lo corrigio): la version anterior
-  ordenaba por la semana ISO descendente y ponia el dia mas reciente primero, partiendo la ventana en
-  dos semanas al cruzar el cambio de semana.
+- **La base local es minima** (3 ventas, 4 servicios, 1 caja, 10 habitaciones).
+  Los tiempos absolutos no son representativos de produccion; lo que se congela
+  aqui es la _forma_ del plan de ejecucion (recorrido secuencial, ordenacion,
+  ausencia de filtro de fecha), que si escala con el volumen.
+- **No hay ningun indice sobre `habitacion_id`** salvo el de la clave foranea de
+  `detalle_pedidos`: la condicion de ocupacion hace un recorrido secuencial
+  sobre `servicios`, `ventas` y `cuentas` por cada habitacion (hallazgo A3).
+- **Actividad reciente, ventas por mes e ingresos del pronostico** se resuelven
+  con recorrido secuencial y ordenacion en memoria, sin filtro de fecha
+  (hallazgos A2 y M2).
+- **Las ventanas de la comparativa semanal son correctas**: con el ancla en
+  `now`, la semana previa es la que termina el mismo dia en que arranca la
+  actual, para cualquier dia de la semana. El hallazgo A4 de la auditoria era un
+  falso positivo y quedo retirado; el comportamiento queda fijado con pruebas.
+- **El endpoint semanal ya devuelve los dias en orden cronologico** (T4 lo
+  corrigio): la version anterior ordenaba por la semana ISO descendente y ponia
+  el dia mas reciente primero, partiendo la ventana en dos semanas al cruzar el
+  cambio de semana.
 
 ---
+
 # Linea base SQL del dashboard
 
 - Base: lasmunecasderamon en 127.0.0.1:5432
@@ -444,7 +451,24 @@ actualizar el script en el mismo commit.
 
 ## Como usar esta linea base
 
-1. Al cerrar el Lote 2 se vuelve a ejecutar el script y se compara la salida con la de este documento.
-2. Cada diferencia relevante se anota en la bitacora del plan (`docs/PLAN_SEGUIMIENTO_DASHBOARD_2026-12-11.md`, seccion 10).
-3. Si una consulta del panel cambia su forma (por ejemplo, la CTE de ingresos o la comparativa),
-   el script se actualiza en el mismo commit para que la comparación siga siendo valida.
+1. Al cerrar el Lote 2 se vuelve a ejecutar el script y se compara la salida con
+   la de este documento.
+2. Cada diferencia relevante se anota en la bitacora del plan
+   (`docs/PLAN_SEGUIMIENTO_DASHBOARD_2026-12-11.md`, seccion 10).
+3. Si una consulta del panel cambia su forma (por ejemplo, la CTE de ingresos o
+   la comparativa), el script se actualiza en el mismo commit para que la
+   comparacion siga siendo valida.
+
+---
+
+## Cierre del Lote 2
+
+Este documento congela el estado **anterior** al Lote 2. La comparacion de ese
+lote se hizo con otro script, que siembra un historico sintetico dentro de una
+transaccion revertida y contrasta cada consulta con su version previa:
+`scripts/diagnostico/dashboard-comparacion-lote2.mjs`, con el resultado en
+`docs/rendimiento/dashboard-comparacion-lote2-2026-12-11.md`.
+
+El script de esta linea base (`scripts/diagnostico/dashboard-sql-baseline.mjs`)
+conserva las consultas con las que se genero este documento, de modo que la
+referencia siga siendo reproducible.

@@ -755,6 +755,11 @@ export class StatsQueries {
    * antiguedad de los datos. La ventana es la misma que usa la ruta para
    * rotular el ano, de modo que el desplazamiento por anos sigue significando
    * "los doce meses anteriores".
+   *
+   * El LIMIT 12 no cambia el resultado (la ventana son doce meses, asi que
+   * nunca hay mas de doce grupos) pero evita que el plan ordena todas las
+   * filas de la ventana antes de agregar: sin el, Postgres agrupaba por
+   * ordenacion y el costo crecia con el volumen del mes.
    */
   static async getSalesByMonth(offset: number = 0) {
     try {
@@ -782,6 +787,7 @@ export class StatsQueries {
         AND v.fecha_crea < w.hasta
       GROUP BY TO_CHAR(v.fecha_crea, 'YYYY-MM')
       ORDER BY mes DESC
+      LIMIT 12
     `,
         [now, offset]
       );
@@ -793,8 +799,10 @@ export class StatsQueries {
 
   static async getSalesByWeek(offset: number = 0) {
     try {
-      // La union con ventas usa un rango sobre la columna de fecha, no una
-      // conversion a dia: asi el rango puede apoyarse en el indice.
+      // Cada dia se resuelve con un LATERAL que filtra por rango sobre la
+      // columna de fecha, no con una conversion a dia: asi la consulta usa el
+      // indice (estado, fecha_crea) en vez de un recorrido secuencial con una
+      // condicion de join.
       const queryStr = `
       WITH dias AS (
         SELECT (CAST(DATE(?) AS timestamp) - make_interval(days => CAST((t.n + ? * 7) AS integer))) as d
@@ -803,16 +811,20 @@ export class StatsQueries {
       SELECT
         TO_CHAR(dias.d, 'YYYY-IW') as semana,
         TO_CHAR(dias.d, 'FMDay') as dia_semana,
-        MIN(dias.d) as fecha_inicio,
+        dias.d as fecha_inicio,
         (EXTRACT(ISODOW FROM dias.d)::integer - 1) as orden,
-        COALESCE(SUM(v.total), 0) as total,
-        COUNT(v.id_venta) as cantidad
+        COALESCE(agg.total, 0) as total,
+        COALESCE(agg.cantidad, 0) as cantidad
       FROM dias
-      LEFT JOIN ventas v
-        ON v.fecha_crea >= dias.d
-        AND v.fecha_crea < dias.d + make_interval(days => CAST(1 AS integer))
-        AND v.estado IN (1, 2)
-      GROUP BY TO_CHAR(dias.d, 'YYYY-IW'), TO_CHAR(dias.d, 'FMDay'), (EXTRACT(ISODOW FROM dias.d)::integer - 1)
+      LEFT JOIN LATERAL (
+        SELECT
+          COALESCE(SUM(v.total), 0) as total,
+          COUNT(v.id_venta) as cantidad
+        FROM ventas v
+        WHERE v.estado IN (1, 2)
+          AND v.fecha_crea >= dias.d
+          AND v.fecha_crea < dias.d + make_interval(days => CAST(1 AS integer))
+      ) agg ON true
       ORDER BY fecha_inicio ASC
     `;
       const now = getNowInBusinessTimezone();

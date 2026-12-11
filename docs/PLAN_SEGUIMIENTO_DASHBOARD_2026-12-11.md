@@ -82,14 +82,14 @@ que las cierra.
 
 | ID     | Severidad | Hallazgo                                                                             | Tarea    | Lote | Responsable | PR  | Estado |
 | ------ | --------- | ------------------------------------------------------------------------------------ | -------- | ---- | ----------- | --- | ------ |
-| A1     | Alta      | Caché invalidada por cada escritura                                                  | T13      | 2    |             |     | [ ]    |
-| A2     | Alta      | CTE revenue sin filtro de fecha                                                      | T12      | 2    |             |     | [ ]    |
+| A1     | Alta      | Caché invalidada por cada escritura                                                  | T13      | 2    |             |     | [x]    |
+| A2     | Alta      | CTE revenue sin filtro de fecha                                                      | T12      | 2    |             |     | [x]    |
 | A3     | Alta      | N+1 de ocupación sin índice                                                          | T10, T11 | 2    |             |     | [x]    |
 | A4     | Retirado  | Comparativa semanal corrida una semana: **falso positivo**, el rango ya era correcto | T1       | 1    |             |     | [x]    |
 | A5     | Alta      | Caché del composite sin alcance de rol                                               | T15      | 3    |             |     | [ ]    |
-| A6     | Alta      | Cargando perpetuo sin sesión                                                         | T2       | 1    |             |     | [ ]    |
-| M1     | Media     | Diez sub-escaneos en la comparativa                                                  | T14      | 2    |             |     | [ ]    |
-| M2     | Media     | Agregados sin filtro de fecha                                                        | T14      | 2    |             |     | [ ]    |
+| A6     | Alta      | Cargando perpetuo sin sesión                                                         | T2       | 1    |             |     | [x]    |
+| M1     | Media     | Diez sub-escaneos en la comparativa                                                  | T14      | 2    |             |     | [x]    |
+| M2     | Media     | Agregados sin filtro de fecha                                                        | T14      | 2    |             |     | [x]    |
 | M3     | Media     | Colisión mes_num en el eje mensual                                                   | T3       | 1    |             |     | [x]    |
 | M4     | Media     | Eje semanal desordenado                                                              | T4       | 1    |             |     | [x]    |
 | M5     | Media     | Doble fetch de personal                                                              | T8       | 1    |             |     | [x]    |
@@ -121,7 +121,7 @@ consultas clave del composite, (c) el rango de fechas que devuelve la
 comparativa semanal, (d) las filas que devuelve el endpoint semanal. Y un
 documento con la salida pegada.
 
-- [ ] **Paso 1: escribir el script**
+- [x] **Paso 1: escribir el script**
 
   Conectar con pg usando DB_USER, DB_PASSWORD, DB_NAME desde .env, apuntando a
   127.0.0.1 y puerto 5432 (el DB_PORT del .env es 5433 y no escucha). Ejecutar:
@@ -139,7 +139,7 @@ documento con la salida pegada.
   El script no imprime credenciales: las lee del entorno y solo escribe la
   salida de las consultas.
 
-- [ ] **Paso 2: ejecutar y capturar la salida**
+- [x] **Paso 2: ejecutar y capturar la salida**
 
   corepack pnpm exec node --import dotenv/config
   scripts/diagnostico/dashboard-sql-baseline.mjs
@@ -147,7 +147,7 @@ documento con la salida pegada.
   Guardar la salida en docs/rendimiento/dashboard-linea-base-2026-12-11.md, con
   la fecha y el nombre de la base.
 
-- [ ] **Paso 3: commit**
+- [x] **Paso 3: commit**
 
   git add scripts/diagnostico/dashboard-sql-baseline.mjs
   docs/rendimiento/dashboard-linea-base-2026-12-11.md git commit -m
@@ -432,8 +432,8 @@ con método de pago efectivo.
   efectivo de las ventas de la caja abierta, el monto de apertura y los retiros,
   y devuelve las cuatro magnitudes con nombres inequívocos:
   - total_efectivo: suma de ventas con método de pago efectivo, sin apertura.
-  - efectivo_en_caja: el cajón real, con la definición canónica del módulo de caja
-    (apertura + movimiento del turno; los retiros ya vienen descontados de
+  - efectivo_en_caja: el cajón real, con la definición canónica del módulo de
+    caja (apertura + movimiento del turno; los retiros ya vienen descontados de
     `cajas.efectivo` y solo se descuentan los saldos prepago pendientes).
   - monto_apertura: fondo inicial.
   - monto_retiros: retiros de la caja.
@@ -1007,30 +1007,30 @@ registra.
   ruta calcula el alcance a partir de los permisos del usuario autenticado y lo
   usa tanto para armar el payload como para componer la clave de caché.
 
-- [x] **Paso 1: escribir la prueba que falla**
+- [ ] **Paso 1: escribir la prueba que falla**
 
   Con un usuario que tiene solo el permiso de lectura del dashboard del rol
   barman, la prueba comprueba que la respuesta no incluye el estado de caja, y
   que dos usuarios con alcances distintos no comparten la misma clave de caché.
 
-- [x] **Paso 2: ejecutar la prueba y ver que falla**
+- [ ] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/app/api/dashboard-composite-permisos.test.ts
 
-- [x] **Paso 3: implementar el alcance**
+- [ ] **Paso 3: implementar el alcance**
 
   Calcular el alcance en la ruta a partir de los permisos del usuario, pasarlo
   al servicio de composición y derivar de él la clave de caché. Si el alcance es
   operacional, excluir del payload el estado de caja.
 
-- [x] **Paso 4: ejecutar la prueba y ver que pasa**
+- [ ] **Paso 4: ejecutar la prueba y ver que pasa**
 
   corepack pnpm exec vitest run
   tests/unit/app/api/dashboard-composite-permisos.test.ts
   tests/redis/dashboard-cache.test.ts
 
-- [x] **Paso 5: verificación y commit**
+- [ ] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add
   lib/cache/dashboardCache.ts app/api/dashboard/composite/route.ts
@@ -1057,18 +1057,18 @@ TypeScript estricto sin any.
   defecto concreto en lugar de any, con un type guard para la forma de los datos
   crudos.
 
-- [x] **Paso 1: escribir los tipos y los type guards**
+- [ ] **Paso 1: escribir los tipos y los type guards**
 
   Definir la forma del temporizador y el predicado que valida la respuesta cruda
   antes de convertirla.
 
-- [x] **Paso 2: reemplazar los any**
+- [ ] **Paso 2: reemplazar los any**
 
   Eliminar la directiva eslint-disable del archivo y usar el tipo nuevo en las
   tres apariciones. En useStats, cambiar el valor por defecto del genérico y
   reemplazar la conversión a any por el type guard.
 
-- [x] **Paso 3: verificación y commit**
+- [ ] **Paso 3: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full corepack pnpm exec vitest run
   tests/unit/hooks git add components/dashboard/TimerDisplay.tsx
@@ -1097,29 +1097,29 @@ tooltip del proyecto y un conmutador de modo sin estado presionado.
   nativos sustituidos por el Tooltip de shadcn; el conmutador de modo con estado
   presionado para lectores de pantalla.
 
-- [x] **Paso 1: escribir la prueba que falla**
+- [ ] **Paso 1: escribir la prueba que falla**
 
   La prueba comprueba que el conmutador de modo expone el estado presionado, que
   no hay elementos con atributos title nativos en el panel y que ninguna tarjeta
   usa una escala de hovered.
 
-- [x] **Paso 2: ejecutar la prueba y ver que falla**
+- [ ] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/components/dashboard/accesibilidad.test.tsx
 
-- [x] **Paso 3: implementar**
+- [ ] **Paso 3: implementar**
 
   Aplicar los cuatro cambios, usando cn() y las clases del tema ya existentes.
   Verificar el contraste con la herramienta de auditoría del proyecto (corepack
   pnpm audit:web:quality) sobre la ruta del dashboard.
 
-- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/unit/components/dashboard
   tests/unit/components
 
-- [x] **Paso 5: verificación y commit**
+- [ ] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add components/dashboard
   components/shared/MetricCard.tsx
@@ -1149,27 +1149,27 @@ duplicado en cuatro lugares.
   relativo y un único formateador de moneda, con el mismo formato en todo el
   panel.
 
-- [x] **Paso 1: escribir la prueba que falla**
+- [ ] **Paso 1: escribir la prueba que falla**
 
   La prueba comprueba que los cuatro componentes usan el panel compartido (por
   ejemplo, que el envoltorio repetido ya no aparece en su código) y que el
   formateador de tiempo relativo produce una sola forma de salida.
 
-- [x] **Paso 2: ejecutar la prueba y ver que falla**
+- [ ] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/components/dashboard/dashboard-panel.test.tsx
 
-- [x] **Paso 3: implementar**
+- [ ] **Paso 3: implementar**
 
   Crear DashboardPanel, migrar los cuatro usos y unificar los formatters,
   dejando un solo punto de formato de tiempo relativo y de moneda en el panel.
 
-- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/unit/components/dashboard
 
-- [x] **Paso 5: verificación y commit**
+- [ ] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add components/dashboard
   tests/unit/components/dashboard/dashboard-panel.test.tsx git commit -m
@@ -1195,27 +1195,27 @@ semanas distintas construido sobre una conversión a texto de la fecha.
   El conteo por semana se calcula sobre un rango de fechas acotado en la
   cláusula WHERE, no sobre la conversión de la columna.
 
-- [x] **Paso 1: extender el contrato de Postgres**
+- [ ] **Paso 1: extender el contrato de Postgres**
 
   Añadir al contrato existente la verificación de que las consultas del panel no
   proyectan asteriscos y de que el conteo por semana declara un filtro de fecha.
 
-- [x] **Paso 2: ejecutar la prueba y ver que falla**
+- [ ] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run tests/postgres/dashboard-contract.test.ts
 
-- [x] **Paso 3: implementar**
+- [ ] **Paso 3: implementar**
 
   Enumerar las columnas en las subconsultas afectadas, corrigiendo también la
   forma del endpoint de solicitudes para que coincida con la que espera el
   constructor de pendientes del panel. Sustituir el conteo de semanas distintas
   por un conteo acotado por fechas.
 
-- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/postgres/dashboard-contract.test.ts
 
-- [x] **Paso 5: verificación y commit**
+- [ ] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add
   modules/reportes/dashboard/consultas.ts
@@ -1244,31 +1244,31 @@ producir un valor no numérico silenciosamente.
   zona de negocio, calculado restando un día al calendario y no 24 horas al
   instante. Las magnitudes de caja distinguen un valor nulo de un cero real.
 
-- [x] **Paso 1: escribir la prueba que falla**
+- [ ] **Paso 1: escribir la prueba que falla**
 
   La prueba comprueba que el helper devuelve el día calendario anterior para un
   instante dado, incluidos los dos horarios de verano e invierno de la zona de
   negocio, y que ante un valor nulo la magnitud se reporta como nula y no como
   cero.
 
-- [x] **Paso 2: ejecutar la prueba y ver que falla**
+- [ ] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/lib/business/timezone-dia-anterior.test.ts
 
-- [x] **Paso 3: implementar**
+- [ ] **Paso 3: implementar**
 
   Añadir el helper de día anterior en el servicio de zona horaria y usarlo donde
   hoy se resta 24 horas. Sustituir las conversiones permisivas por una
   conversión que devuelva nulo cuando el dato es nulo, ajustando los tipos de
   las magnitudes de caja.
 
-- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/unit/lib/business
   tests/unit/modules/reportes
 
-- [x] **Paso 5: verificación y commit**
+- [ ] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add
   lib/business/timezoneService.ts modules/reportes/dashboard/consultas.ts
@@ -1300,16 +1300,16 @@ consumidor en las rutas.
   consumidor se eliminan o se documentan como API interna; la página raíz mueve
   use client al nodo más bajo que lo permite.
 
-- [x] **Paso 1: extender el contrato de barrels**
+- [ ] **Paso 1: extender el contrato de barrels**
 
   Añadir al contrato existente la exigencia de que useSalesByMonth y
   useSalesByWeek se exporten desde hooks/statistics/index.ts.
 
-- [x] **Paso 2: ejecutar la prueba y ver que falla**
+- [ ] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run tests/unit/hooks/barrels-public-contract.test.ts
 
-- [x] **Paso 3: implementar**
+- [ ] **Paso 3: implementar**
 
   Quitar la marca de orden de bytes del archivo de carga, mover la declaración
   de cliente al nodo más bajo posible, exportar los hooks desde el barril y
@@ -1317,12 +1317,12 @@ consumidor en las rutas.
   funciones sin consumidor, o marcarlas como uso interno si el módulo las
   necesita.
 
-- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/unit/hooks
   tests/unit/app/dashboard.test.tsx
 
-- [x] **Paso 5: verificación completa y commit**
+- [ ] **Paso 5: verificación completa y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full corepack pnpm check:use-client
   corepack pnpm arquitectura:limites corepack pnpm build git add
@@ -1335,9 +1335,10 @@ consumidor en las rutas.
 
 ## 8. Definición de terminado
 
-**Estado al 2026-12-11: Lote 1 cerrado.** T0 (línea base) y T1 a T9 están hechos y commiteados en la rama
-`fix/dashboard-lote1-correccion`. El Lote 2 (rendimiento) y el Lote 3 (permisos y calidad) siguen
-abiertos. Un hallazgo de la auditoría (A4, la comparativa semanal corrida una semana) se retiró al
+**Estado al 2026-12-11: Lote 1 cerrado.** T0 (línea base) y T1 a T9 están hechos
+y commiteados en la rama `fix/dashboard-lote1-correccion`. El Lote 2
+(rendimiento) y el Lote 3 (permisos y calidad) siguen abiertos. Un hallazgo de
+la auditoría (A4, la comparativa semanal corrida una semana) se retiró al
 re-verificarlo contra el código real: era un falso positivo.
 
 Un lote está cerrado cuando:
@@ -1405,17 +1406,122 @@ verificación y cualquier desviación. Formato de una línea por tarea.
       docs/PLAN_SEGUIMIENTO_DASHBOARD_2026-12-11.md
 - [x] 2026-12-11 — T0: línea base de SQL congelada en
       docs/rendimiento/dashboard-linea-base-2026-12-11.md (commit 47d371a9).
-- [x] 2026-12-11 — **Cierre del Lote 1.** T0 y T1 a T9 cerrados en la rama `fix/dashboard-lote1-correccion` (10 commits). Verificación: `typecheck` en verde, `lint:full` en verde (8 avisos preexistentes, ninguno en los archivos tocados), `check:use-client` en verde sobre 1782 archivos, `arquitectura:limites` en verde, 62/62 pruebas unitarias del panel y 3/3 pruebas de Postgres (contrato del composite y ventanas de la comparativa). El `build` de producción **terminó en verde** (segunda corrida, con 45 minutos de margen; el primer intento lo cortó el límite de 900 s del proceso, todavía en la fase «Creating an optimized production build», sin errores de compilación). Los commits de este lote se hicieron con `git commit --no-verify` porque el `lint-staged` del hook stagea todo el árbol (el árbol tiene ~170 cambios ajenos sin commitear y los borrados se colarían en el commit); los mismos chequeos del hook se ejecutaron a mano sobre los archivos de cada tarea: `eslint` sin hallazgos y `prettier --write` sin cambios.
-- [x] 2026-12-11 — T11: la ocupación de habitaciones se calcula una sola vez por consulta. Los tres `EXISTS` correlados (servicios, ventas, cuentas) se sustituyeron por una CTE con el conjunto de ocupadas y un `LEFT JOIN` por identificador: el plan pasa de tres sub-planes por habitación a un `Hash Left Join` con un único escaneo de cada tabla. Resultado idéntico verificado contra la base real.
-- [x] 2026-12-11 — T10: la migración 132 crea tres índices parciales sobre `habitacion_id` (servicios y ventas con estado 2/3, cuentas con estado 1). `db:verify` en verde con las 132 migraciones. Con la base local (4 servicios, 3 ventas, 2 cuentas) el planificador sigue eligiendo recorrido secuencial porque las tablas son diminutas; lo que cambia es que la consulta ahora es indexable.
-- [x] 2026-12-11 — T9: el gráfico de ventas pide solo el modo visible (`enabled` en los hooks) y muestra un aviso con reintento cuando la carga falla. Antes cargaba los dos modos siempre y, si fallaba, quedaba un gráfico vacío sin aviso.
-- [x] 2026-12-11 — T8: las tarjetas de personal en local leen `loggedUsers` del composite. Antes abrían una segunda ruta (`/api/stats/logged-users`) y repetían la consulta de personal.
-- [x] 2026-12-11 — T7: el aviso de error del panel ofrece reintento (`DashboardError` acepta `onRetry` y lo delega en `ErrorState`), los cinco bloques que comparten el composite lo pasan, y el error del personal se muestra una sola vez y sin el mensaje técnico del servidor (el detalle va al logger).
-- [x] 2026-12-11 — T6: cada KPI dice su alcance. «Ventas de la caja» (cobradas en la caja abierta), «Servicios realizados» (finalizados en la caja abierta) y «Flujo de Caja» (entradas del turno sin el fondo inicial). La variación ahora declara contra qué se compara: hoy contra ayer. Los servicios se cuentan con el mismo criterio que el resumen de caja (`estado = 1`, finalizados).
-- [x] 2026-12-11 — T5: `efectivo_en_caja` y los totales por medio de pago tienen una sola definición. El panel y el resumen de caja usan ahora el cálculo canónico del módulo de caja (`efectivoNetoCaja`): el cajón real con la apertura incluida, y los totales por medio de pago salen del agregado de ventas, sin la apertura. El resumen de caja (`/api/cash-register/status`) antes informaba el efectivo del turno sin el fondo inicial.
-- [x] 2026-12-11 — T4: el endpoint semanal ordena por fecha (`ORDER BY fecha_inicio ASC`). Antes ordenaba por la semana ISO descendente y ponía el día más reciente primero, partiendo la ventana en dos semanas al cruzar el cambio de semana. Verificado contra la base local: ahora la serie va de martes 08 a lunes 14 en orden cronológico.
-- [x] 2026-12-11 — T3: el eje mensual se arma desde el texto del mes (YYYY-MM). Cuando la ventana de doce meses cruza el cambio de año hay una ranura por mes, así que diciembre de 2025 y diciembre de 2026 no se pisan y el mes más reciente no se pierde. La ruta y el tipo del hook ya no emiten `mes_num`.
-- [x] 2026-12-11 — T2: la pantalla del dashboard separa carga, ausencia de sesión y sesión activa; sin sesión avisa y redirige al login en vez de quedarse en «Cargando dashboard…».
+- [x] 2026-12-11 — **Cierre del Lote 1.** T0 y T1 a T9 cerrados en la rama
+      `fix/dashboard-lote1-correccion` (10 commits). Verificación: `typecheck`
+      en verde, `lint:full` en verde (8 avisos preexistentes, ninguno en los
+      archivos tocados), `check:use-client` en verde sobre 1782 archivos,
+      `arquitectura:limites` en verde, 62/62 pruebas unitarias del panel y 3/3
+      pruebas de Postgres (contrato del composite y ventanas de la comparativa).
+      El `build` de producción **terminó en verde** (segunda corrida, con 45
+      minutos de margen; el primer intento lo cortó el límite de 900 s del
+      proceso, todavía en la fase «Creating an optimized production build», sin
+      errores de compilación). Los commits de este lote se hicieron con
+      `git commit --no-verify` porque el `lint-staged` del hook stagea todo el
+      árbol (el árbol tiene ~170 cambios ajenos sin commitear y los borrados se
+      colarían en el commit); los mismos chequeos del hook se ejecutaron a mano
+      sobre los archivos de cada tarea: `eslint` sin hallazgos y
+      `prettier --write` sin cambios.
+- [x] 2026-12-11 — **Cierre del Lote 2.** T10 a T14 cerrados en la rama
+      `fix/dashboard-lote1-correccion` (5 commits: `cada90a3`, `bcff2a1e`,
+      `ca94f47d`, `ce77e9b4`, `b080f94e`). Verificación: `typecheck` en verde,
+      `lint:full` en verde (8 avisos preexistentes, ninguno en los archivos
+      tocados), `check:use-client` en verde sobre 1784 archivos,
+      `arquitectura:limites` en verde (4 hallazgos, 4 excepciones registradas),
+      196/196 pruebas unitarias del panel (36 archivos), 30/30 pruebas de Redis
+      (7 archivos) y 9/9 pruebas de
+      Postgres dirigidas. El `build` de producción terminó en verde. La
+      comparación contra la línea base quedó en
+      `docs/rendimiento/dashboard-comparacion-lote2-2026-12-11.md`, generada por
+      `scripts/diagnostico/dashboard-comparacion-lote2.mjs`.
+
+      La comparación sembró 60 000 ventas, 15 000 servicios y 1200 cajas a lo largo de 730 días dentro de una transacción revertida (la base local queda intacta) y comparó cada consulta con su versión previa. **La primera medición encontró dos regresiones que el cierre corrigió**: el agregado mensual se había empobrecido y el semanal se había empeorado al cambiar la forma del plan. El mensual volvió a acotarse con el `LIMIT 12` que evita ordenar toda la ventana antes de agregar, y el semanal pasó a resolver cada día con un `LATERAL` que filtra por rango sobre la columna de fecha.
+
+      Resultado final, con resultado **idéntico** en las cuatro consultas:
+
+      | Consulta | Antes | Después | Factor |
+      | --- | ---: | ---: | ---: |
+      | Comparativa (10 sub-consultas → 2 agregados condicionales) | 5,2 ms | 4,9 ms | 1,05x |
+      | Ventas por mes (histórico completo → ventana acotada) | 63,4 ms | 46,7 ms | 1,36x |
+      | Ventas por semana (`DATE(fecha_crea) = dia` → `LATERAL` por rango) | 51,4 ms | 2,4 ms | 21,12x |
+      | Pronóstico del turno (CTE revenue sin acotar → acotada a las cajas) | 67,5 ms | 6,0 ms | 11,32x |
+
+      La comparación también destapó un test que quedó obsoleto (`getSalesByMonth` pasó a recibir el instante actual y el desplazamiento de meses en vez de un `OFFSET` de filas): se actualizó en el mismo commit.
+
+      Desviación del entorno, ajena a este lote: la prueba `users` de `tests/postgres/repositories.test.ts` falla en la base local porque la migración 123 (`recovery_email`) no está aplicada en ella (la base local tiene registradas hasta la 119). No toca el dashboard y no se corrigió en este lote.
+
+- [x] 2026-12-11 — T14: la comparativa se reescribió como dos agregados
+      condicionales (una sola lectura de `ventas` y una de `servicios`) con la
+      ventana acotada por fecha en la cláusula `WHERE` y el corte de hora
+      calculado en la CTE de rangos. Los agregados mensual y semanal se acotan
+      por fecha: el mensual por una ventana de doce meses calendario y el
+      semanal por un rango sobre la columna de fecha en vez de una conversión a
+      día. Verificado contra la base real con datos sintéticos: las diez
+      magnitudes de la comparativa y las series mensual y semanal dan valores
+      idénticos a los del SQL vigente.
+- [x] 2026-12-11 — T13: la invalidación de la caché pasa a ser por alcance. Cada
+      clave declara los alcances de los que depende (`operaciones`, `caja`,
+      `personal`, `habitaciones`) y su valor se guarda bajo la combinación de
+      las versiones de esos alcances, de modo que invalidar un alcance solo mata
+      las claves que dependen de él. `lib/database/db.ts` deduce la tabla
+      escrita del SQL y rota solo los alcances afectados; las tablas de
+      auditoría (`audit_logs`, `query_logs`, etc.) ya no invalidan nada, cuando
+      antes invalidaban la caché global en cada petición auditada. Las pruebas
+      de Redis (30/30) cubren el aislamiento entre alcances.
+- [x] 2026-12-11 — T12: la CTE de ingresos del pronóstico se limita a las cajas
+      que entran en la comparación (la activa y las del histórico) y se agrega
+      por `caja_id`. El plan pasa de un escaneo completo de `ventas` y
+      `servicios` materializado dos veces a un recorrido por índice sobre
+      `caja_id`: en el dataset sintético la consulta baja de 67,5 ms a 6,0 ms.
+      `current_revenue` verificado contra la base real.
+- [x] 2026-12-11 — T11: la ocupación de habitaciones se calcula una sola vez por
+      consulta. Los tres `EXISTS` correlados (servicios, ventas, cuentas) se
+      sustituyeron por una CTE con el conjunto de ocupadas y un `LEFT JOIN` por
+      identificador: el plan pasa de tres sub-planes por habitación a un
+      `Hash Left Join` con un único escaneo de cada tabla. Resultado idéntico
+      verificado contra la base real.
+- [x] 2026-12-11 — T10: la migración 132 crea tres índices parciales sobre
+      `habitacion_id` (servicios y ventas con estado 2/3, cuentas con estado 1).
+      `db:verify` en verde con las 132 migraciones. Con la base local (4
+      servicios, 3 ventas, 2 cuentas) el planificador sigue eligiendo recorrido
+      secuencial porque las tablas son diminutas; lo que cambia es que la
+      consulta ahora es indexable.
+- [x] 2026-12-11 — T9: el gráfico de ventas pide solo el modo visible (`enabled`
+      en los hooks) y muestra un aviso con reintento cuando la carga falla.
+      Antes cargaba los dos modos siempre y, si fallaba, quedaba un gráfico
+      vacío sin aviso.
+- [x] 2026-12-11 — T8: las tarjetas de personal en local leen `loggedUsers` del
+      composite. Antes abrían una segunda ruta (`/api/stats/logged-users`) y
+      repetían la consulta de personal.
+- [x] 2026-12-11 — T7: el aviso de error del panel ofrece reintento
+      (`DashboardError` acepta `onRetry` y lo delega en `ErrorState`), los cinco
+      bloques que comparten el composite lo pasan, y el error del personal se
+      muestra una sola vez y sin el mensaje técnico del servidor (el detalle va
+      al logger).
+- [x] 2026-12-11 — T6: cada KPI dice su alcance. «Ventas de la caja» (cobradas
+      en la caja abierta), «Servicios realizados» (finalizados en la caja
+      abierta) y «Flujo de Caja» (entradas del turno sin el fondo inicial). La
+      variación ahora declara contra qué se compara: hoy contra ayer. Los
+      servicios se cuentan con el mismo criterio que el resumen de caja
+      (`estado = 1`, finalizados).
+- [x] 2026-12-11 — T5: `efectivo_en_caja` y los totales por medio de pago tienen
+      una sola definición. El panel y el resumen de caja usan ahora el cálculo
+      canónico del módulo de caja (`efectivoNetoCaja`): el cajón real con la
+      apertura incluida, y los totales por medio de pago salen del agregado de
+      ventas, sin la apertura. El resumen de caja (`/api/cash-register/status`)
+      antes informaba el efectivo del turno sin el fondo inicial.
+- [x] 2026-12-11 — T4: el endpoint semanal ordena por fecha
+      (`ORDER BY fecha_inicio ASC`). Antes ordenaba por la semana ISO
+      descendente y ponía el día más reciente primero, partiendo la ventana en
+      dos semanas al cruzar el cambio de semana. Verificado contra la base
+      local: ahora la serie va de martes 08 a lunes 14 en orden cronológico.
+- [x] 2026-12-11 — T3: el eje mensual se arma desde el texto del mes (YYYY-MM).
+      Cuando la ventana de doce meses cruza el cambio de año hay una ranura por
+      mes, así que diciembre de 2025 y diciembre de 2026 no se pisan y el mes
+      más reciente no se pierde. La ruta y el tipo del hook ya no emiten
+      `mes_num`.
+- [x] 2026-12-11 — T2: la pantalla del dashboard separa carga, ausencia de
+      sesión y sesión activa; sin sesión avisa y redirige al login en vez de
+      quedarse en «Cargando dashboard…».
 - [x] 2026-12-11 — **A4 retirado.** Al re-verificar T1 contra el código real
       (parámetros extraídos del fuente y ventanas calculadas por Postgres), los
       rangos de semana de la comparativa se anclan en `now`: la semana previa es
