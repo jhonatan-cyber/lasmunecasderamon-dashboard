@@ -179,6 +179,35 @@ export const COMPARISON_PARAM_ROLES = ['comparacion_ahora', 'comparacion_ayer'] 
 export type ComparisonParamRole = (typeof COMPARISON_PARAM_ROLES)[number];
 
 /**
+ * Resumen de asistencias del panel de un usuario: cuantas marcas tiene y en
+ * cuantas semanas distintas hay marcas de dia laboral.
+ *
+ * El conteo de semanas se recorre semana por semana con un rango de fechas en
+ * la clausula WHERE, para que cada semana se resuelva con el indice de
+ * `(usuario_id, fecha)`. Antes se contaba sobre el numero de semana ISO
+ * expresado como texto, que no se puede indexar.
+ */
+export const SQL_ASISTENCIAS_RESUMEN = `WITH semanas AS (
+  SELECT generate_series(
+    date_trunc('week', MIN(a.fecha)),
+    date_trunc('week', MAX(a.fecha)),
+    interval '1 week'
+  ) AS inicio
+  FROM asistencias a
+  WHERE a.usuario_id = ? AND a.estado = 1 AND a.fecha_pago IS NULL
+)
+SELECT
+  (SELECT COUNT(*) FROM asistencias a
+    WHERE a.usuario_id = ? AND a.estado = 1 AND a.fecha_pago IS NULL) AS total,
+  COUNT(*) FILTER (WHERE EXISTS (
+    SELECT 1 FROM asistencias a
+    WHERE a.usuario_id = ? AND a.estado = 1 AND a.fecha_pago IS NULL
+      AND a.fecha >= s.inicio AND a.fecha < s.inicio + interval '1 week'
+      AND (EXTRACT(DOW FROM a.fecha)::integer + 1) IN (3,4,5,6,7,1)
+  )) AS weeks
+FROM semanas s`;
+
+/**
  * Parametros de la comparativa, en el orden del SQL.
  *
  * La hora del dia de la comparacion a la misma hora se toma de `ahora` en los
@@ -341,7 +370,7 @@ export class StatsQueries {
   private static async runRankingQuery(now: string, yesterday: string): Promise<RankingRow[]> {
     try {
       return await query<RankingRow[]>(
-        `SELECT * FROM (
+        `SELECT ranking_type, item_name, primary_value, secondary_value FROM (
           SELECT 'product' AS ranking_type, p.nombre AS item_name, SUM(dv.cantidad) AS primary_value, SUM(dv.sub_total) AS secondary_value
           FROM detalle_ventas dv
           INNER JOIN ventas v ON v.id_venta = dv.venta_id
@@ -476,7 +505,7 @@ export class StatsQueries {
     try {
       const activities = await query<Record<string, unknown>[]>(
         `
-      SELECT * FROM (
+      SELECT type, id, codigo, amount, date, user_id, estado FROM (
         SELECT 'venta' as type, id_venta as id, codigo, total as amount, fecha_crea as date, created_by as user_id, estado
         FROM ventas
         UNION ALL
@@ -1092,15 +1121,9 @@ export class StatsQueries {
         serviciosSummaryRows,
         comisionesSummaryRows
       ] = await Promise.all([
-        query(
-          `
-        SELECT COUNT(*) AS total,
-          COUNT(DISTINCT TO_CHAR(fecha, 'IYYY-IW'))
-            FILTER (WHERE (EXTRACT(DOW FROM fecha)::integer + 1) IN (3,4,5,6,7,1)) AS weeks
-        FROM asistencias
-        WHERE usuario_id = ? AND estado = 1 AND fecha_pago IS NULL`,
-          [userId]
-        ) as Promise<UserDashboardAttendanceRow[]>,
+        query(SQL_ASISTENCIAS_RESUMEN, [userId, userId, userId]) as Promise<
+          UserDashboardAttendanceRow[]
+        >,
         query(
           `SELECT COUNT(*) AS total,
             COUNT(*) FILTER (WHERE estado = 1) AS pending_count,

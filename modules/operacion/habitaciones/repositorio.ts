@@ -42,6 +42,22 @@ const SQL_OCUPADAS_CTE = `ocupadas AS (
 /** La habitacion esta ocupada si aparece en el conjunto de ocupadas. */
 const SQL_SELECT_OCUPADA = 'CASE WHEN o.habitacion_id IS NOT NULL THEN 1 ELSE 0 END AS ocupada';
 
+/**
+ * Columnas que el repositorio lee de `habitaciones`. Se declaran una por una
+ * para que el asterisco no deje pasar columnas nuevas al mapa de la habitacion.
+ */
+const SQL_COLUMNAS_HABITACION = [
+  'h.id_habitacion',
+  'h.nombre',
+  'h.precio',
+  'h.tiempo',
+  'h.comision_anfitriona',
+  'h.estado',
+  'h.display_order',
+  'h.fecha_crea',
+  'h.fecha_mod'
+].join(', ');
+
 export class RoomRepository {
   private static mapRoomFromDB(row: Record<string, unknown>): RoomType {
     const estadoGuardado = Number(row.estado);
@@ -77,7 +93,7 @@ export class RoomRepository {
   ): Promise<RoomType[]> {
     const rows = await query<Record<string, unknown>[]>(
       `WITH ${SQL_OCUPADAS_CTE}
-       SELECT h.*, ${SQL_SELECT_OCUPADA}
+       SELECT ${SQL_COLUMNAS_HABITACION}, ${SQL_SELECT_OCUPADA}
        FROM habitaciones h
        LEFT JOIN ocupadas o ON o.habitacion_id = h.id_habitacion
        ${where}
@@ -112,7 +128,7 @@ export class RoomRepository {
   static async getById(id: string): Promise<RoomType | null> {
     const rows = await query<Record<string, unknown>[]>(
       `WITH ${SQL_OCUPADAS_CTE}
-       SELECT h.*, ${SQL_SELECT_OCUPADA}
+       SELECT ${SQL_COLUMNAS_HABITACION}, ${SQL_SELECT_OCUPADA}
        FROM habitaciones h
        LEFT JOIN ocupadas o ON o.habitacion_id = h.id_habitacion
        WHERE h.id_habitacion = ?`,
