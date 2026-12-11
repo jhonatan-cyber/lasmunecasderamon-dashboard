@@ -137,12 +137,14 @@ await bloque(
 
 await bloque(
   cliente,
-  'Rango de la semana previa (referencia fija: now = 2026-12-14, lunes)',
+  'Ventanas semanales que usa la comparativa (ancla en now, como el codigo)',
   `SELECT
-    (date_trunc('week', CAST(DATE('2026-12-13') AS timestamp)) - make_interval(days => 7))::date AS inicio_calculado,
-    date_trunc('week', CAST(DATE('2026-12-13') AS timestamp))::date AS fin_calculado,
-    (date_trunc('week', CAST(DATE('2026-12-14') AS timestamp)) - make_interval(days => 7))::date AS inicio_correcto,
-    date_trunc('week', CAST(DATE('2026-12-14') AS timestamp))::date AS fin_correcto`
+    ancla,
+    date_trunc('week', CAST(DATE(ancla) AS timestamp))::date::text AS inicio_semana_actual,
+    (date_trunc('week', CAST(DATE(ancla) AS timestamp)) + make_interval(days => 7))::date::text AS fin_semana_actual,
+    (date_trunc('week', CAST(DATE(ancla) AS timestamp)) - make_interval(days => 7))::date::text AS inicio_semana_previa,
+    date_trunc('week', CAST(DATE(ancla) AS timestamp))::date::text AS fin_semana_previa
+  FROM (VALUES ('2026-12-14'), ('2026-12-16'), ('2026-12-13')) AS anclas(ancla)`
 );
 
 await bloque(

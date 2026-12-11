@@ -84,6 +84,80 @@ export interface CajaGeneralStats {
   retiros?: number;
 }
 
+/**
+ * SQL de la comparativa (hoy contra ayer, semana actual contra la previa).
+ *
+ * Vive fuera de la clase para que las pruebas puedan verificar el emparejamiento
+ * entre cada marcador y su parametro: los rangos de semana tienen que quedar
+ * anclados en `now`, porque la semana previa es la que termina el mismo dia en
+ * que arranca la actual. Anclarlos en `yesterday` desplaza esa ventana una
+ * semana cuando el dia actual es lunes.
+ */
+export const COMPARISON_SQL = `SELECT
+          COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= DATE(?) AND v.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS sales_today,
+          COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= DATE(?) AND v.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS sales_yesterday,
+          COALESCE((SELECT SUM(s.total) FROM servicios s WHERE s.estado IN (1, 2) AND s.fecha_crea >= DATE(?) AND s.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS services_today,
+          COALESCE((SELECT SUM(s.total) FROM servicios s WHERE s.estado IN (1, 2) AND s.fecha_crea >= DATE(?) AND s.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS services_yesterday,
+          COALESCE((SELECT COUNT(*) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= date_trunc('week', CAST(DATE(?) AS timestamp)) AND v.fecha_crea < (date_trunc('week', CAST(DATE(?) AS timestamp)) + make_interval(days => CAST(7 AS integer)))), 0) AS sales_count_week,
+          COALESCE((SELECT COUNT(*) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= (date_trunc('week', CAST(DATE(?) AS timestamp)) - make_interval(days => CAST(7 AS integer))) AND v.fecha_crea < date_trunc('week', CAST(DATE(?) AS timestamp))), 0) AS sales_count_previous_week,
+          COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= date_trunc('week', CAST(DATE(?) AS timestamp)) AND v.fecha_crea < (date_trunc('week', CAST(DATE(?) AS timestamp)) + make_interval(days => CAST(7 AS integer)))), 0) AS sales_total_week,
+          COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= (date_trunc('week', CAST(DATE(?) AS timestamp)) - make_interval(days => CAST(7 AS integer))) AND v.fecha_crea < date_trunc('week', CAST(DATE(?) AS timestamp))), 0) AS sales_total_previous_week,
+          COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= DATE(?) AND v.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer))) AND CAST(v.fecha_crea AS time) <= CAST(? AS time)), 0) AS sales_same_time_today,
+          COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= DATE(?) AND v.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer))) AND CAST(v.fecha_crea AS time) <= CAST(? AS time)), 0) AS sales_same_time_yesterday
+        `;
+
+/**
+ * Rol de cada marcador de COMPARISON_SQL, en el orden en que aparecen.
+ * Declarar el rol hace explicito a que rango pertenece cada parametro.
+ */
+export const COMPARISON_PARAM_ROLES = [
+  'sales_hoy_desde',
+  'sales_hoy_hasta',
+  'sales_ayer_desde',
+  'sales_ayer_hasta',
+  'servicios_hoy_desde',
+  'servicios_hoy_hasta',
+  'servicios_ayer_desde',
+  'servicios_ayer_hasta',
+  'semana_actual_conteo_desde',
+  'semana_actual_conteo_hasta',
+  'semana_previa_conteo_desde',
+  'semana_previa_conteo_hasta',
+  'semana_actual_importe_desde',
+  'semana_actual_importe_hasta',
+  'semana_previa_importe_desde',
+  'semana_previa_importe_hasta',
+  'misma_hora_hoy_desde',
+  'misma_hora_hoy_hasta',
+  'misma_hora_hoy_hora',
+  'misma_hora_ayer_desde',
+  'misma_hora_ayer_hasta',
+  'misma_hora_ayer_hora'
+] as const;
+
+export type ComparisonParamRole = (typeof COMPARISON_PARAM_ROLES)[number];
+
+/** Los unicos rangos que se anclan en el dia anterior. */
+const ROLES_CON_YESTERDAY: ReadonlySet<ComparisonParamRole> = new Set<ComparisonParamRole>([
+  'sales_ayer_desde',
+  'sales_ayer_hasta',
+  'servicios_ayer_desde',
+  'servicios_ayer_hasta',
+  'misma_hora_ayer_desde',
+  'misma_hora_ayer_hasta'
+]);
+
+/**
+ * Parametros de la comparativa, en el orden del SQL.
+ *
+ * La hora del dia de la comparacion a la misma hora tambien se toma de `now`:
+ * lo que se compara es el movimiento de hoy hasta esta hora contra el de ayer
+ * hasta la misma hora.
+ */
+export function buildComparisonParams(now: string, yesterday: string): string[] {
+  return COMPARISON_PARAM_ROLES.map(rol => (ROLES_CON_YESTERDAY.has(rol) ? yesterday : now));
+}
+
 export class StatsQueries {
   static async getShiftForecast() {
     const rows = await query<Record<string, unknown>[]>(
@@ -203,42 +277,8 @@ export class StatsQueries {
   private static async runComparisonQuery(now: string, yesterday: string) {
     try {
       return await query<Record<string, unknown>[]>(
-        `SELECT
-          COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= DATE(?) AND v.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS sales_today,
-          COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= DATE(?) AND v.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS sales_yesterday,
-          COALESCE((SELECT SUM(s.total) FROM servicios s WHERE s.estado IN (1, 2) AND s.fecha_crea >= DATE(?) AND s.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS services_today,
-          COALESCE((SELECT SUM(s.total) FROM servicios s WHERE s.estado IN (1, 2) AND s.fecha_crea >= DATE(?) AND s.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS services_yesterday,
-          COALESCE((SELECT COUNT(*) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= date_trunc('week', CAST(DATE(?) AS timestamp)) AND v.fecha_crea < (date_trunc('week', CAST(DATE(?) AS timestamp)) + make_interval(days => CAST(7 AS integer)))), 0) AS sales_count_week,
-          COALESCE((SELECT COUNT(*) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= (date_trunc('week', CAST(DATE(?) AS timestamp)) - make_interval(days => CAST(7 AS integer))) AND v.fecha_crea < date_trunc('week', CAST(DATE(?) AS timestamp))), 0) AS sales_count_previous_week,
-          COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= date_trunc('week', CAST(DATE(?) AS timestamp)) AND v.fecha_crea < (date_trunc('week', CAST(DATE(?) AS timestamp)) + make_interval(days => CAST(7 AS integer)))), 0) AS sales_total_week,
-          COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= (date_trunc('week', CAST(DATE(?) AS timestamp)) - make_interval(days => CAST(7 AS integer))) AND v.fecha_crea < date_trunc('week', CAST(DATE(?) AS timestamp))), 0) AS sales_total_previous_week,
-          COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= DATE(?) AND v.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer))) AND CAST(v.fecha_crea AS time) <= CAST(? AS time)), 0) AS sales_same_time_today,
-          COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= DATE(?) AND v.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer))) AND CAST(v.fecha_crea AS time) <= CAST(? AS time)), 0) AS sales_same_time_yesterday
-        `,
-        [
-          now,
-          now,
-          yesterday,
-          yesterday,
-          now,
-          now,
-          yesterday,
-          yesterday,
-          now,
-          now,
-          now,
-          now,
-          now,
-          now,
-          now,
-          now,
-          now,
-          now,
-          now,
-          yesterday,
-          yesterday,
-          now
-        ]
+        COMPARISON_SQL,
+        buildComparisonParams(now, yesterday)
       );
     } catch (err) {
       logger.error('[StatsQueries] Error en runComparisonQuery:', { err });
