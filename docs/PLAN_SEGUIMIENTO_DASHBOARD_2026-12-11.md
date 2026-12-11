@@ -1466,7 +1466,10 @@ verificación y cualquier desviación. Formato de una línea por tarea.
       sobre 1786 archivos, `arquitectura:limites` en verde (4 hallazgos, 4
       excepciones), 550/550 pruebas unitarias dirigidas (64 archivos), 30/30 de
       Redis (7 archivos) y 4/4 del contrato de Postgres. El `build` de producción
-      terminó en verde («Build completed successfully»).
+      terminó en verde («Build completed successfully»), y se repitió después de
+      T15 (que toca ruta, schema y claves de caché) para confirmar que el
+      alcance del composite compila: también en verde, con el service worker
+      generado (573 entradas en el manifiesto).
 - [x] 2026-12-11 — Auditoría del dashboard completada. 35 hallazgos: 6 altos, 11
       medios, 18 bajos. Evidencia contra la base local: índices ausentes en
       habitacion_id, planes con Seq Scan, orden del eje semanal, colisión del
