@@ -36,7 +36,7 @@ const rankingConfig = [
 ] as const;
 
 export default function TopPerformers() {
-  const { data: composite, isLoading, error } = useDashboardComposite();
+  const { data: composite, isLoading, error, refetch } = useDashboardComposite();
   const data = composite?.insights;
 
   if (isLoading) {
@@ -53,7 +53,11 @@ export default function TopPerformers() {
   }
 
   if (error || !data) {
-    return <DashboardError>No se pudieron cargar los rankings del dashboard.</DashboardError>;
+    return (
+      <DashboardError onRetry={() => void refetch()}>
+        No se pudieron cargar los rankings del dashboard.
+      </DashboardError>
+    );
   }
 
   return (

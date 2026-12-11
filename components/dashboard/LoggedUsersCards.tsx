@@ -1,13 +1,23 @@
 'use client';
 
+import { useEffect } from 'react';
 import { MetricCard } from '@/components/shared/MetricCard';
-import { Users, UserCheck, UserX, Martini } from 'lucide-react';
+import { Users, UserCheck, Martini } from 'lucide-react';
 import { useLoggedUsersStats } from '@/hooks/statistics/useLoggedUsersStats';
+import { DashboardError } from '@/components/dashboard/DashboardFeedback';
+import logger from '@/lib/utils/logger';
 
 export default function LoggedUsersCards() {
-  const { data: stats, isLoading: loading, error: queryError } = useLoggedUsersStats();
+  const { data: stats, isLoading: loading, error: queryError, refetch } = useLoggedUsersStats();
 
-  const error = queryError instanceof Error ? queryError.message : null;
+  // El detalle tecnico va al logger: en pantalla se muestra un aviso homogeneo.
+  useEffect(() => {
+    if (queryError) {
+      logger.error('[LoggedUsersCards] Error al cargar las estadisticas de personal', {
+        error: queryError
+      });
+    }
+  }, [queryError]);
 
   if (loading) {
     return (
@@ -19,20 +29,11 @@ export default function LoggedUsersCards() {
     );
   }
 
-  if (error) {
+  if (queryError) {
     return (
-      <div className='grid gap-4 md:grid-cols-2 xl:grid-cols-4'>
-        {[1, 2, 3, 4].map(i => (
-          <MetricCard
-            key={i}
-            icon={<UserX />}
-            label='Error al cargar estadísticas'
-            value='--'
-            footer={<p className='pt-1 text-xs font-medium opacity-70'>{error}</p>}
-            tone='rose'
-          />
-        ))}
-      </div>
+      <DashboardError onRetry={() => void refetch()}>
+        No se pudieron cargar las estadisticas de personal en local.
+      </DashboardError>
     );
   }
 

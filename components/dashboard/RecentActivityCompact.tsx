@@ -78,7 +78,7 @@ function ActivityLine({ activity }: { activity: RecentActivityItem }) {
 }
 
 export default function RecentActivityCompact() {
-  const { data: composite, isLoading: loading, error } = useDashboardComposite();
+  const { data: composite, isLoading: loading, error, refetch } = useDashboardComposite();
   const [isExpanded, setIsExpanded] = useState(false);
 
   const activities = composite?.recentActivity || [];
@@ -100,7 +100,11 @@ export default function RecentActivityCompact() {
   }
 
   if (error) {
-    return <DashboardError>No se pudo cargar la actividad reciente.</DashboardError>;
+    return (
+      <DashboardError onRetry={() => void refetch()}>
+        No se pudo cargar la actividad reciente.
+      </DashboardError>
+    );
   }
 
   if (activities.length === 0) {

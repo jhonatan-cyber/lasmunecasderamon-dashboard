@@ -45,7 +45,7 @@ function describeForecast(forecast?: DashboardForecast) {
 }
 
 export default function ForecastInsights() {
-  const { data: composite, isLoading, error } = useDashboardComposite();
+  const { data: composite, isLoading, error, refetch } = useDashboardComposite();
   const data = composite?.insights;
   const forecastExplanation = describeForecast(data?.forecast);
 
@@ -59,7 +59,11 @@ export default function ForecastInsights() {
   }
 
   if (error || !data) {
-    return <DashboardError>No se pudieron cargar las proyecciones del dashboard.</DashboardError>;
+    return (
+      <DashboardError onRetry={() => void refetch()}>
+        No se pudieron cargar las proyecciones del dashboard.
+      </DashboardError>
+    );
   }
 
   return (

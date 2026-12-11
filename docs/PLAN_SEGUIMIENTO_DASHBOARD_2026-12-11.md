@@ -93,9 +93,9 @@ que las cierra.
 | M3     | Media     | Colisión mes_num en el eje mensual                                                   | T3       | 1    |             |     | [x]    |
 | M4     | Media     | Eje semanal desordenado                                                              | T4       | 1    |             |     | [x]    |
 | M5     | Media     | Doble fetch de personal                                                              | T8       | 1    |             |     | [ ]    |
-| M6     | Media     | Cinco skeletons y cinco errores                                                      | T7       | 1    |             |     | [ ]    |
-| M7     | Media     | Error repetido con texto técnico                                                     | T7       | 1    |             |     | [ ]    |
-| M8     | Media     | Alcances cruzados en las KPIs                                                        | T6       | 1    |             |     | [ ]    |
+| M6     | Media     | Cinco skeletons y cinco errores                                                      | T7       | 1    |             |     | [x]    |
+| M7     | Media     | Error repetido con texto técnico                                                     | T7       | 1    |             |     | [x]    |
+| M8     | Media     | Alcances cruzados en las KPIs                                                        | T6       | 1    |             |     | [x]    |
 | M9     | Media     | Dos definiciones de efectivo en caja                                                 | T5       | 1    |             |     | [x]    |
 | M10    | Media     | Gráfico sin estado de error                                                          | T7, T9   | 1    |             |     | [ ]    |
 | M11    | Media     | Contraste AA insuficiente                                                            | T17      | 3    |             |     | [ ]    |
@@ -490,31 +490,31 @@ su variación no hablan del mismo período.
   indicando que son alcances distintos. La tarjeta de servicios usa el mismo
   criterio de estado que el resumen de caja.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   Con un composite simulado, afirmar que la tarjeta de ventas indica
   explícitamente que el valor corresponde a la caja actual y que la variación
   corresponde a hoy, y que la tarjeta de servicios no usa un criterio de estado
   distinto al del resumen.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/components/dashboard/critical-metrics.test.tsx
 
-- [ ] **Paso 3: alinear rótulos y criterios**
+- [x] **Paso 3: alinear rótulos y criterios**
 
   Añadir a cada tarjeta la descripción de alcance que falta, corregir la
   etiqueta de la variación para que no sugiera que compara la misma magnitud, y
   unificar el criterio de estado de los servicios con el que usa el resumen de
   caja.
 
-- [ ] **Paso 4: ejecutar la prueba y ver que pasa**
+- [x] **Paso 4: ejecutar la prueba y ver que pasa**
 
   corepack pnpm exec vitest run
   tests/unit/components/dashboard/critical-metrics.test.tsx
 
-- [ ] **Paso 5: verificación y commit**
+- [x] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add
   components/dashboard/CriticalMetrics.tsx
@@ -545,29 +545,29 @@ veces el mismo error mostrando el texto técnico que devolvió el servidor.
   técnico del servidor: muestra un texto genérico y deja el detalle en el
   logger.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   La prueba monta DashboardError con onRetry y comprueba que aparece un botón de
   reintento que dispara la llamada. La segunda comprobación monta
   LoggedUsersCards con la consulta en error y afirma que el texto técnico del
   servidor no aparece en el DOM.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/components/dashboard/dashboard-error.test.tsx
 
-- [ ] **Paso 3: implementar**
+- [x] **Paso 3: implementar**
 
   Añadir onRetry a DashboardError y conectarlo en los cinco componentes al
   refetch de su consulta. En LoggedUsersCards, reemplazar las cuatro tarjetas de
   error por un bloque único.
 
-- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/unit/components/dashboard
 
-- [ ] **Paso 5: verificación y commit**
+- [x] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add components/dashboard
   tests/unit/components/dashboard git commit -m "fix(dashboard): unifica el
@@ -1400,6 +1400,8 @@ verificación y cualquier desviación. Formato de una línea por tarea.
       docs/PLAN_SEGUIMIENTO_DASHBOARD_2026-12-11.md
 - [x] 2026-12-11 — T0: línea base de SQL congelada en
       docs/rendimiento/dashboard-linea-base-2026-12-11.md (commit 47d371a9).
+- [x] 2026-12-11 — T7: el aviso de error del panel ofrece reintento (`DashboardError` acepta `onRetry` y lo delega en `ErrorState`), los cinco bloques que comparten el composite lo pasan, y el error del personal se muestra una sola vez y sin el mensaje técnico del servidor (el detalle va al logger).
+- [x] 2026-12-11 — T6: cada KPI dice su alcance. «Ventas de la caja» (cobradas en la caja abierta), «Servicios realizados» (finalizados en la caja abierta) y «Flujo de Caja» (entradas del turno sin el fondo inicial). La variación ahora declara contra qué se compara: hoy contra ayer. Los servicios se cuentan con el mismo criterio que el resumen de caja (`estado = 1`, finalizados).
 - [x] 2026-12-11 — T5: `efectivo_en_caja` y los totales por medio de pago tienen una sola definición. El panel y el resumen de caja usan ahora el cálculo canónico del módulo de caja (`efectivoNetoCaja`): el cajón real con la apertura incluida, y los totales por medio de pago salen del agregado de ventas, sin la apertura. El resumen de caja (`/api/cash-register/status`) antes informaba el efectivo del turno sin el fondo inicial.
 - [x] 2026-12-11 — T4: el endpoint semanal ordena por fecha (`ORDER BY fecha_inicio ASC`). Antes ordenaba por la semana ISO descendente y ponía el día más reciente primero, partiendo la ventana en dos semanas al cruzar el cambio de semana. Verificado contra la base local: ahora la serie va de martes 08 a lunes 14 en orden cronológico.
 - [x] 2026-12-11 — T3: el eje mensual se arma desde el texto del mes (YYYY-MM). Cuando la ventana de doce meses cruza el cambio de año hay una ranura por mes, así que diciembre de 2025 y diciembre de 2026 no se pisan y el mes más reciente no se pierde. La ruta y el tipo del hook ya no emiten `mes_num`.

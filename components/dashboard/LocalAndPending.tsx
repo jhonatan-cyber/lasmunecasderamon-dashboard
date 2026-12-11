@@ -107,7 +107,7 @@ function PendingRow({ item }: { item: DashboardPendingItem }) {
 }
 
 export default function LocalAndPending() {
-  const { data: composite, isLoading, error } = useDashboardComposite();
+  const { data: composite, isLoading, error, refetch } = useDashboardComposite();
   const { user } = useCurrentUser();
   const { hasPermission } = useUserPermissions();
 
@@ -140,7 +140,9 @@ export default function LocalAndPending() {
   }
 
   if (error || !insights) {
-    return <DashboardError>Error al cargar estado operativo.</DashboardError>;
+    return (
+      <DashboardError onRetry={() => void refetch()}>Error al cargar estado operativo.</DashboardError>
+    );
   }
 
   const statusItems: StatusItem[] = [

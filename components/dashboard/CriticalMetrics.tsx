@@ -81,7 +81,7 @@ function CriticalAlert({ count, label }: { count: number; label: string }) {
 }
 
 export default function CriticalMetrics() {
-  const { data: composite, isLoading: loading, error } = useDashboardComposite();
+  const { data: composite, isLoading: loading, error, refetch } = useDashboardComposite();
 
   const businessStats = composite?.cajaStats;
   const insights = composite?.insights;
@@ -108,7 +108,9 @@ export default function CriticalMetrics() {
   }
 
   if (error || !businessStats || !insights) {
-    return <DashboardError>Error al cargar métricas críticas.</DashboardError>;
+    return (
+      <DashboardError onRetry={() => void refetch()}>Error al cargar métricas críticas.</DashboardError>
+    );
   }
 
   const kpis = [
