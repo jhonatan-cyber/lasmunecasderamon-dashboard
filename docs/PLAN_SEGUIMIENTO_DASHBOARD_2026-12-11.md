@@ -98,8 +98,8 @@ que las cierra.
 | M8     | Media     | Alcances cruzados en las KPIs                                                        | T6       | 1    |             |     | [x]    |
 | M9     | Media     | Dos definiciones de efectivo en caja                                                 | T5       | 1    |             |     | [x]    |
 | M10    | Media     | Gráfico sin estado de error                                                          | T7, T9   | 1    |             |     | [x]    |
-| M11    | Media     | Contraste AA insuficiente                                                            | T17      | 3    |             |     | [ ]    |
-| B1-B18 | Baja      | Ver sección 9                                                                        | T16-T21  | 3    |             |     | [ ]    |
+| M11    | Media     | Contraste AA insuficiente                                                            | T17      | 3    |             |     | [x]    |
+| B1-B18 | Baja      | Ver sección 9                                                                        | T16-T21  | 3    |             |     | [x]    |
 
 ---
 
@@ -1057,18 +1057,18 @@ TypeScript estricto sin any.
   defecto concreto en lugar de any, con un type guard para la forma de los datos
   crudos.
 
-- [ ] **Paso 1: escribir los tipos y los type guards**
+- [x] **Paso 1: escribir los tipos y los type guards**
 
   Definir la forma del temporizador y el predicado que valida la respuesta cruda
   antes de convertirla.
 
-- [ ] **Paso 2: reemplazar los any**
+- [x] **Paso 2: reemplazar los any**
 
   Eliminar la directiva eslint-disable del archivo y usar el tipo nuevo en las
   tres apariciones. En useStats, cambiar el valor por defecto del genérico y
   reemplazar la conversión a any por el type guard.
 
-- [ ] **Paso 3: verificación y commit**
+- [x] **Paso 3: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full corepack pnpm exec vitest run
   tests/unit/hooks git add components/dashboard/TimerDisplay.tsx
@@ -1097,29 +1097,29 @@ tooltip del proyecto y un conmutador de modo sin estado presionado.
   nativos sustituidos por el Tooltip de shadcn; el conmutador de modo con estado
   presionado para lectores de pantalla.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   La prueba comprueba que el conmutador de modo expone el estado presionado, que
   no hay elementos con atributos title nativos en el panel y que ninguna tarjeta
   usa una escala de hovered.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/components/dashboard/accesibilidad.test.tsx
 
-- [ ] **Paso 3: implementar**
+- [x] **Paso 3: implementar**
 
   Aplicar los cuatro cambios, usando cn() y las clases del tema ya existentes.
   Verificar el contraste con la herramienta de auditoría del proyecto (corepack
   pnpm audit:web:quality) sobre la ruta del dashboard.
 
-- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/unit/components/dashboard
   tests/unit/components
 
-- [ ] **Paso 5: verificación y commit**
+- [x] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add components/dashboard
   components/shared/MetricCard.tsx
@@ -1149,27 +1149,27 @@ duplicado en cuatro lugares.
   relativo y un único formateador de moneda, con el mismo formato en todo el
   panel.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   La prueba comprueba que los cuatro componentes usan el panel compartido (por
   ejemplo, que el envoltorio repetido ya no aparece en su código) y que el
   formateador de tiempo relativo produce una sola forma de salida.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/components/dashboard/dashboard-panel.test.tsx
 
-- [ ] **Paso 3: implementar**
+- [x] **Paso 3: implementar**
 
   Crear DashboardPanel, migrar los cuatro usos y unificar los formatters,
   dejando un solo punto de formato de tiempo relativo y de moneda en el panel.
 
-- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/unit/components/dashboard
 
-- [ ] **Paso 5: verificación y commit**
+- [x] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add components/dashboard
   tests/unit/components/dashboard/dashboard-panel.test.tsx git commit -m
@@ -1195,27 +1195,27 @@ semanas distintas construido sobre una conversión a texto de la fecha.
   El conteo por semana se calcula sobre un rango de fechas acotado en la
   cláusula WHERE, no sobre la conversión de la columna.
 
-- [ ] **Paso 1: extender el contrato de Postgres**
+- [x] **Paso 1: extender el contrato de Postgres**
 
   Añadir al contrato existente la verificación de que las consultas del panel no
   proyectan asteriscos y de que el conteo por semana declara un filtro de fecha.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run tests/postgres/dashboard-contract.test.ts
 
-- [ ] **Paso 3: implementar**
+- [x] **Paso 3: implementar**
 
   Enumerar las columnas en las subconsultas afectadas, corrigiendo también la
   forma del endpoint de solicitudes para que coincida con la que espera el
   constructor de pendientes del panel. Sustituir el conteo de semanas distintas
   por un conteo acotado por fechas.
 
-- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/postgres/dashboard-contract.test.ts
 
-- [ ] **Paso 5: verificación y commit**
+- [x] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add
   modules/reportes/dashboard/consultas.ts
@@ -1244,31 +1244,31 @@ producir un valor no numérico silenciosamente.
   zona de negocio, calculado restando un día al calendario y no 24 horas al
   instante. Las magnitudes de caja distinguen un valor nulo de un cero real.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   La prueba comprueba que el helper devuelve el día calendario anterior para un
   instante dado, incluidos los dos horarios de verano e invierno de la zona de
   negocio, y que ante un valor nulo la magnitud se reporta como nula y no como
   cero.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/lib/business/timezone-dia-anterior.test.ts
 
-- [ ] **Paso 3: implementar**
+- [x] **Paso 3: implementar**
 
   Añadir el helper de día anterior en el servicio de zona horaria y usarlo donde
   hoy se resta 24 horas. Sustituir las conversiones permisivas por una
   conversión que devuelva nulo cuando el dato es nulo, ajustando los tipos de
   las magnitudes de caja.
 
-- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/unit/lib/business
   tests/unit/modules/reportes
 
-- [ ] **Paso 5: verificación y commit**
+- [x] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add
   lib/business/timezoneService.ts modules/reportes/dashboard/consultas.ts
@@ -1300,16 +1300,16 @@ consumidor en las rutas.
   consumidor se eliminan o se documentan como API interna; la página raíz mueve
   use client al nodo más bajo que lo permite.
 
-- [ ] **Paso 1: extender el contrato de barrels**
+- [x] **Paso 1: extender el contrato de barrels**
 
   Añadir al contrato existente la exigencia de que useSalesByMonth y
   useSalesByWeek se exporten desde hooks/statistics/index.ts.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run tests/unit/hooks/barrels-public-contract.test.ts
 
-- [ ] **Paso 3: implementar**
+- [x] **Paso 3: implementar**
 
   Quitar la marca de orden de bytes del archivo de carga, mover la declaración
   de cliente al nodo más bajo posible, exportar los hooks desde el barril y
@@ -1317,12 +1317,12 @@ consumidor en las rutas.
   funciones sin consumidor, o marcarlas como uso interno si el módulo las
   necesita.
 
-- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/unit/hooks
   tests/unit/app/dashboard.test.tsx
 
-- [ ] **Paso 5: verificación completa y commit**
+- [x] **Paso 5: verificación completa y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full corepack pnpm check:use-client
   corepack pnpm arquitectura:limites corepack pnpm build git add
@@ -1399,6 +1399,46 @@ aceptación para que puedan entrar en cualquier momento.
 Anotar aquí, por cada tarea cerrada: fecha, commit, resultado de los comandos de
 verificación y cualquier desviación. Formato de una línea por tarea.
 
+- [x] 2026-12-11 — T16: `useStats` deja de usar `any` (genérico por defecto
+      `unknown`, type guard de la respuesta cruda y conversión sin `any`) y `TimerDisplay`
+      pierde el `eslint-disable` del archivo: el temporizador se tipa con `Timer` y el
+      `memo` se cierra con un componente con nombre. Verificado con `typecheck` y `eslint`
+      sin hallazgos sobre los dos archivos.
+- [x] 2026-12-11 — T17: accesibilidad del panel. El conmutador mensual/semanal declara
+      `aria-pressed`; los `title` nativos de las tarjetas de personal se sustituyen por el
+      `Tooltip` de shadcn; la tarjeta de métricas y los chips que no son interactivos
+      pierden la escala de `hover`; y los textos de ocho y nueve píxeles en `slate-400`
+      pasan a `slate-600`/`slate-300`, que sí alcanzan contraste AA. Prueba nueva:
+      `tests/unit/components/dashboard/accesibilidad.test.tsx`.
+- [x] 2026-12-11 — T18: el envoltorio de tarjeta (borde, fondo claro y radio) vive ahora
+      en `components/dashboard/DashboardPanel.tsx` y los cuatro usos migraron a él. El
+      tiempo relativo tiene un solo formateador (`formatRelativeTimestamp`; se retiró
+      `formatRelativeTime`) y la moneda del panel usa `formatCurrencyCLP` en vez del
+      símbolo escrito a mano. Pruebas nuevas: `dashboard-panel.test.tsx`.
+- [x] 2026-12-11 — T19: las consultas del panel declaran sus columnas. Se retiraron los
+      `SELECT *` de `consultas.ts`, `habitaciones/repositorio.ts` y
+      `solicitudes/repositorio.ts` (este último además devuelve la forma exacta que
+      espera el constructor de pendientes). El conteo de semanas por asistencia se
+      recorre semana por semana con un rango de fechas, en vez de contar el número de
+      semana ISO expresado como texto. El contrato de Postgres verifica que el conteo
+      nuevo coincide con el anterior sobre datos reales.
+- [x] 2026-12-11 — T20: `getYesterdayInBusinessTimezone` devuelve ayer por calendario en
+      la zona de negocio (no `ahora menos 24 horas`, que en los cambios de horario de
+      Chile devuelve el mismo día o se salta uno). Las magnitudes de la caja distinguen
+      un valor nulo de un cero real: sin caja abierta no hay monto que informar.
+- [x] 2026-12-11 — T21: `app/dashboard/loading.tsx` pierde la marca de orden de bytes,
+      la página del panel deja de ser un componente de cliente (la marca `use client`
+      baja a `components/dashboard/DashboardView.tsx`), el barril de `hooks/statistics`
+      exporta `useSalesByMonth` y `useSalesByWeek` (y el contrato de barriles lo
+      exige), y el servicio del panel pierde los cinco envoltorios que ninguna ruta
+      consumía.
+- [x] 2026-12-11 — **Cierre del Lote 3 (parcial).** T16 a T21 cerrados en la rama
+      `fix/dashboard-lote1-correccion` (commits `57bf6d3e`, `5b640589`, `89141b54`,
+      `63712cb1`, `03631a57`). Verificación: `typecheck` en verde, `lint:full` en
+      verde (8 avisos preexistentes), `check:use-client` en verde sobre 1786 archivos,
+      `arquitectura:limites` en verde (4 hallazgos, 4 excepciones), 529/529 pruebas
+      unitarias dirigidas (60 archivos) y 4/4 del contrato de Postgres. T15 sigue
+      abierta: depende de una decisión de negocio sobre el alcance del barman.
 - [x] 2026-12-11 — Auditoría del dashboard completada. 35 hallazgos: 6 altos, 11
       medios, 18 bajos. Evidencia contra la base local: índices ausentes en
       habitacion_id, planes con Seq Scan, orden del eje semanal, colisión del
