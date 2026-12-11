@@ -97,7 +97,7 @@ que las cierra.
 | M7     | Media     | Error repetido con texto técnico                                                     | T7       | 1    |             |     | [x]    |
 | M8     | Media     | Alcances cruzados en las KPIs                                                        | T6       | 1    |             |     | [x]    |
 | M9     | Media     | Dos definiciones de efectivo en caja                                                 | T5       | 1    |             |     | [x]    |
-| M10    | Media     | Gráfico sin estado de error                                                          | T7, T9   | 1    |             |     | [ ]    |
+| M10    | Media     | Gráfico sin estado de error                                                          | T7, T9   | 1    |             |     | [x]    |
 | M11    | Media     | Contraste AA insuficiente                                                            | T17      | 3    |             |     | [ ]    |
 | B1-B18 | Baja      | Ver sección 9                                                                        | T16-T21  | 3    |             |     | [ ]    |
 
@@ -641,27 +641,27 @@ mensual y semanal, aunque se muestre uno solo.
   el componente pida solo el modo visible. El componente muestra un bloque de
   error con reintento cuando la consulta visible falla.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   Con la consulta en error, el gráfico debe renderizar el mensaje de error y el
   botón de reintento. Con el modo mensual activo, la prueba comprueba que no se
   pide la ruta semanal.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/components/dashboard/mini-sales-chart-estado.test.tsx
 
-- [ ] **Paso 3: implementar**
+- [x] **Paso 3: implementar**
 
   Añadir enabled a ambos hooks y activarlos según el modo visible. Añadir el
   estado de error al componente, reutilizando DashboardError con onRetry.
 
-- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/unit/components/dashboard
 
-- [ ] **Paso 5: verificación y commit**
+- [x] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add
   components/dashboard/MiniSalesChart.tsx hooks/statistics/useSalesChart.ts
@@ -698,20 +698,20 @@ vez por habitación.
   - ventas sobre habitacion_id donde estado está en 2 y 3.
   - cuentas sobre habitacion_id donde estado es 1.
 
-- [ ] **Paso 1: escribir la migración**
+- [x] **Paso 1: escribir la migración**
 
   Un archivo idempotente con CREATE INDEX IF NOT EXISTS y el nombre
   idx_ocupacion_<tabla>_habitacion. Sin CONCURRENTLY, porque la migración corre
   dentro de una transacción.
 
-- [ ] **Paso 2: aplicar sobre una base vacía y verificar**
+- [x] **Paso 2: aplicar sobre una base vacía y verificar**
 
   corepack pnpm db:verify
 
   Esperado: exit 0. La herramienta trabaja sobre una base sufija y la elimina al
   terminar.
 
-- [ ] **Paso 3: comprobar el plan sobre la base local**
+- [x] **Paso 3: comprobar el plan sobre la base local**
 
   corepack pnpm exec node --import dotenv/config
   scripts/diagnostico/dashboard-sql-baseline.mjs
@@ -719,7 +719,7 @@ vez por habitación.
   La salida debe mostrar que la condición de ocupación deja de usar Seq Scan
   sobre las tablas completas y pasa a Index Scan o Bitmap Index Scan.
 
-- [ ] **Paso 4: commit**
+- [x] **Paso 4: commit**
 
   git add migrations/132_indices_ocupacion_habitacion.sql git commit -m
   "perf(db): indexa habitacion_id para la ocupacion de habitaciones"
@@ -745,19 +745,19 @@ habitaciones.
   de identificadores ocupados, obtenido con una consulta agregada y combinada
   con la consulta principal.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   Con el módulo de base de datos simulado, afirmar que la consulta de
   habitaciones contiene una sola estructura de occupation (un conjunto) y no
   tres sub-consultas EXISTS correladas. La prueba además fija la lista de
   estados que siguen contando como ocupación.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/modules/operacion/habitaciones-ocupacion.test.ts
 
-- [ ] **Paso 3: implementar el conjunto de ocupadas**
+- [x] **Paso 3: implementar el conjunto de ocupadas**
 
   Reescribir la condición de ocupación como una cláusula común con tres fuentes
   (servicios, ventas, cuentas) que se unen con UNION para producir
@@ -766,12 +766,12 @@ habitaciones.
   mayor que cero, y dejar la condición disponible también para la consulta por
   identificador.
 
-- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/unit/modules/operacion
   tests/unit/lib/business/habitaciones.test.ts
 
-- [ ] **Paso 5: verificar contra Postgres**
+- [x] **Paso 5: verificar contra Postgres**
 
   corepack pnpm test:postgres
 
@@ -779,7 +779,7 @@ habitaciones.
   suite no alcanza, ejecutar el archivo afectado de forma dirigida y dejar
   constancia en la bitácora.
 
-- [ ] **Paso 6: verificación y commit**
+- [x] **Paso 6: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full corepack pnpm db:parity
   --base-ref origin/main git add modules/operacion/habitaciones/repositorio.ts
@@ -805,29 +805,29 @@ sobre las dos tablas.
   la función no cambia: mismo campo caja_id, misma duración esperada, mismos
   ingresos actual y anterior.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   La prueba comprueba que la CTE de ingresos declara una restricción sobre las
   cajas comparadas y que la consulta sigue exponiendo los mismos campos. Se
   puede verificar con un mock que captura el SQL enviado.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/modules/reportes/dashboard-pronostico.test.ts
 
-- [ ] **Paso 3: implementar**
+- [x] **Paso 3: implementar**
 
   Añadir a la CTE revenue una restricción que limite caja_id al conjunto formado
   por la caja activa y las cajas del histórico, reutilizando las sub-consultas
   ya presentes en la misma sentencia. No cambiar la semántica del cálculo.
 
-- [ ] **Paso 4: ejecutar la prueba y ver que pasa**
+- [x] **Paso 4: ejecutar la prueba y ver que pasa**
 
   corepack pnpm exec vitest run
   tests/unit/modules/reportes/dashboard-pronostico.test.ts
 
-- [ ] **Paso 5: comprobar el plan y commit**
+- [x] **Paso 5: comprobar el plan y commit**
 
   corepack pnpm exec node --import dotenv/config
   scripts/diagnostico/dashboard-sql-baseline.mjs corepack pnpm typecheck
@@ -864,7 +864,7 @@ llega a cumplirse.
   conjunto de alcances afectados por la tabla escrita, en lugar de invalidar
   todo.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   En tests/unit/lib/database/dashboard-invalidation.test.ts, sustituir la
   expectativa de invalidación total por la de invalidación por alcance: una
@@ -872,39 +872,39 @@ llega a cumplirse.
   de personal no invalida operaciones. La prueba de la caché en Redis comprueba
   que dos alcances distintos sobreviven a la invalidación de uno solo.
 
-- [ ] **Paso 2: ejecutar las pruebas y ver que fallan**
+- [x] **Paso 2: ejecutar las pruebas y ver que fallan**
 
   corepack pnpm exec vitest run
   tests/unit/lib/database/dashboard-invalidation.test.ts corepack pnpm
   test:redis
 
-- [ ] **Paso 3: implementar la rotación por alcance**
+- [x] **Paso 3: implementar la rotación por alcance**
 
   En la clase de caché, cambiar la clave de generación global por una clave de
   generación por alcance, y adaptar los guiones de lectura y escritura para
   recibir el alcance. Mantener el comportamiento seguro ante caída de Redis: si
   no hay Redis, las consultas van directas y nada se retiene en memoria.
 
-- [ ] **Paso 4: declarar los alcances por clave**
+- [x] **Paso 4: declarar los alcances por clave**
 
   En lib/cache/dashboardCache.ts, añadir el alcance a cada clave y exportar el
   mapa de alcances que la capa de base de datos consulta para saber qué
   invalidar por tabla.
 
-- [ ] **Paso 5: propagar desde la base de datos**
+- [x] **Paso 5: propagar desde la base de datos**
 
   En lib/database/db.ts, resolver la escritura a su conjunto de alcances y
   llamar a la invalidación con ese conjunto. Mantener la garantía actual: una
   escritura confirmada nunca se reporta como fallida porque la caché no
   respondió.
 
-- [ ] **Paso 6: ejecutar las pruebas y ver que pasan**
+- [x] **Paso 6: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run
   tests/unit/lib/database/dashboard-invalidation.test.ts corepack pnpm
   test:redis
 
-- [ ] **Paso 7: verificación y commit**
+- [x] **Paso 7: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add
   lib/cache/redisDashboardCache.ts lib/cache/dashboardCache.ts
@@ -936,19 +936,19 @@ comparando una conversión de la columna con el día.
   devuelven las mismas columnas que hoy, con la etiqueta de día calculada sobre
   la fecha, no sobre la columna convertida.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   La prueba comprueba que la comparativa contiene una sola lectura de la tabla
   de ventas y una sola de servicios, con condiciones de rango en la cláusula
   WHERE y la comparación de hora expresada sobre el valor ya acotado. Además
   comprueba que la ventana está acotada por fechas.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/modules/reportes/dashboard-agregados.test.ts
 
-- [ ] **Paso 3: reescribir la comparativa**
+- [x] **Paso 3: reescribir la comparativa**
 
   Calcular las diez magnitudes con agregación condicional sobre una ventana
   acotada que cubre hoy, ayer y las dos semanas comparadas. La condición de hora
@@ -956,17 +956,17 @@ comparando una conversión de la columna con el día.
   fecha pueda usar índice. Mantener exactamente los nombres de las columnas de
   salida.
 
-- [ ] **Paso 4: acotar los agregados mensual y semanal**
+- [x] **Paso 4: acotar los agregados mensual y semanal**
 
   En getSalesByMonth, agregar una condición de fecha que cubra la ventana
   mostrada. En getSalesByWeek, reemplazar la comparación de la fecha convertida
   por un rango (mayor o igual al inicio del día y menor al día siguiente).
 
-- [ ] **Paso 5: ejecutar las pruebas y ver que pasan**
+- [x] **Paso 5: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/unit/modules/reportes
 
-- [ ] **Paso 6: comprobar el plan y commit**
+- [x] **Paso 6: comprobar el plan y commit**
 
   corepack pnpm exec node --import dotenv/config
   scripts/diagnostico/dashboard-sql-baseline.mjs corepack pnpm typecheck
@@ -1007,30 +1007,30 @@ registra.
   ruta calcula el alcance a partir de los permisos del usuario autenticado y lo
   usa tanto para armar el payload como para componer la clave de caché.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   Con un usuario que tiene solo el permiso de lectura del dashboard del rol
   barman, la prueba comprueba que la respuesta no incluye el estado de caja, y
   que dos usuarios con alcances distintos no comparten la misma clave de caché.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/app/api/dashboard-composite-permisos.test.ts
 
-- [ ] **Paso 3: implementar el alcance**
+- [x] **Paso 3: implementar el alcance**
 
   Calcular el alcance en la ruta a partir de los permisos del usuario, pasarlo
   al servicio de composición y derivar de él la clave de caché. Si el alcance es
   operacional, excluir del payload el estado de caja.
 
-- [ ] **Paso 4: ejecutar la prueba y ver que pasa**
+- [x] **Paso 4: ejecutar la prueba y ver que pasa**
 
   corepack pnpm exec vitest run
   tests/unit/app/api/dashboard-composite-permisos.test.ts
   tests/redis/dashboard-cache.test.ts
 
-- [ ] **Paso 5: verificación y commit**
+- [x] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add
   lib/cache/dashboardCache.ts app/api/dashboard/composite/route.ts
@@ -1057,18 +1057,18 @@ TypeScript estricto sin any.
   defecto concreto en lugar de any, con un type guard para la forma de los datos
   crudos.
 
-- [ ] **Paso 1: escribir los tipos y los type guards**
+- [x] **Paso 1: escribir los tipos y los type guards**
 
   Definir la forma del temporizador y el predicado que valida la respuesta cruda
   antes de convertirla.
 
-- [ ] **Paso 2: reemplazar los any**
+- [x] **Paso 2: reemplazar los any**
 
   Eliminar la directiva eslint-disable del archivo y usar el tipo nuevo en las
   tres apariciones. En useStats, cambiar el valor por defecto del genérico y
   reemplazar la conversión a any por el type guard.
 
-- [ ] **Paso 3: verificación y commit**
+- [x] **Paso 3: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full corepack pnpm exec vitest run
   tests/unit/hooks git add components/dashboard/TimerDisplay.tsx
@@ -1097,29 +1097,29 @@ tooltip del proyecto y un conmutador de modo sin estado presionado.
   nativos sustituidos por el Tooltip de shadcn; el conmutador de modo con estado
   presionado para lectores de pantalla.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   La prueba comprueba que el conmutador de modo expone el estado presionado, que
   no hay elementos con atributos title nativos en el panel y que ninguna tarjeta
   usa una escala de hovered.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/components/dashboard/accesibilidad.test.tsx
 
-- [ ] **Paso 3: implementar**
+- [x] **Paso 3: implementar**
 
   Aplicar los cuatro cambios, usando cn() y las clases del tema ya existentes.
   Verificar el contraste con la herramienta de auditoría del proyecto (corepack
   pnpm audit:web:quality) sobre la ruta del dashboard.
 
-- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/unit/components/dashboard
   tests/unit/components
 
-- [ ] **Paso 5: verificación y commit**
+- [x] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add components/dashboard
   components/shared/MetricCard.tsx
@@ -1149,27 +1149,27 @@ duplicado en cuatro lugares.
   relativo y un único formateador de moneda, con el mismo formato en todo el
   panel.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   La prueba comprueba que los cuatro componentes usan el panel compartido (por
   ejemplo, que el envoltorio repetido ya no aparece en su código) y que el
   formateador de tiempo relativo produce una sola forma de salida.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/components/dashboard/dashboard-panel.test.tsx
 
-- [ ] **Paso 3: implementar**
+- [x] **Paso 3: implementar**
 
   Crear DashboardPanel, migrar los cuatro usos y unificar los formatters,
   dejando un solo punto de formato de tiempo relativo y de moneda en el panel.
 
-- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/unit/components/dashboard
 
-- [ ] **Paso 5: verificación y commit**
+- [x] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add components/dashboard
   tests/unit/components/dashboard/dashboard-panel.test.tsx git commit -m
@@ -1195,27 +1195,27 @@ semanas distintas construido sobre una conversión a texto de la fecha.
   El conteo por semana se calcula sobre un rango de fechas acotado en la
   cláusula WHERE, no sobre la conversión de la columna.
 
-- [ ] **Paso 1: extender el contrato de Postgres**
+- [x] **Paso 1: extender el contrato de Postgres**
 
   Añadir al contrato existente la verificación de que las consultas del panel no
   proyectan asteriscos y de que el conteo por semana declara un filtro de fecha.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run tests/postgres/dashboard-contract.test.ts
 
-- [ ] **Paso 3: implementar**
+- [x] **Paso 3: implementar**
 
   Enumerar las columnas en las subconsultas afectadas, corrigiendo también la
   forma del endpoint de solicitudes para que coincida con la que espera el
   constructor de pendientes del panel. Sustituir el conteo de semanas distintas
   por un conteo acotado por fechas.
 
-- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/postgres/dashboard-contract.test.ts
 
-- [ ] **Paso 5: verificación y commit**
+- [x] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add
   modules/reportes/dashboard/consultas.ts
@@ -1244,31 +1244,31 @@ producir un valor no numérico silenciosamente.
   zona de negocio, calculado restando un día al calendario y no 24 horas al
   instante. Las magnitudes de caja distinguen un valor nulo de un cero real.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   La prueba comprueba que el helper devuelve el día calendario anterior para un
   instante dado, incluidos los dos horarios de verano e invierno de la zona de
   negocio, y que ante un valor nulo la magnitud se reporta como nula y no como
   cero.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/lib/business/timezone-dia-anterior.test.ts
 
-- [ ] **Paso 3: implementar**
+- [x] **Paso 3: implementar**
 
   Añadir el helper de día anterior en el servicio de zona horaria y usarlo donde
   hoy se resta 24 horas. Sustituir las conversiones permisivas por una
   conversión que devuelva nulo cuando el dato es nulo, ajustando los tipos de
   las magnitudes de caja.
 
-- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/unit/lib/business
   tests/unit/modules/reportes
 
-- [ ] **Paso 5: verificación y commit**
+- [x] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add
   lib/business/timezoneService.ts modules/reportes/dashboard/consultas.ts
@@ -1300,16 +1300,16 @@ consumidor en las rutas.
   consumidor se eliminan o se documentan como API interna; la página raíz mueve
   use client al nodo más bajo que lo permite.
 
-- [ ] **Paso 1: extender el contrato de barrels**
+- [x] **Paso 1: extender el contrato de barrels**
 
   Añadir al contrato existente la exigencia de que useSalesByMonth y
   useSalesByWeek se exporten desde hooks/statistics/index.ts.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run tests/unit/hooks/barrels-public-contract.test.ts
 
-- [ ] **Paso 3: implementar**
+- [x] **Paso 3: implementar**
 
   Quitar la marca de orden de bytes del archivo de carga, mover la declaración
   de cliente al nodo más bajo posible, exportar los hooks desde el barril y
@@ -1317,12 +1317,12 @@ consumidor en las rutas.
   funciones sin consumidor, o marcarlas como uso interno si el módulo las
   necesita.
 
-- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run tests/unit/hooks
   tests/unit/app/dashboard.test.tsx
 
-- [ ] **Paso 5: verificación completa y commit**
+- [x] **Paso 5: verificación completa y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full corepack pnpm check:use-client
   corepack pnpm arquitectura:limites corepack pnpm build git add
@@ -1400,6 +1400,7 @@ verificación y cualquier desviación. Formato de una línea por tarea.
       docs/PLAN_SEGUIMIENTO_DASHBOARD_2026-12-11.md
 - [x] 2026-12-11 — T0: línea base de SQL congelada en
       docs/rendimiento/dashboard-linea-base-2026-12-11.md (commit 47d371a9).
+- [x] 2026-12-11 — T9: el gráfico de ventas pide solo el modo visible (`enabled` en los hooks) y muestra un aviso con reintento cuando la carga falla. Antes cargaba los dos modos siempre y, si fallaba, quedaba un gráfico vacío sin aviso.
 - [x] 2026-12-11 — T8: las tarjetas de personal en local leen `loggedUsers` del composite. Antes abrían una segunda ruta (`/api/stats/logged-users`) y repetían la consulta de personal.
 - [x] 2026-12-11 — T7: el aviso de error del panel ofrece reintento (`DashboardError` acepta `onRetry` y lo delega en `ErrorState`), los cinco bloques que comparten el composite lo pasan, y el error del personal se muestra una sola vez y sin el mensaje técnico del servidor (el detalle va al logger).
 - [x] 2026-12-11 — T6: cada KPI dice su alcance. «Ventas de la caja» (cobradas en la caja abierta), «Servicios realizados» (finalizados en la caja abierta) y «Flujo de Caja» (entradas del turno sin el fondo inicial). La variación ahora declara contra qué se compara: hoy contra ayer. Los servicios se cuentan con el mismo criterio que el resumen de caja (`estado = 1`, finalizados).

@@ -74,9 +74,14 @@ async function fetchSalesChart<T>(
   return result.data as T;
 }
 
-export const useSalesByMonth = (offset: number) =>
+/**
+ * `enabled` permite pedir solo el modo que se esta mirando: el grafico alterna
+ * entre mensual y semanal, y cargar los dos en cada apertura duplicaba la consulta.
+ */
+export const useSalesByMonth = (offset: number, enabled = true) =>
   useQuery<MonthlyResponse>({
     queryKey: queryKeys.stats.salesByMonth(offset),
+    enabled,
     queryFn: async ({ signal }) => {
       try {
         return await fetchSalesChart<MonthlyResponse>('/api/stats/sales-by-month', offset, signal);
@@ -90,9 +95,10 @@ export const useSalesByMonth = (offset: number) =>
     staleTime: 30_000
   });
 
-export const useSalesByWeek = (offset: number) =>
+export const useSalesByWeek = (offset: number, enabled = true) =>
   useQuery<WeeklyResponse>({
     queryKey: queryKeys.stats.salesByWeek(offset),
+    enabled,
     queryFn: async ({ signal }) => {
       try {
         return await fetchSalesChart<WeeklyResponse>('/api/stats/sales-by-week', offset, signal);

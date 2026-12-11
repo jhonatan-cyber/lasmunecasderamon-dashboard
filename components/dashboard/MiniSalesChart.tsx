@@ -29,6 +29,7 @@ import {
   Cell
 } from 'recharts';
 import { cn } from '@/lib/utils/utils';
+import { DashboardError } from '@/components/dashboard/DashboardFeedback';
 import { formatNumberCL } from '@/lib/utils/formatters';
 
 type ViewMode = 'month' | 'week';
@@ -128,8 +129,9 @@ export default function MiniSalesChart() {
   const [isMobile, setIsMobile] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  const monthQuery = useSalesByMonth(yearOffset);
-  const weekQuery = useSalesByWeek(weekOffset);
+  // Solo se pide el modo que se esta mirando.
+  const monthQuery = useSalesByMonth(yearOffset, viewMode === 'month');
+  const weekQuery = useSalesByWeek(weekOffset, viewMode === 'week');
 
   const monthData = monthQuery.data ?? null;
   const weekData = weekQuery.data ?? null;
@@ -145,8 +147,8 @@ export default function MiniSalesChart() {
   }, []);
 
   const refreshData = () => {
-    void monthQuery.refetch();
-    void weekQuery.refetch();
+    if (viewMode === 'month') void monthQuery.refetch();
+    else void weekQuery.refetch();
   };
 
   const chartData = useMemo<SalesChartPoint[]>(() => {
@@ -180,6 +182,16 @@ export default function MiniSalesChart() {
     viewMode === 'month'
       ? etiquetaDePeriodo(monthData?.data ?? [], monthData?.year || new Date().getFullYear())
       : `SEMANA ${weekData?.startDate ? new Date(weekData.startDate).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }) : ''} - ${weekData?.endDate ? new Date(weekData.endDate).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }) : ''}`;
+
+  const error = monthQuery.error ?? weekQuery.error;
+
+  if (error) {
+    return (
+      <DashboardError onRetry={() => void refreshData()}>
+        No se pudieron cargar los datos del grafico de ventas.
+      </DashboardError>
+    );
+  }
 
   if (!mounted || (loading && !monthData && !weekData))
     return (
