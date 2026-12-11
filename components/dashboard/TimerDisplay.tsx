@@ -1,7 +1,6 @@
 'use client';
 
-/* eslint-disable */
-import { useTimer, useCountdown } from '@/contexts/TimerContext';
+import { useTimer, useCountdown, type Timer } from '@/contexts/TimerContext';
 import { Clock, Square, ChevronDown, ChevronUp, Pause } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FloatingTimerPanel } from './FloatingTimerPanel';
@@ -10,8 +9,8 @@ import { useConfirmModal } from '@/hooks/shared';
 import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { useState, useMemo, useCallback, memo } from 'react';
 
-const getTipoInfo = (timer: any) => {
-  const tipo = timer.tipoTransaccion || 'servicio';
+const getTipoInfo = (tipoTransaccion: Timer['tipoTransaccion'], servicioCode: string) => {
+  const tipo = tipoTransaccion || 'servicio';
 
   if (tipo === 'servicio') {
     return {
@@ -34,7 +33,7 @@ const getTipoInfo = (timer: any) => {
   }
 
   if (tipo === 'venta') {
-    const codigo = (timer.servicioCode || '').toLowerCase();
+    const codigo = (servicioCode || '').toLowerCase();
     if (codigo.includes('champ') || codigo.includes('sham')) {
       return {
         label: 'Venta - Champaña',
@@ -62,90 +61,90 @@ const getTipoInfo = (timer: any) => {
   };
 };
 
-const TimerItem = memo(
-  ({
-    timer,
-    onStop,
-    formatTime
-  }: {
-    timer: any;
-    onStop: (timerId: string, roomName: string) => void;
-    formatTime: (time: number) => string;
-  }) => {
-    const tipoInfo = useMemo(() => getTipoInfo(timer), [timer.tipoTransaccion, timer.servicioCode]);
-    const remainingTime = useCountdown(timer);
+interface TimerItemProps {
+  timer: Timer;
+  onStop: (timerId: string, roomName: string) => void;
+  formatTime: (time: number) => string;
+}
 
-    return (
-      <div
-        className={`mb-1 flex items-center justify-between rounded border p-1.5 shadow-xs ${tipoInfo.bgColor} ${tipoInfo.borderColor}`}
-      >
-        <div className='flex-1 min-w-0'>
-          <div className='flex flex-col'>
-            <span
-              className={`truncate text-sm font-bold ${
-                timer.isPaused
-                  ? 'text-yellow-600 dark:text-yellow-300'
-                  : 'text-gray-900 dark:text-slate-100'
-              }`}
-            >
-              {timer.roomName}
-            </span>
-            <div className='flex items-center gap-1'>
-              {tipoInfo.icon}
-              <span className={`text-[10px] ${tipoInfo.color} font-bold uppercase tracking-tight`}>
-                {tipoInfo.label}
-              </span>
-            </div>
-            {timer.waiterName && (
-              <span className='truncate text-[9px] font-medium italic text-gray-500 dark:text-slate-400'>
-                Garzón: {timer.waiterName}
-              </span>
-            )}
-          </div>
-        </div>
-        <div className='flex items-center gap-1.5 ml-1'>
-          <div className='flex flex-col items-end'>
-            <span
-              className={`font-mono text-sm font-black tabular-nums ${
-                timer.isPaused
-                  ? 'text-yellow-600 dark:text-yellow-300'
-                  : remainingTime < 60
-                    ? 'animate-pulse text-red-600 dark:text-red-300'
-                    : 'text-blue-700 dark:text-blue-300'
-              }`}
-            >
-              {formatTime(remainingTime)}
-              {timer.isPaused && (
-                <span className='ml-1 inline-flex items-center text-yellow-600'>
-                  <Pause className='h-3 w-3' aria-hidden='true' />
-                  <span className='sr-only'>En pausa</span>
-                </span>
-              )}
+function TimerItemBody({ timer, onStop, formatTime }: TimerItemProps) {
+  const tipoInfo = useMemo(
+    () => getTipoInfo(timer.tipoTransaccion, timer.servicioCode),
+    [timer.tipoTransaccion, timer.servicioCode]
+  );
+  const remainingTime = useCountdown(timer);
+
+  return (
+    <div
+      className={`mb-1 flex items-center justify-between rounded border p-1.5 shadow-xs ${tipoInfo.bgColor} ${tipoInfo.borderColor}`}
+    >
+      <div className='flex-1 min-w-0'>
+        <div className='flex flex-col'>
+          <span
+            className={`truncate text-sm font-bold ${
+              timer.isPaused
+                ? 'text-yellow-600 dark:text-yellow-300'
+                : 'text-gray-900 dark:text-slate-100'
+            }`}
+          >
+            {timer.roomName}
+          </span>
+          <div className='flex items-center gap-1'>
+            {tipoInfo.icon}
+            <span className={`text-[10px] ${tipoInfo.color} font-bold uppercase tracking-tight`}>
+              {tipoInfo.label}
             </span>
           </div>
-          {!timer.isPaused && (
-            <Button
-              size='sm'
-              variant='ghost'
-              onClick={() => onStop(timer.id, timer.roomName)}
-              className='h-6 w-6 p-0 transition-colors hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-950/60 dark:hover:text-red-300'
-              aria-label={`Detener temporizador${timer.roomName ? ` de ${timer.roomName}` : ''}`}
-            >
-              <Square className='w-3 h-3' />
-            </Button>
+          {timer.waiterName && (
+            <span className='truncate text-[9px] font-medium italic text-gray-500 dark:text-slate-400'>
+              Garzón: {timer.waiterName}
+            </span>
           )}
         </div>
       </div>
-    );
-  },
-  (prevProps, nextProps) => {
-    return (
-      prevProps.timer.id === nextProps.timer.id &&
-      prevProps.timer.isPaused === nextProps.timer.isPaused &&
-      prevProps.timer.isActive === nextProps.timer.isActive
-    );
-  }
-);
+      <div className='flex items-center gap-1.5 ml-1'>
+        <div className='flex flex-col items-end'>
+          <span
+            className={`font-mono text-sm font-black tabular-nums ${
+              timer.isPaused
+                ? 'text-yellow-600 dark:text-yellow-300'
+                : remainingTime < 60
+                  ? 'animate-pulse text-red-600 dark:text-red-300'
+                  : 'text-blue-700 dark:text-blue-300'
+            }`}
+          >
+            {formatTime(remainingTime)}
+            {timer.isPaused && (
+              <span className='ml-1 inline-flex items-center text-yellow-600'>
+                <Pause className='h-3 w-3' aria-hidden='true' />
+                <span className='sr-only'>En pausa</span>
+              </span>
+            )}
+          </span>
+        </div>
+        {!timer.isPaused && (
+          <Button
+            size='sm'
+            variant='ghost'
+            onClick={() => onStop(timer.id, timer.roomName)}
+            className='h-6 w-6 p-0 transition-colors hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-950/60 dark:hover:text-red-300'
+            aria-label={`Detener temporizador${timer.roomName ? ` de ${timer.roomName}` : ''}`}
+          >
+            <Square className='w-3 h-3' />
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const TimerItem = memo(TimerItemBody, (prevProps, nextProps) => {
+  return (
+    prevProps.timer.id === nextProps.timer.id &&
+    prevProps.timer.isPaused === nextProps.timer.isPaused &&
+    prevProps.timer.isActive === nextProps.timer.isActive
+  );
+});
 
 export function TimerDisplay() {
   const { timers, stopTimer, formatTime } = useTimer();
