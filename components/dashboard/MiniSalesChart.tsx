@@ -2,7 +2,7 @@
 import { Button } from '@/components/ui/button';
 
 import { useEffect, useState, useMemo } from 'react';
-import { useSalesByMonth, useSalesByWeek } from '@/hooks/statistics/useSalesChart';
+import { useSalesByMonth, useSalesByWeek } from '@/hooks/statistics';
 import { construirEjeMensual, etiquetaDePeriodo } from '@/components/dashboard/eje-mensual';
 
 import {

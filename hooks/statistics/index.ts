@@ -1,4 +1,5 @@
 export { useDashboardComposite } from './useDashboardComposite';
+export { useSalesByMonth, useSalesByWeek } from './useSalesChart';
 export { useDashboardSummary } from './useDashboardSummary';
 export { useLoggedUsersStats } from './useLoggedUsersStats';
 export { useStats } from './useStats';

@@ -12,7 +12,7 @@ const USOS_DEL_PANEL = [
   'components/dashboard/ForecastInsights.tsx',
   'components/dashboard/TopPerformers.tsx',
   'components/dashboard/MiniSalesChart.tsx',
-  'app/dashboard/page.tsx'
+  'components/dashboard/DashboardView.tsx'
 ];
 
 afterEach(cleanup);
