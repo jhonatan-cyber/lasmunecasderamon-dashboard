@@ -2,20 +2,75 @@ import Redis from 'ioredis';
 import { randomUUID } from 'node:crypto';
 import { logger } from '@/lib/utils/logger';
 
-// A generation separates values computed before and after a committed write.
-// Lua ensures that a slow query cannot repopulate the new generation.
+/**
+ * Version global de la cache.
+ *
+ * Toda entrada lleva la version global en su clave, de modo que rotarla
+ * invalida todo (comportamiento de una invalidacion completa) mientras que
+ * rotar solo un alcance deja vivas las entradas que no dependen de el.
+ */
+const ALCANCE_GLOBAL = 'global';
+
+/**
+ * Lectura: resuelve la version vigente de la version global y de cada alcance
+ * declarado, y busca el valor bajo la combinacion de esas versiones.
+ *
+ * La clave del valor incluye las versiones, asi que rotar un alcance deja la
+ * entrada vieja inalcanzable en vez de tener que borrarla. Lua mantiene la
+ * resolucion atomica: dos workers que toquen por primera vez un alcance
+ * obtienen la misma version.
+ *
+ * Convencion de argumentos: KEYS son las claves de version (una por alcance,
+ * la global primero) y ARGV[1] es el uuid de respaldo, ARGV[2] el prefijo de
+ * los valores y ARGV[3] la clave.
+ */
 const READ = `
-local generation = redis.call('GET', KEYS[1])
-if not generation then
-  generation = ARGV[1]
-  redis.call('SET', KEYS[1], generation)
+local uuid = ARGV[1]
+local valuePrefix = ARGV[2]
+local key = ARGV[3]
+local composite = ''
+for i = 1, #KEYS do
+  local v = redis.call('GET', KEYS[i])
+  if not v then
+    v = uuid .. '-' .. i
+    redis.call('SET', KEYS[i], v)
+  end
+  composite = composite .. v .. ':'
 end
-local value = redis.call('GET', KEYS[2] .. generation .. ':' .. ARGV[2])
-return {generation, value}
+local value = redis.call('GET', valuePrefix .. composite .. key)
+if value == false then value = '' end
+return { composite, value }
 `;
+
+/**
+ * Escritura: solo guarda el valor si las versiones siguen siendo las que se
+ * leyeron. Si se rotó un alcance mientras la consulta corria, el valor es
+ * viejo y no debe repoblar la cache.
+ */
 const WRITE = `
-if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
-redis.call('SET', KEYS[2] .. ARGV[1] .. ':' .. ARGV[2], ARGV[3], 'PX', ARGV[4])
+local valuePrefix = ARGV[1]
+local key = ARGV[2]
+local composite = ARGV[3]
+local data = ARGV[4]
+local ttl = ARGV[5]
+local parts = {}
+for s in string.gmatch(composite, '([^:]+):') do
+  parts[#parts + 1] = s
+end
+if #parts ~= #KEYS then return 0 end
+for i = 1, #KEYS do
+  if redis.call('GET', KEYS[i]) ~= parts[i] then return 0 end
+end
+redis.call('SET', valuePrefix .. composite .. key, data, 'PX', ttl)
+return 1
+`;
+
+/** Rotacion de las versiones de los alcances indicados. */
+const ROTATE = `
+local uuid = ARGV[1]
+for i = 1, #KEYS do
+  redis.call('SET', KEYS[i], uuid .. '-' .. i)
+end
 return 1
 `;
 
@@ -39,6 +94,10 @@ export class RedisDashboardCache {
     logger.warn('[DashboardCache] Redis no disponible; consultas directas hasta reconectar');
   }
 
+  private scopeKey(alcance: string): string {
+    return `${this.prefix}scope:${alcance}`;
+  }
+
   private async connection(): Promise<Redis | null> {
     if (this.connecting) return this.connecting;
     if (this.client?.status === 'ready') return this.client;
@@ -58,7 +117,7 @@ export class RedisDashboardCache {
       try {
         await client.connect();
         if (this.dirty) {
-          await client.set(`${this.prefix}generation`, randomUUID());
+          await this.rotar(client, [ALCANCE_GLOBAL]);
           this.dirty = false;
         }
         return client;
@@ -74,34 +133,53 @@ export class RedisDashboardCache {
     }
   }
 
+  /** Rota las versiones de los alcances indicados. */
+  private async rotar(client: Redis, alcances: readonly string[]): Promise<void> {
+    if (alcances.length === 0) return;
+    await client.eval(
+      ROTATE,
+      alcances.length,
+      ...alcances.map(alcance => this.scopeKey(alcance)),
+      randomUUID()
+    );
+  }
+
   async getOrFetch<T>(
     key: string,
     fetch: () => Promise<T>,
-    ttlMs = 15000
+    ttlMs = 15000,
+    alcances: readonly string[] = []
   ): Promise<{
     data: T;
     fromCache: boolean;
     cacheMs: number;
   }> {
+    // El orden se fija para que dos workers construyan la misma clave de valor.
+    // La version global va siempre: es lo que permite invalidar todo de una vez.
+    const alcancesEfectivos = [
+      ALCANCE_GLOBAL,
+      ...(alcances.length > 0 ? [...new Set(alcances)].sort() : [])
+    ];
+
     let cacheMs = 0;
     let startedAt = performance.now();
     const client = await this.connection();
     cacheMs += performance.now() - startedAt;
-    let generation: string | undefined;
+    let composite: string | undefined;
     let cachedValue: string | null = null;
     if (client) {
       startedAt = performance.now();
       try {
         const result = (await client.eval(
           READ,
-          2,
-          `${this.prefix}generation`,
-          `${this.prefix}value:`,
+          alcancesEfectivos.length,
+          ...alcancesEfectivos.map(alcance => this.scopeKey(alcance)),
           randomUUID(),
+          `${this.prefix}value:`,
           key
-        )) as [string, string | null];
-        generation = result[0];
-        cachedValue = result[1];
+        )) as [string, string];
+        composite = result[0];
+        cachedValue = result[1] === '' ? null : result[1];
       } catch {
         this.fail(client);
       } finally {
@@ -118,16 +196,16 @@ export class RedisDashboardCache {
 
     // Never retain a local fallback: workers could miss invalidations during an outage.
     const data = await fetch();
-    if (client?.status === 'ready' && generation && ttlMs > 0) {
+    if (client?.status === 'ready' && composite && ttlMs > 0) {
       startedAt = performance.now();
       try {
         await client.eval(
           WRITE,
-          2,
-          `${this.prefix}generation`,
+          alcancesEfectivos.length,
+          ...alcancesEfectivos.map(alcance => this.scopeKey(alcance)),
           `${this.prefix}value:`,
-          generation,
           key,
+          composite,
           JSON.stringify(data),
           Math.min(ttlMs, 30000)
         );
@@ -140,12 +218,21 @@ export class RedisDashboardCache {
     return { data, fromCache: false, cacheMs };
   }
 
-  async invalidate(): Promise<void> {
+  /**
+   * Invalida las entradas de los alcances indicados.
+   *
+   * Sin argumentos rota la version global, que deja inalcanzables todas las
+   * entradas: es el comportamiento de una invalidacion completa. Una lista
+   * vacia no invalida nada.
+   */
+  async invalidate(alcances?: readonly string[]): Promise<void> {
+    const objetivo = alcances === undefined ? [ALCANCE_GLOBAL] : [...new Set(alcances)];
+    if (objetivo.length === 0) return;
     this.dirty = true;
     const client = await this.connection();
     if (!client) return;
     try {
-      await client.set(`${this.prefix}generation`, randomUUID());
+      await this.rotar(client, objetivo);
       this.dirty = false;
     } catch {
       this.fail(client);

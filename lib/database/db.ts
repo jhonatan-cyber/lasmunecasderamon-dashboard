@@ -81,10 +81,85 @@ function changesData(command: string, sql: string): boolean {
   );
 }
 
-async function invalidateAfterCommit(): Promise<void> {
+/**
+ * Tablas que la sentencia escribe.
+ *
+ * Se deduce del SQL, no del nombre de la operacion: una transaccion de caja
+ * escribe en varias tablas y cada una invalida un alcance distinto. Si la
+ * tabla no se puede deducir, se devuelven todas lasalcances (invalidacion
+ * completa), que es el comportamiento seguro.
+ */
+const PATRONES_ESCRITURA: ReadonlyArray<RegExp> = [
+  /\bINSERT\s+(?:INTO\s+)?"?([a-z_][a-z0-9_]*)"?/gi,
+  /\bUPDATE\s+(?:ONLY\s+)?"?([a-z_][a-z0-9_]*)"?/gi,
+  /\bDELETE\s+(?:FROM\s+)?(?:ONLY\s+)?"?([a-z_][a-z0-9_]*)"?/gi,
+  /\bTRUNCATE\s+(?:TABLE\s+)?"?([a-z_][a-z0-9_]*)"?/gi,
+  /\bMERGE\s+INTO\s+"?([a-z_][a-z0-9_]*)"?/gi
+];
+
+/**
+ * Palabras que pueden quedar como "tabla" cuando el SQL no lleva el nombre.
+ *
+ * Por ejemplo `ON CONFLICT DO UPDATE SET` deja "SET" justo despues de
+ * UPDATE: sin este filtro, un upsert pareceria una escritura en una tabla
+ * desconocida y dispararia una invalidacion completa.
+ */
+const PALABRAS_NO_TABLA = new Set([
+  'set',
+  'values',
+  'select',
+  'from',
+  'where',
+  'into',
+  'table',
+  'only',
+  'and',
+  'or',
+  'using',
+  'returning',
+  'on',
+  'conflict',
+  'do'
+]);
+
+/** Tablas escritas por la sentencia; vacia si no se puede deducir. */
+function tablasDeEscritura(command: string, sql: string): string[] {
+  if (!changesData(command, sql)) return [];
+  const tablas = new Set<string>();
+  for (const patron of PATRONES_ESCRITURA) {
+    patron.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = patron.exec(sql)) !== null) {
+      const tabla = match[1].toLowerCase();
+      if (PALABRAS_NO_TABLA.has(tabla)) continue;
+      tablas.add(tabla);
+    }
+  }
+  return [...tablas];
+}
+
+/**
+ * Invalida la cache del dashboard segun las tablas escritas.
+ *
+ * Solo se rotan los alcances de esas tablas: una escritura de personal no
+ * invalida las series de ventas. Cuando no se puede saber que tabla cambio
+ * (un DDL, por ejemplo) se invalida todo, que es el comportamiento seguro.
+ */
+async function invalidateAfterCommit(tablas: string[]): Promise<void> {
   try {
     const { invalidateDashboardCache } = await import('@/lib/cache/dashboardCache');
-    await invalidateDashboardCache();
+    const { alcancesDeTablas, DASHBOARD_ALCANCES } = await import('@/lib/cache/dashboardAlcances');
+    if (tablas.length === 0) {
+      await invalidateDashboardCache();
+      return;
+    }
+    const alcances = alcancesDeTablas(tablas);
+    if (alcances.length === 0) return;
+    if (alcances.length === DASHBOARD_ALCANCES.length) {
+      await invalidateDashboardCache();
+      return;
+    }
+    await invalidateDashboardCache(alcances);
   } catch {
     // A committed write must never be reported as failed because of the cache.
     console.warn('[DashboardCache] No se pudo invalidar tras confirmar la escritura');
@@ -94,7 +169,7 @@ async function invalidateAfterCommit(): Promise<void> {
 export async function query<T = any>(sql: string, params: any[] = []): Promise<T> {
   // Do not retry writes: a lost connection can occur after the server committed.
   const { rows, command } = await ejecutar<T>(sql, params);
-  if (changesData(command, sql)) await invalidateAfterCommit();
+  if (changesData(command, sql)) await invalidateAfterCommit(tablasDeEscritura(command, sql));
   return rows;
 }
 
@@ -102,7 +177,9 @@ export async function withTransaction<T>(
   callback: (trx: TransactionQuery) => Promise<T>
 ): Promise<T> {
   const client = await getPool().connect();
-  let changed = false;
+  // Tablas escritas por la unidad: cada una invalida un alcance distinto.
+  const tablas = new Set<string>();
+  let cambio = false;
   let value: T;
   try {
     await client.query('BEGIN');
@@ -111,11 +188,13 @@ export async function withTransaction<T>(
         const inicio = Date.now();
         const result = await client.query(prepareQuery(sql, params));
         registrarConsulta(sql, Date.now() - inicio);
-        changed ||= changesData(result.command, sql);
+        cambio ||= changesData(result.command, sql);
+        for (const tabla of tablasDeEscritura(result.command, sql)) tablas.add(tabla);
         return result.rows as R;
       }
       const result = await client.query(prepareQuery(sql, params));
-      changed ||= changesData(result.command, sql);
+      cambio ||= changesData(result.command, sql);
+      for (const tabla of tablasDeEscritura(result.command, sql)) tablas.add(tabla);
       return result.rows as R;
     };
     value = await callback(trx);
@@ -126,7 +205,7 @@ export async function withTransaction<T>(
   } finally {
     client.release();
   }
-  if (changed) await invalidateAfterCommit();
+  if (cambio) await invalidateAfterCommit([...tablas]);
   return value;
 }
 
@@ -197,7 +276,7 @@ export async function rawQuery(sql: string) {
     throw new Error('Seguridad: Tabla no permitida en rawQuery');
   }
   const { rows, command } = await ejecutar<any>(sql);
-  if (changesData(command, sql)) await invalidateAfterCommit();
+  if (changesData(command, sql)) await invalidateAfterCommit(tablasDeEscritura(command, sql));
   return rows;
 }
 
