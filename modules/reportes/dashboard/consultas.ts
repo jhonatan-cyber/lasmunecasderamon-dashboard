@@ -88,75 +88,105 @@ export interface CajaGeneralStats {
 /**
  * SQL de la comparativa (hoy contra ayer, semana actual contra la previa).
  *
- * Vive fuera de la clase para que las pruebas puedan verificar el emparejamiento
- * entre cada marcador y su parametro: los rangos de semana tienen que quedar
- * anclados en `now`, porque la semana previa es la que termina el mismo dia en
- * que arranca la actual. Anclarlos en `yesterday` desplaza esa ventana una
- * semana cuando el dia actual es lunes.
+ * Son dos agregados condicionales, no diez sub-consultas: una sola lectura de
+ * `ventas` y una sola de `servicios`, con la ventana acotada por fecha en la
+ * clausula WHERE para que el rango pueda usar indice.
+ *
+ * Los limites se calculan una vez en la CTE `rangos`. La semana previa es la
+ * que termina el mismo dia en que arranca la actual, asi que los rangos de
+ * semana se anclan en `ahora` y no en `ayer`: anclarlos en `ayer` desplaza
+ * esa ventana una semana cuando el dia actual es lunes.
  */
-export const COMPARISON_SQL = `SELECT
-          COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= DATE(?) AND v.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS sales_today,
-          COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= DATE(?) AND v.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS sales_yesterday,
-          COALESCE((SELECT SUM(s.total) FROM servicios s WHERE s.estado = 1 AND s.fecha_crea >= DATE(?) AND s.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS services_today,
-          COALESCE((SELECT SUM(s.total) FROM servicios s WHERE s.estado = 1 AND s.fecha_crea >= DATE(?) AND s.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer)))), 0) AS services_yesterday,
-          COALESCE((SELECT COUNT(*) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= date_trunc('week', CAST(DATE(?) AS timestamp)) AND v.fecha_crea < (date_trunc('week', CAST(DATE(?) AS timestamp)) + make_interval(days => CAST(7 AS integer)))), 0) AS sales_count_week,
-          COALESCE((SELECT COUNT(*) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= (date_trunc('week', CAST(DATE(?) AS timestamp)) - make_interval(days => CAST(7 AS integer))) AND v.fecha_crea < date_trunc('week', CAST(DATE(?) AS timestamp))), 0) AS sales_count_previous_week,
-          COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= date_trunc('week', CAST(DATE(?) AS timestamp)) AND v.fecha_crea < (date_trunc('week', CAST(DATE(?) AS timestamp)) + make_interval(days => CAST(7 AS integer)))), 0) AS sales_total_week,
-          COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= (date_trunc('week', CAST(DATE(?) AS timestamp)) - make_interval(days => CAST(7 AS integer))) AND v.fecha_crea < date_trunc('week', CAST(DATE(?) AS timestamp))), 0) AS sales_total_previous_week,
-          COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= DATE(?) AND v.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer))) AND CAST(v.fecha_crea AS time) <= CAST(? AS time)), 0) AS sales_same_time_today,
-          COALESCE((SELECT SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FROM ventas v WHERE v.estado IN (1, 2) AND v.fecha_crea >= DATE(?) AND v.fecha_crea < (CAST(DATE(?) AS timestamp) + make_interval(days => CAST(1 AS integer))) AND CAST(v.fecha_crea AS time) <= CAST(? AS time)), 0) AS sales_same_time_yesterday
-        `;
+export const COMPARISON_SQL = `WITH parametros AS (
+  SELECT CAST(? AS timestamp) AS ahora, CAST(? AS timestamp) AS ayer
+), rangos AS (
+  SELECT
+    p.ahora::date AS hoy,
+    p.ayer::date AS dia_ayer,
+    date_trunc('week', p.ahora::date) AS inicio_semana,
+    date_trunc('week', p.ahora::date) - make_interval(days => CAST(7 AS integer)) AS inicio_semana_previa,
+    date_trunc('week', p.ahora::date) + make_interval(days => CAST(7 AS integer)) AS fin_semana,
+    p.ahora::date + (p.ahora::time - time '00:00') AS corte_hoy,
+    p.ayer::date + (p.ahora::time - time '00:00') AS corte_ayer
+  FROM parametros p
+), agg_ventas AS (
+  SELECT
+    COALESCE(SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FILTER (
+      WHERE v.fecha_crea >= r.hoy AND v.fecha_crea < r.hoy + make_interval(days => CAST(1 AS integer))
+    ), 0) AS sales_today,
+    COALESCE(SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FILTER (
+      WHERE v.fecha_crea >= r.dia_ayer AND v.fecha_crea < r.dia_ayer + make_interval(days => CAST(1 AS integer))
+    ), 0) AS sales_yesterday,
+    COUNT(*) FILTER (
+      WHERE v.fecha_crea >= r.inicio_semana AND v.fecha_crea < r.fin_semana
+    ) AS sales_count_week,
+    COUNT(*) FILTER (
+      WHERE v.fecha_crea >= r.inicio_semana_previa AND v.fecha_crea < r.inicio_semana
+    ) AS sales_count_previous_week,
+    COALESCE(SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FILTER (
+      WHERE v.fecha_crea >= r.inicio_semana AND v.fecha_crea < r.fin_semana
+    ), 0) AS sales_total_week,
+    COALESCE(SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FILTER (
+      WHERE v.fecha_crea >= r.inicio_semana_previa AND v.fecha_crea < r.inicio_semana
+    ), 0) AS sales_total_previous_week,
+    COALESCE(SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FILTER (
+      WHERE v.fecha_crea >= r.hoy AND v.fecha_crea <= r.corte_hoy
+    ), 0) AS sales_same_time_today,
+    COALESCE(SUM(v.total - COALESCE(v.cargo_tarjeta, 0)) FILTER (
+      WHERE v.fecha_crea >= r.dia_ayer AND v.fecha_crea <= r.corte_ayer
+    ), 0) AS sales_same_time_yesterday
+  FROM ventas v
+  CROSS JOIN rangos r
+  WHERE v.estado IN (1, 2)
+    AND v.fecha_crea >= r.inicio_semana_previa
+    AND v.fecha_crea < r.fin_semana
+), agg_servicios AS (
+  SELECT
+    COALESCE(SUM(s.total) FILTER (
+      WHERE s.fecha_crea >= r.hoy AND s.fecha_crea < r.hoy + make_interval(days => CAST(1 AS integer))
+    ), 0) AS services_today,
+    COALESCE(SUM(s.total) FILTER (
+      WHERE s.fecha_crea >= r.dia_ayer AND s.fecha_crea < r.dia_ayer + make_interval(days => CAST(1 AS integer))
+    ), 0) AS services_yesterday
+  FROM servicios s
+  CROSS JOIN rangos r
+  WHERE s.estado = 1
+    AND s.fecha_crea >= r.dia_ayer
+    AND s.fecha_crea < r.hoy + make_interval(days => CAST(1 AS integer))
+)
+SELECT
+  v.sales_today,
+  v.sales_yesterday,
+  sv.services_today,
+  sv.services_yesterday,
+  v.sales_count_week,
+  v.sales_count_previous_week,
+  v.sales_total_week,
+  v.sales_total_previous_week,
+  v.sales_same_time_today,
+  v.sales_same_time_yesterday
+FROM agg_ventas v
+CROSS JOIN agg_servicios sv`;
 
 /**
  * Rol de cada marcador de COMPARISON_SQL, en el orden en que aparecen.
- * Declarar el rol hace explicito a que rango pertenece cada parametro.
+ *
+ * Ahora son dos: `ahora` e `ayer`. Declarar el rol hace explicito que
+ * parametro alimenta cada mitad de la comparativa.
  */
-export const COMPARISON_PARAM_ROLES = [
-  'sales_hoy_desde',
-  'sales_hoy_hasta',
-  'sales_ayer_desde',
-  'sales_ayer_hasta',
-  'servicios_hoy_desde',
-  'servicios_hoy_hasta',
-  'servicios_ayer_desde',
-  'servicios_ayer_hasta',
-  'semana_actual_conteo_desde',
-  'semana_actual_conteo_hasta',
-  'semana_previa_conteo_desde',
-  'semana_previa_conteo_hasta',
-  'semana_actual_importe_desde',
-  'semana_actual_importe_hasta',
-  'semana_previa_importe_desde',
-  'semana_previa_importe_hasta',
-  'misma_hora_hoy_desde',
-  'misma_hora_hoy_hasta',
-  'misma_hora_hoy_hora',
-  'misma_hora_ayer_desde',
-  'misma_hora_ayer_hasta',
-  'misma_hora_ayer_hora'
-] as const;
+export const COMPARISON_PARAM_ROLES = ['comparacion_ahora', 'comparacion_ayer'] as const;
 
 export type ComparisonParamRole = (typeof COMPARISON_PARAM_ROLES)[number];
-
-/** Los unicos rangos que se anclan en el dia anterior. */
-const ROLES_CON_YESTERDAY: ReadonlySet<ComparisonParamRole> = new Set<ComparisonParamRole>([
-  'sales_ayer_desde',
-  'sales_ayer_hasta',
-  'servicios_ayer_desde',
-  'servicios_ayer_hasta',
-  'misma_hora_ayer_desde',
-  'misma_hora_ayer_hasta'
-]);
 
 /**
  * Parametros de la comparativa, en el orden del SQL.
  *
- * La hora del dia de la comparacion a la misma hora tambien se toma de `now`:
- * lo que se compara es el movimiento de hoy hasta esta hora contra el de ayer
- * hasta la misma hora.
+ * La hora del dia de la comparacion a la misma hora se toma de `ahora` en los
+ * dos lados: lo que se compara es el movimiento de hoy hasta esta hora contra
+ * el de ayer hasta la misma hora.
  */
 export function buildComparisonParams(now: string, yesterday: string): string[] {
-  return COMPARISON_PARAM_ROLES.map(rol => (ROLES_CON_YESTERDAY.has(rol) ? yesterday : now));
+  return [now, yesterday];
 }
 
 export class StatsQueries {
@@ -717,23 +747,43 @@ export class StatsQueries {
     }
   }
 
+  /**
+   * Ventas agregadas por mes de la ventana de doce meses.
+   *
+   * La ventana se acota por fecha: antes se agrupaba todo el historico y
+   * despues se descartaba con el OFFSET, asi que el costo crecia con la
+   * antiguedad de los datos. La ventana es la misma que usa la ruta para
+   * rotular el ano, de modo que el desplazamiento por anos sigue significando
+   * "los doce meses anteriores".
+   */
   static async getSalesByMonth(offset: number = 0) {
     try {
+      const now = getNowInBusinessTimezone();
       return await query<
         { mes: string; cantidad_ventas: number | string; total_ventas: number | string }[]
       >(
         `
+      WITH parametros AS (
+        SELECT CAST(? AS timestamp) AS ahora, CAST(? AS integer) AS meses_atras
+      ), ventana AS (
+        SELECT
+          date_trunc('month', p.ahora) - make_interval(months => p.meses_atras * 12 + 11) AS desde,
+          date_trunc('month', p.ahora) - make_interval(months => p.meses_atras * 12) + make_interval(months => 1) AS hasta
+        FROM parametros p
+      )
       SELECT
-        TO_CHAR(fecha_crea, 'YYYY-MM') as mes,
+        TO_CHAR(v.fecha_crea, 'YYYY-MM') as mes,
         COUNT(*) as cantidad_ventas,
-        SUM(total) as total_ventas
-      FROM ventas
-      WHERE estado IN (1, 2)
-      GROUP BY TO_CHAR(fecha_crea, 'YYYY-MM')
+        SUM(v.total) as total_ventas
+      FROM ventas v
+      CROSS JOIN ventana w
+      WHERE v.estado IN (1, 2)
+        AND v.fecha_crea >= w.desde
+        AND v.fecha_crea < w.hasta
+      GROUP BY TO_CHAR(v.fecha_crea, 'YYYY-MM')
       ORDER BY mes DESC
-      LIMIT 12 OFFSET ?
     `,
-        [offset * 12]
+        [now, offset]
       );
     } catch (err) {
       logger.error('[StatsQueries] Error en getSalesByMonth:', { offset, err });
@@ -743,26 +793,26 @@ export class StatsQueries {
 
   static async getSalesByWeek(offset: number = 0) {
     try {
+      // La union con ventas usa un rango sobre la columna de fecha, no una
+      // conversion a dia: asi el rango puede apoyarse en el indice.
       const queryStr = `
+      WITH dias AS (
+        SELECT (CAST(DATE(?) AS timestamp) - make_interval(days => CAST((t.n + ? * 7) AS integer))) as d
+        FROM generate_series(0, 6) AS t(n)
+      )
       SELECT
-        TO_CHAR(days.d, 'YYYY-IW') as semana,
-        TO_CHAR(days.d, 'FMDay') as dia_semana,
-        MIN(days.d) as fecha_inicio,
-        (EXTRACT(ISODOW FROM days.d)::integer - 1) as orden,
+        TO_CHAR(dias.d, 'YYYY-IW') as semana,
+        TO_CHAR(dias.d, 'FMDay') as dia_semana,
+        MIN(dias.d) as fecha_inicio,
+        (EXTRACT(ISODOW FROM dias.d)::integer - 1) as orden,
         COALESCE(SUM(v.total), 0) as total,
         COUNT(v.id_venta) as cantidad
-      FROM (
-        SELECT (CAST(DATE(?) AS timestamp) - make_interval(days => CAST((t.n + ? * 7) AS integer))) as d
-        FROM (
-          SELECT a.N + b.N * 10 + c.N * 100 AS n
-          FROM (SELECT 0 AS N UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) a
-          CROSS JOIN (SELECT 0 AS N UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) b
-          CROSS JOIN (SELECT 0 AS N UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) c
-        ) t
-        WHERE t.n < 7
-      ) days
-      LEFT JOIN ventas v ON DATE(v.fecha_crea) = days.d AND v.estado IN (1, 2)
-      GROUP BY TO_CHAR(days.d, 'YYYY-IW'), TO_CHAR(days.d, 'FMDay'), (EXTRACT(ISODOW FROM days.d)::integer - 1)
+      FROM dias
+      LEFT JOIN ventas v
+        ON v.fecha_crea >= dias.d
+        AND v.fecha_crea < dias.d + make_interval(days => CAST(1 AS integer))
+        AND v.estado IN (1, 2)
+      GROUP BY TO_CHAR(dias.d, 'YYYY-IW'), TO_CHAR(dias.d, 'FMDay'), (EXTRACT(ISODOW FROM dias.d)::integer - 1)
       ORDER BY fecha_inicio ASC
     `;
       const now = getNowInBusinessTimezone();
