@@ -92,7 +92,7 @@ que las cierra.
 | M2     | Media     | Agregados sin filtro de fecha                                                        | T14      | 2    |             |     | [ ]    |
 | M3     | Media     | Colisión mes_num en el eje mensual                                                   | T3       | 1    |             |     | [x]    |
 | M4     | Media     | Eje semanal desordenado                                                              | T4       | 1    |             |     | [x]    |
-| M5     | Media     | Doble fetch de personal                                                              | T8       | 1    |             |     | [ ]    |
+| M5     | Media     | Doble fetch de personal                                                              | T8       | 1    |             |     | [x]    |
 | M6     | Media     | Cinco skeletons y cinco errores                                                      | T7       | 1    |             |     | [x]    |
 | M7     | Media     | Error repetido con texto técnico                                                     | T7       | 1    |             |     | [x]    |
 | M8     | Media     | Alcances cruzados en las KPIs                                                        | T6       | 1    |             |     | [x]    |
@@ -592,30 +592,30 @@ consulta de personal. La pantalla abre dos rutas y paga la consulta dos veces.
   hook useLoggedUsersStats se conserva porque otros paneles pueden usarlo, pero
   el dashboard deja de llamarlo.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   Con el composite simulado y sin respuesta para /api/stats/logged-users, las
   tarjetas deben mostrar los datos del composite y la prueba debe afirmar que no
   se solicitó la ruta de personal.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/components/dashboard/logged-users-cards.test.tsx
 
-- [ ] **Paso 3: implementar**
+- [x] **Paso 3: implementar**
 
   Cambiar el origen de los datos en LoggedUsersCards al campo loggedUsers del
   composite, con el mismo mapeo de tarjetas que ya existe. Si el composite no
   trae loggedUsers para el rol, mostrar el estado vacío en vez de una llamada
   secundaria.
 
-- [ ] **Paso 4: ejecutar las pruebas y ver que pasan**
+- [x] **Paso 4: ejecutar las pruebas y ver que pasan**
 
   corepack pnpm exec vitest run
   tests/unit/components/dashboard/logged-users-cards.test.tsx tests/unit/hooks
 
-- [ ] **Paso 5: verificación y commit**
+- [x] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add
   components/dashboard/LoggedUsersCards.tsx
@@ -1400,6 +1400,7 @@ verificación y cualquier desviación. Formato de una línea por tarea.
       docs/PLAN_SEGUIMIENTO_DASHBOARD_2026-12-11.md
 - [x] 2026-12-11 — T0: línea base de SQL congelada en
       docs/rendimiento/dashboard-linea-base-2026-12-11.md (commit 47d371a9).
+- [x] 2026-12-11 — T8: las tarjetas de personal en local leen `loggedUsers` del composite. Antes abrían una segunda ruta (`/api/stats/logged-users`) y repetían la consulta de personal.
 - [x] 2026-12-11 — T7: el aviso de error del panel ofrece reintento (`DashboardError` acepta `onRetry` y lo delega en `ErrorState`), los cinco bloques que comparten el composite lo pasan, y el error del personal se muestra una sola vez y sin el mensaje técnico del servidor (el detalle va al logger).
 - [x] 2026-12-11 — T6: cada KPI dice su alcance. «Ventas de la caja» (cobradas en la caja abierta), «Servicios realizados» (finalizados en la caja abierta) y «Flujo de Caja» (entradas del turno sin el fondo inicial). La variación ahora declara contra qué se compara: hoy contra ayer. Los servicios se cuentan con el mismo criterio que el resumen de caja (`estado = 1`, finalizados).
 - [x] 2026-12-11 — T5: `efectivo_en_caja` y los totales por medio de pago tienen una sola definición. El panel y el resumen de caja usan ahora el cálculo canónico del módulo de caja (`efectivoNetoCaja`): el cajón real con la apertura incluida, y los totales por medio de pago salen del agregado de ventas, sin la apertura. El resumen de caja (`/api/cash-register/status`) antes informaba el efectivo del turno sin el fondo inicial.

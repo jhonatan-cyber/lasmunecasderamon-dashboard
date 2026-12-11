@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
-vi.mock('@/hooks/statistics/useLoggedUsersStats', () => ({
-  useLoggedUsersStats: () => ({
+vi.mock('@/hooks/statistics/useDashboardComposite', () => ({
+  useDashboardComposite: () => ({
     data: undefined,
     isLoading: false,
     error: new Error('Fallo interno del servidor con detalle tecnico'),

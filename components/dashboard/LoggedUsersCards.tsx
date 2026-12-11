@@ -3,12 +3,15 @@
 import { useEffect } from 'react';
 import { MetricCard } from '@/components/shared/MetricCard';
 import { Users, UserCheck, Martini } from 'lucide-react';
-import { useLoggedUsersStats } from '@/hooks/statistics/useLoggedUsersStats';
+import { useDashboardComposite } from '@/hooks/statistics/useDashboardComposite';
 import { DashboardError } from '@/components/dashboard/DashboardFeedback';
 import logger from '@/lib/utils/logger';
 
 export default function LoggedUsersCards() {
-  const { data: stats, isLoading: loading, error: queryError, refetch } = useLoggedUsersStats();
+  // El composite ya trae el personal en local: pedirlo aparte hacia repetir la
+  // consulta y abrir una segunda ruta.
+  const { data: composite, isLoading: loading, error: queryError, refetch } = useDashboardComposite();
+  const stats = composite?.loggedUsers;
 
   // El detalle tecnico va al logger: en pantalla se muestra un aviso homogeneo.
   useEffect(() => {
@@ -102,7 +105,7 @@ export default function LoggedUsersCards() {
                         <span
                           key={`${index}-${user.id_usuario}-${userIndex}`}
                           className='inline-flex max-w-full items-center rounded-lg border border-current/15 bg-current/5 px-2 py-1 text-xs font-medium'
-                          title={user.nick}
+                          title={user.nick ?? undefined}
                         >
                           <span className='truncate'>{user.nick}</span>
                         </span>
