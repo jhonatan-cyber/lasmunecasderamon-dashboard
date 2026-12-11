@@ -82,6 +82,41 @@ export const fechaDeNegocio = (inputDate: Date = new Date()): string => {
   return `${get('year')}-${get('month')}-${get('day')}`;
 };
 
+/**
+ * Ayer por calendario en la zona de negocio ("YYYY-MM-DD 00:00:00").
+ *
+ * No es "ahora menos 24 horas": en los cambios de horario de verano de Chile
+ * ese calculo puede devolver el mismo dia (el dia que se repite) o saltarse
+ * uno. Aqui se toma el dia de hoy en la zona del negocio y se retrocede un
+ * dia en el calendario.
+ */
+export const getYesterdayInBusinessTimezone = (inputDate?: Date | string | number): string => {
+  const instante = inputDate === undefined ? new Date() : new Date(inputDate);
+  // Una fecha invalida no se puede formatear: se usa el dia del reloj.
+  const hoy = Number.isNaN(instante.getTime()) ? '' : fechaDeNegocio(instante);
+  const [anio, mes, dia] = hoy.split('-').map(Number);
+
+  if (!Number.isFinite(anio) || !Number.isFinite(mes) || !Number.isFinite(dia)) {
+    // Fecha invalida: se usa el dia anterior del reloj.
+    const respaldo = new Date();
+    respaldo.setUTCDate(respaldo.getUTCDate() - 1);
+    return `${respaldo.getUTCFullYear()}-${String(respaldo.getUTCMonth() + 1).padStart(2, '0')}-${String(
+      respaldo.getUTCDate()
+    ).padStart(2, '0')} 00:00:00`;
+  }
+
+  // Mediodia en UTC: restar un dia no depende de la hora local.
+  const referencia = new Date(Date.UTC(anio, mes - 1, dia, 12));
+  referencia.setUTCDate(referencia.getUTCDate() - 1);
+
+  const ayer = `${referencia.getUTCFullYear()}-${String(referencia.getUTCMonth() + 1).padStart(
+    2,
+    '0'
+  )}-${String(referencia.getUTCDate()).padStart(2, '0')}`;
+
+  return `${ayer} 00:00:00`;
+};
+
 export const parseBusinessDate = (dateStr: string | Date | null | undefined): Date => {
   if (!dateStr) return new Date();
   if (dateStr instanceof Date) return dateStr;

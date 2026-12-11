@@ -195,7 +195,7 @@ export function buildPendingDashboardItem(
       code: String(item.codigo || item.id),
       title: String(item.cliente_nombre || 'Sin cliente registrado'),
       subtitle: String(item.mesero_nick || item.mesero_nombre || 'Sin garzón asignado'),
-      amount: Number(item.total || 0),
+      amount: aNumero(item.total) ?? 0,
       createdAt: item.fecha_crea ?? '',
       href: '/orders',
       kind
@@ -207,12 +207,23 @@ export function buildPendingDashboardItem(
     code: String(item.codigo || item.id_solicitud),
     title: String(item.habitacion_nombre || 'Sin habitación'),
     subtitle: String(item.cliente_nombre || 'Sin cliente registrado'),
-    amount: Number(item.total || 0),
+    amount: aNumero(item.total) ?? 0,
     createdAt: item.fecha_solicitud ?? '',
     href: '/orders',
     kind
   };
 }
+
+/**
+ * Convierte un dato crudo en numero sin perder la diferencia entre "no hay
+ * dato" y "el dato es cero". Un valor no numerico tampoco se disfraza de cero:
+ * se reporta como nulo.
+ */
+export const aNumero = (valor: unknown): number | null => {
+  if (valor === undefined || valor === null || valor === '') return null;
+  const numero = typeof valor === 'number' ? valor : Number(valor);
+  return Number.isFinite(numero) ? numero : null;
+};
 
 export function buildCajaStatsResult({
   cajaId,
@@ -220,21 +231,22 @@ export function buildCajaStatsResult({
   cajaStats,
   retiros = 0
 }: CajaStatsResultInput) {
-  const numero = (valor: unknown): number => parseFloat(String(valor ?? 0)) || 0;
   // Los totales por medio de pago salen del agregado de ventas, que es la misma
   // fuente que usa el resumen de caja: no incluyen el monto de apertura.
-  const primerValor = (...valores: unknown[]): number => {
+  const primerValor = (...valores: unknown[]): number | null => {
     for (const valor of valores) {
-      if (valor !== undefined && valor !== null) return numero(valor);
+      const convertido = aNumero(valor);
+      if (convertido !== null) return convertido;
     }
-    return 0;
+    return null;
   };
 
   return {
     caja_id: cajaId,
-    monto_apertura: numero(cajaRow?.monto_apertura),
+    monto_apertura: aNumero(cajaRow?.monto_apertura),
     // Plata fisica en el cajon (apertura + movimiento del turno, menos saldos prepago).
-    efectivo_en_caja: efectivoEnCaja(cajaRow),
+    // Sin caja abierta no hay efectivo que informar: es nulo, no cero.
+    efectivo_en_caja: cajaRow ? efectivoEnCaja(cajaRow) : null,
     // Cobrado por medio de pago: sin el monto de apertura.
     total_efectivo: primerValor(cajaStats.total_ventas_efectivo, cajaStats.total_efectivo),
     total_tarjeta: primerValor(cajaStats.total_ventas_tarjeta, cajaStats.total_tarjeta),
@@ -243,16 +255,16 @@ export function buildCajaStatsResult({
       cajaStats.total_transferencia
     ),
     monto_retiros: retiros,
-    total_anticipo: parseFloat(String(cajaRow?.anticipo || '0')),
-    total_devolucion: parseFloat(String(cajaRow?.devolucion || '0')),
-    total_comision: parseFloat(String(cajaRow?.comision || '0')),
-    total_propina: parseFloat(String(cajaRow?.propina || '0')),
-    total_iva: parseFloat(String(cajaRow?.iva || '0')),
-    total_ventas: parseFloat(String(cajaStats.total_ventas || '0')),
-    cantidad_ventas: parseInt(String(cajaStats.cantidad_ventas || '0')),
-    total_servicios: parseFloat(String(cajaStats.total_servicios || '0')),
-    cantidad_servicios: parseInt(String(cajaStats.cantidad_servicios || '0')),
-    balance_total: totalCaja(comoCajaEfectivo(cajaRow)),
+    total_anticipo: aNumero(cajaRow?.anticipo),
+    total_devolucion: aNumero(cajaRow?.devolucion),
+    total_comision: aNumero(cajaRow?.comision),
+    total_propina: aNumero(cajaRow?.propina),
+    total_iva: aNumero(cajaRow?.iva),
+    total_ventas: aNumero(cajaStats.total_ventas),
+    cantidad_ventas: aNumero(cajaStats.cantidad_ventas),
+    total_servicios: aNumero(cajaStats.total_servicios),
+    cantidad_servicios: aNumero(cajaStats.cantidad_servicios),
+    balance_total: cajaRow ? totalCaja(comoCajaEfectivo(cajaRow)) : null,
     tiempo_abierta_horas: cajaRow?.horas_abierta || 0,
     tiempo_abierta_minutos: cajaRow?.minutos_abierta || 0,
     fecha_apertura_raw: (cajaRow?.fecha_apertura as string | Date | null) || null,

@@ -1,7 +1,10 @@
 import { query } from '@/lib/database/db';
 import { buildShiftForecast } from './forecast';
 import { type StatsGeneralType } from '@/lib/business/schemas';
-import { getNowInBusinessTimezone } from '@/lib/business/timezoneService';
+import {
+  getNowInBusinessTimezone,
+  getYesterdayInBusinessTimezone
+} from '@/lib/business/timezoneService';
 import { NotFoundError, DatabaseError } from '@/lib/errors/errors';
 import { logger } from '@/lib/utils/logger';
 import { TimerService } from '@/modules/operacion';
@@ -413,7 +416,8 @@ export class StatsQueries {
   static async getDashboardInsights() {
     try {
       const now = getNowInBusinessTimezone();
-      const yesterday = getNowInBusinessTimezone(Date.now() - 24 * 60 * 60 * 1000);
+      // Ayer por calendario: restar 24 horas no siempre da el dia anterior.
+      const yesterday = getYesterdayInBusinessTimezone();
       const hoursElapsed = Number(now.slice(11, 13) || 0);
       const minutesElapsed = Number(now.slice(14, 16) || 0);
       const elapsedMinutesToday = Math.max(1, hoursElapsed * 60 + minutesElapsed);
@@ -898,7 +902,8 @@ export class StatsQueries {
   static async getDashboardComposite() {
     try {
       const now = getNowInBusinessTimezone();
-      const yesterday = getNowInBusinessTimezone(Date.now() - 24 * 60 * 60 * 1000);
+      // Ayer por calendario: restar 24 horas no siempre da el dia anterior.
+      const yesterday = getYesterdayInBusinessTimezone();
       const hoursElapsed = Number(now.slice(11, 13) || 0);
       const minutesElapsed = Number(now.slice(14, 16) || 0);
       const elapsedMinutesToday = Math.max(1, hoursElapsed * 60 + minutesElapsed);
