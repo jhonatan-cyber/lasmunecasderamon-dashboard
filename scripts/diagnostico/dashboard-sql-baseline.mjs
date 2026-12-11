@@ -166,7 +166,7 @@ await bloque(
     WHERE t.n < 7
   ) days
   GROUP BY TO_CHAR(days.d, 'YYYY-IW'), TO_CHAR(days.d, 'FMDay'), (EXTRACT(ISODOW FROM days.d)::integer - 1)
-  ORDER BY semana DESC, orden ASC`,
+  ORDER BY MIN(days.d) ASC`,
   ['2026-12-14', 0]
 );
 

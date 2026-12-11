@@ -24,8 +24,9 @@ actualizar el script en el mismo commit.
 - **Las ventanas de la comparativa semanal son correctas**: con el ancla en `now`, la semana previa es la
   que termina el mismo dia en que arranca la actual, para cualquier dia de la semana. El hallazgo A4 de la
   auditoria era un falso positivo y quedo retirado; el comportamiento queda fijado con pruebas.
-- **El endpoint semanal devuelve el dia mas reciente primero**: LUN 2026-12-14 (semana 51) y despues
-  MAR a DOM de la semana 50 (hallazgo M4).
+- **El endpoint semanal ya devuelve los dias en orden cronologico** (T4 lo corrigio): la version anterior
+  ordenaba por la semana ISO descendente y ponia el dia mas reciente primero, partiendo la ventana en
+  dos semanas al cruzar el cambio de semana.
 
 ---
 # Linea base SQL del dashboard
@@ -67,13 +68,13 @@ actualizar el script en el mismo commit.
 ```json
 [
   {
-    "QUERY PLAN": "Limit (actual time=0.320..0.324 rows=8.00 loops=1)"
+    "QUERY PLAN": "Limit (actual time=0.179..0.181 rows=8.00 loops=1)"
   },
   {
     "QUERY PLAN": "  Buffers: shared hit=7"
   },
   {
-    "QUERY PLAN": "  ->  Sort (actual time=0.314..0.316 rows=8.00 loops=1)"
+    "QUERY PLAN": "  ->  Sort (actual time=0.175..0.176 rows=8.00 loops=1)"
   },
   {
     "QUERY PLAN": "        Sort Key: ventas.fecha_crea DESC"
@@ -85,31 +86,31 @@ actualizar el script en el mismo commit.
     "QUERY PLAN": "        Buffers: shared hit=7"
   },
   {
-    "QUERY PLAN": "        ->  Append (actual time=0.138..0.233 rows=13.00 loops=1)"
+    "QUERY PLAN": "        ->  Append (actual time=0.046..0.097 rows=13.00 loops=1)"
   },
   {
     "QUERY PLAN": "              Buffers: shared hit=4"
   },
   {
-    "QUERY PLAN": "              ->  Seq Scan on ventas (actual time=0.136..0.139 rows=3.00 loops=1)"
+    "QUERY PLAN": "              ->  Seq Scan on ventas (actual time=0.044..0.046 rows=3.00 loops=1)"
   },
   {
     "QUERY PLAN": "                    Buffers: shared hit=1"
   },
   {
-    "QUERY PLAN": "              ->  Seq Scan on servicios (actual time=0.042..0.044 rows=4.00 loops=1)"
+    "QUERY PLAN": "              ->  Seq Scan on servicios (actual time=0.017..0.018 rows=4.00 loops=1)"
   },
   {
     "QUERY PLAN": "                    Buffers: shared hit=1"
   },
   {
-    "QUERY PLAN": "              ->  Seq Scan on anticipos (actual time=0.023..0.024 rows=3.00 loops=1)"
+    "QUERY PLAN": "              ->  Seq Scan on anticipos (actual time=0.015..0.016 rows=3.00 loops=1)"
   },
   {
     "QUERY PLAN": "                    Buffers: shared hit=1"
   },
   {
-    "QUERY PLAN": "              ->  Seq Scan on horas_extras (actual time=0.020..0.021 rows=3.00 loops=1)"
+    "QUERY PLAN": "              ->  Seq Scan on horas_extras (actual time=0.013..0.013 rows=3.00 loops=1)"
   },
   {
     "QUERY PLAN": "                    Buffers: shared hit=1"
@@ -121,10 +122,10 @@ actualizar el script en el mismo commit.
     "QUERY PLAN": "  Buffers: shared hit=32"
   },
   {
-    "QUERY PLAN": "Planning Time: 1.684 ms"
+    "QUERY PLAN": "Planning Time: 1.016 ms"
   },
   {
-    "QUERY PLAN": "Execution Time: 0.419 ms"
+    "QUERY PLAN": "Execution Time: 0.262 ms"
   }
 ]
 ```
@@ -134,13 +135,13 @@ actualizar el script en el mismo commit.
 ```json
 [
   {
-    "QUERY PLAN": "Limit (actual time=2.111..2.113 rows=1.00 loops=1)"
+    "QUERY PLAN": "Limit (actual time=0.956..0.958 rows=1.00 loops=1)"
   },
   {
     "QUERY PLAN": "  Buffers: shared hit=4"
   },
   {
-    "QUERY PLAN": "  ->  GroupAggregate (actual time=2.108..2.109 rows=1.00 loops=1)"
+    "QUERY PLAN": "  ->  GroupAggregate (actual time=0.953..0.954 rows=1.00 loops=1)"
   },
   {
     "QUERY PLAN": "        Group Key: (to_char(fecha_crea, 'YYYY-MM'::text))"
@@ -149,7 +150,7 @@ actualizar el script en el mismo commit.
     "QUERY PLAN": "        Buffers: shared hit=4"
   },
   {
-    "QUERY PLAN": "        ->  Sort (actual time=0.906..0.910 rows=2.00 loops=1)"
+    "QUERY PLAN": "        ->  Sort (actual time=0.630..0.633 rows=2.00 loops=1)"
   },
   {
     "QUERY PLAN": "              Sort Key: (to_char(fecha_crea, 'YYYY-MM'::text)) DESC"
@@ -161,7 +162,7 @@ actualizar el script en el mismo commit.
     "QUERY PLAN": "              Buffers: shared hit=4"
   },
   {
-    "QUERY PLAN": "              ->  Seq Scan on ventas (actual time=0.825..0.840 rows=2.00 loops=1)"
+    "QUERY PLAN": "              ->  Seq Scan on ventas (actual time=0.570..0.583 rows=2.00 loops=1)"
   },
   {
     "QUERY PLAN": "                    Filter: (estado = ANY ('{1,2}'::integer[]))"
@@ -179,10 +180,10 @@ actualizar el script en el mismo commit.
     "QUERY PLAN": "  Buffers: shared hit=36"
   },
   {
-    "QUERY PLAN": "Planning Time: 1.004 ms"
+    "QUERY PLAN": "Planning Time: 0.723 ms"
   },
   {
-    "QUERY PLAN": "Execution Time: 2.204 ms"
+    "QUERY PLAN": "Execution Time: 1.044 ms"
   }
 ]
 ```
@@ -192,7 +193,7 @@ actualizar el script en el mismo commit.
 ```json
 [
   {
-    "QUERY PLAN": "Subquery Scan on a (actual time=0.412..0.416 rows=1.00 loops=1)"
+    "QUERY PLAN": "Subquery Scan on a (actual time=0.835..0.839 rows=1.00 loops=1)"
   },
   {
     "QUERY PLAN": "  Buffers: shared hit=4"
@@ -201,13 +202,13 @@ actualizar el script en el mismo commit.
     "QUERY PLAN": "  CTE revenue"
   },
   {
-    "QUERY PLAN": "    ->  Append (actual time=0.041..0.068 rows=6.00 loops=1)"
+    "QUERY PLAN": "    ->  Append (actual time=0.068..0.095 rows=6.00 loops=1)"
   },
   {
     "QUERY PLAN": "          Buffers: shared hit=2"
   },
   {
-    "QUERY PLAN": "          ->  Seq Scan on ventas (actual time=0.038..0.040 rows=2.00 loops=1)"
+    "QUERY PLAN": "          ->  Seq Scan on ventas (actual time=0.066..0.068 rows=2.00 loops=1)"
   },
   {
     "QUERY PLAN": "                Filter: (estado = ANY ('{1,2}'::integer[]))"
@@ -219,7 +220,7 @@ actualizar el script en el mismo commit.
     "QUERY PLAN": "                Buffers: shared hit=1"
   },
   {
-    "QUERY PLAN": "          ->  Seq Scan on servicios (actual time=0.020..0.023 rows=4.00 loops=1)"
+    "QUERY PLAN": "          ->  Seq Scan on servicios (actual time=0.022..0.024 rows=4.00 loops=1)"
   },
   {
     "QUERY PLAN": "                Filter: (estado = ANY ('{1,2}'::integer[]))"
@@ -231,7 +232,7 @@ actualizar el script en el mismo commit.
     "QUERY PLAN": "  InitPlan 4"
   },
   {
-    "QUERY PLAN": "    ->  Aggregate (actual time=0.037..0.038 rows=1.00 loops=1)"
+    "QUERY PLAN": "    ->  Aggregate (actual time=0.050..0.051 rows=1.00 loops=1)"
   },
   {
     "QUERY PLAN": "          Buffers: shared hit=1"
@@ -240,25 +241,25 @@ actualizar el script en el mismo commit.
     "QUERY PLAN": "          InitPlan 3"
   },
   {
-    "QUERY PLAN": "            ->  Limit (actual time=0.032..0.032 rows=0.00 loops=1)"
+    "QUERY PLAN": "            ->  Limit (actual time=0.044..0.044 rows=0.00 loops=1)"
   },
   {
     "QUERY PLAN": "                  Buffers: shared hit=1"
   },
   {
-    "QUERY PLAN": "                  ->  Subquery Scan on history (actual time=0.030..0.031 rows=0.00 loops=1)"
+    "QUERY PLAN": "                  ->  Subquery Scan on history (actual time=0.042..0.042 rows=0.00 loops=1)"
   },
   {
     "QUERY PLAN": "                        Buffers: shared hit=1"
   },
   {
-    "QUERY PLAN": "                        ->  Limit (actual time=0.029..0.030 rows=0.00 loops=1)"
+    "QUERY PLAN": "                        ->  Limit (actual time=0.041..0.041 rows=0.00 loops=1)"
   },
   {
     "QUERY PLAN": "                              Buffers: shared hit=1"
   },
   {
-    "QUERY PLAN": "                              ->  Sort (actual time=0.028..0.029 rows=0.00 loops=1)"
+    "QUERY PLAN": "                              ->  Sort (actual time=0.040..0.041 rows=0.00 loops=1)"
   },
   {
     "QUERY PLAN": "                                    Sort Key: cajas_1.fecha_cierre DESC"
@@ -270,7 +271,7 @@ actualizar el script en el mismo commit.
     "QUERY PLAN": "                                    Buffers: shared hit=1"
   },
   {
-    "QUERY PLAN": "                                    ->  Seq Scan on cajas cajas_1 (actual time=0.016..0.016 rows=0.00 loops=1)"
+    "QUERY PLAN": "                                    ->  Seq Scan on cajas cajas_1 (actual time=0.016..0.017 rows=0.00 loops=1)"
   },
   {
     "QUERY PLAN": "                                          Filter: ((fecha_cierre > fecha_apertura) AND (estado <> 1) AND ((fecha_cierre - fecha_apertura) <= '24:00:00'::interval))"
@@ -282,7 +283,7 @@ actualizar el script en el mismo commit.
     "QUERY PLAN": "                                          Buffers: shared hit=1"
   },
   {
-    "QUERY PLAN": "          ->  CTE Scan on revenue revenue_1 (actual time=0.035..0.035 rows=0.00 loops=1)"
+    "QUERY PLAN": "          ->  CTE Scan on revenue revenue_1 (actual time=0.048..0.048 rows=0.00 loops=1)"
   },
   {
     "QUERY PLAN": "                Filter: ((caja_id)::text = ((InitPlan 3).col1)::text)"
@@ -297,13 +298,13 @@ actualizar el script en el mismo commit.
     "QUERY PLAN": "                Buffers: shared hit=1"
   },
   {
-    "QUERY PLAN": "  ->  Limit (actual time=0.064..0.064 rows=1.00 loops=1)"
+    "QUERY PLAN": "  ->  Limit (actual time=0.040..0.041 rows=1.00 loops=1)"
   },
   {
     "QUERY PLAN": "        Buffers: shared hit=1"
   },
   {
-    "QUERY PLAN": "        ->  Sort (actual time=0.062..0.063 rows=1.00 loops=1)"
+    "QUERY PLAN": "        ->  Sort (actual time=0.039..0.040 rows=1.00 loops=1)"
   },
   {
     "QUERY PLAN": "              Sort Key: cajas.fecha_apertura DESC"
@@ -315,7 +316,7 @@ actualizar el script en el mismo commit.
     "QUERY PLAN": "              Buffers: shared hit=1"
   },
   {
-    "QUERY PLAN": "              ->  Seq Scan on cajas (actual time=0.046..0.047 rows=1.00 loops=1)"
+    "QUERY PLAN": "              ->  Seq Scan on cajas (actual time=0.027..0.028 rows=1.00 loops=1)"
   },
   {
     "QUERY PLAN": "                    Filter: (estado = 1)"
@@ -327,13 +328,13 @@ actualizar el script en el mismo commit.
     "QUERY PLAN": "  SubPlan 2"
   },
   {
-    "QUERY PLAN": "    ->  Aggregate (actual time=0.091..0.092 rows=1.00 loops=1)"
+    "QUERY PLAN": "    ->  Aggregate (actual time=0.115..0.116 rows=1.00 loops=1)"
   },
   {
     "QUERY PLAN": "          Buffers: shared hit=2"
   },
   {
-    "QUERY PLAN": "          ->  CTE Scan on revenue (actual time=0.056..0.083 rows=3.00 loops=1)"
+    "QUERY PLAN": "          ->  CTE Scan on revenue (actual time=0.078..0.106 rows=3.00 loops=1)"
   },
   {
     "QUERY PLAN": "                Filter: ((caja_id)::text = (a.id_caja)::text)"
@@ -354,10 +355,10 @@ actualizar el script en el mismo commit.
     "QUERY PLAN": "  Buffers: shared hit=13"
   },
   {
-    "QUERY PLAN": "Planning Time: 1.159 ms"
+    "QUERY PLAN": "Planning Time: 1.149 ms"
   },
   {
-    "QUERY PLAN": "Execution Time: 0.527 ms"
+    "QUERY PLAN": "Execution Time: 0.942 ms"
   }
 ]
 ```
@@ -395,12 +396,6 @@ actualizar el script en el mismo commit.
 ```json
 [
   {
-    "semana": "2026-51",
-    "dia_semana": "Monday",
-    "fecha_inicio": "2026-12-14T04:00:00.000Z",
-    "orden": 0
-  },
-  {
     "semana": "2026-50",
     "dia_semana": "Tuesday",
     "fecha_inicio": "2026-12-08T04:00:00.000Z",
@@ -435,6 +430,12 @@ actualizar el script en el mismo commit.
     "dia_semana": "Sunday",
     "fecha_inicio": "2026-12-13T04:00:00.000Z",
     "orden": 6
+  },
+  {
+    "semana": "2026-51",
+    "dia_semana": "Monday",
+    "fecha_inicio": "2026-12-14T04:00:00.000Z",
+    "orden": 0
   }
 ]
 ```

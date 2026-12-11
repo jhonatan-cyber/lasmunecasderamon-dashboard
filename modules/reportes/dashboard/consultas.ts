@@ -744,7 +744,7 @@ export class StatsQueries {
       ) days
       LEFT JOIN ventas v ON DATE(v.fecha_crea) = days.d AND v.estado IN (1, 2)
       GROUP BY TO_CHAR(days.d, 'YYYY-IW'), TO_CHAR(days.d, 'FMDay'), (EXTRACT(ISODOW FROM days.d)::integer - 1)
-      ORDER BY semana DESC, orden ASC
+      ORDER BY fecha_inicio ASC
     `;
       const now = getNowInBusinessTimezone();
       return await query<

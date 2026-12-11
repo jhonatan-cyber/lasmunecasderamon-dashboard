@@ -91,7 +91,7 @@ que las cierra.
 | M1     | Media     | Diez sub-escaneos en la comparativa                                                  | T14      | 2    |             |     | [ ]    |
 | M2     | Media     | Agregados sin filtro de fecha                                                        | T14      | 2    |             |     | [ ]    |
 | M3     | Media     | Colisión mes_num en el eje mensual                                                   | T3       | 1    |             |     | [x]    |
-| M4     | Media     | Eje semanal desordenado                                                              | T4       | 1    |             |     | [ ]    |
+| M4     | Media     | Eje semanal desordenado                                                              | T4       | 1    |             |     | [x]    |
 | M5     | Media     | Doble fetch de personal                                                              | T8       | 1    |             |     | [ ]    |
 | M6     | Media     | Cinco skeletons y cinco errores                                                      | T7       | 1    |             |     | [ ]    |
 | M7     | Media     | Error repetido con texto técnico                                                     | T7       | 1    |             |     | [ ]    |
@@ -382,30 +382,30 @@ desordenado y mezcla dos semanas.
   fecha_inicio, orden, total, cantidad), pero ordenadas por fecha ascendente. El
   nombre del día que usa la ruta (DAYS_EN_TO_ES) no cambia.
 
-- [ ] **Paso 1: escribir la prueba que falla**
+- [x] **Paso 1: escribir la prueba que falla**
 
   Con el módulo de base de datos simulado devolviendo dos semanas, afirmar que
   la consulta ordena por la fecha mínima de cada día y no por la etiqueta de
   semana descendente. La prueba comprueba el fragmento ORDER BY de la cadena SQL
   y, si el mock devuelve filas, que llegan en orden ascendente de fecha.
 
-- [ ] **Paso 2: ejecutar la prueba y ver que falla**
+- [x] **Paso 2: ejecutar la prueba y ver que falla**
 
   corepack pnpm exec vitest run
   tests/unit/modules/reportes/dashboard-semanal.test.ts
 
-- [ ] **Paso 3: corregir el orden**
+- [x] **Paso 3: corregir el orden**
 
   Sustituir ORDER BY semana DESC, orden ASC por un orden por la fecha del día en
   ascendente, que en la consulta agrupada es MIN(days.d). El agrupamiento por
   semana se conserva para la etiqueta, pero deja de mandar en el orden.
 
-- [ ] **Paso 4: ejecutar la prueba y ver que pasa**
+- [x] **Paso 4: ejecutar la prueba y ver que pasa**
 
   corepack pnpm exec vitest run
   tests/unit/modules/reportes/dashboard-semanal.test.ts
 
-- [ ] **Paso 5: verificación y commit**
+- [x] **Paso 5: verificación y commit**
 
   corepack pnpm typecheck corepack pnpm lint:full git add
   modules/reportes/dashboard/consultas.ts
@@ -1398,6 +1398,7 @@ verificación y cualquier desviación. Formato de una línea por tarea.
       docs/PLAN_SEGUIMIENTO_DASHBOARD_2026-12-11.md
 - [x] 2026-12-11 — T0: línea base de SQL congelada en
       docs/rendimiento/dashboard-linea-base-2026-12-11.md (commit 47d371a9).
+- [x] 2026-12-11 — T4: el endpoint semanal ordena por fecha (`ORDER BY fecha_inicio ASC`). Antes ordenaba por la semana ISO descendente y ponía el día más reciente primero, partiendo la ventana en dos semanas al cruzar el cambio de semana. Verificado contra la base local: ahora la serie va de martes 08 a lunes 14 en orden cronológico.
 - [x] 2026-12-11 — T3: el eje mensual se arma desde el texto del mes (YYYY-MM). Cuando la ventana de doce meses cruza el cambio de año hay una ranura por mes, así que diciembre de 2025 y diciembre de 2026 no se pisan y el mes más reciente no se pierde. La ruta y el tipo del hook ya no emiten `mes_num`.
 - [x] 2026-12-11 — T2: la pantalla del dashboard separa carga, ausencia de sesión y sesión activa; sin sesión avisa y redirige al login en vez de quedarse en «Cargando dashboard…».
 - [x] 2026-12-11 — **A4 retirado.** Al re-verificar T1 contra el código real
