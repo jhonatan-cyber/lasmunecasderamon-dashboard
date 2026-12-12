@@ -73,6 +73,16 @@ export async function listarAsistenciasDeHoy() {
   return repositorio.getAttendanceHoy();
 }
 
+/** Marcas de todas las personas en una fecha, para la consulta administrativa. */
+export async function listarAsistenciasDeFecha(fecha: string) {
+  return repositorio.getAttendanceHoy(fecha);
+}
+
+/** Fechas con actividad de asistencia en un rango (calendario del local). */
+export async function listarFechasConAsistencia(desde: string, hasta: string) {
+  return repositorio.getFechasConAsistencia(desde, hasta);
+}
+
 /** Registro masivo del día para quienes no marcaron (usado por personal). */
 export async function registrarAsistenciaMasivaDeHoy(ip?: string) {
   return repositorio.registerMasivoHoy(ip);

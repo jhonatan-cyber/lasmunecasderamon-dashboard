@@ -1,9 +1,9 @@
 {
   "resumen": {
-    "commit": "5570dae02831e6334a55142a7d7f492ffbf4b6e8",
-    "generado": "2026-12-03T07:40:01.033Z",
-    "archivos": 2409,
-    "rutas": 250,
+    "commit": "57bf6d3e22e11627e8a0ba4412d4cf8c0fac287f",
+    "generado": "2026-12-11T18:53:19.775Z",
+    "archivos": 2418,
+    "rutas": 251,
     "sqlFueraDeRepositorio": 0,
     "tablasConEscritoresMultiples": 0,
     "ciclos": 0,
@@ -13,6 +13,15 @@
     "rutasSinWrapper": 19
   },
   "rutas": [
+    {
+      "ruta": "/api/attendance/dates",
+      "archivo": "app/api/attendance/dates/route.ts",
+      "metodos": [],
+      "nivel": "attendance.read",
+      "audit": false,
+      "moduloDominio": null,
+      "usaDriver": false
+    },
     {
       "ruta": "/api/accounts/:id/charge-with-sale",
       "archivo": "app/api/accounts/[id]/charge-with-sale/route.ts",
@@ -2709,7 +2718,7 @@
     },
     {
       "archivo": "scripts/dev-lan-auto.js",
-      "linea": 98,
+      "linea": 113,
       "texto": "process.on(signal, () => {"
     },
     {
@@ -2746,7 +2755,7 @@
     },
     {
       "archivo": "lib/cache/redisDashboardCache.ts",
-      "linea": 47,
+      "linea": 106,
       "texto": "const client = new Redis(this.url, {"
     },
     {
@@ -2887,6 +2896,24 @@
   ],
   "ciclos": [],
   "matriz": {
+    "app/api": {
+      "lib/api": 319,
+      "lib/otros": 99,
+      "workflows": 28,
+      "lib/identidad": 16,
+      "lib/business": 40,
+      "modules/aplicacion": 4,
+      "lib/database": 3,
+      "lib/integrations": 4
+    },
+    "components": {
+      "lib/otros": 422,
+      "hooks": 161,
+      "raiz": 95,
+      "lib/business": 60,
+      "lib/api": 3,
+      "modules/aplicacion": 13
+    },
     "app/ui": {
       "hooks": 64,
       "lib/otros": 57,
@@ -2895,24 +2922,6 @@
       "modules/aplicacion": 3,
       "raiz": 14,
       "lib/business": 7
-    },
-    "app/api": {
-      "lib/api": 318,
-      "workflows": 28,
-      "lib/otros": 97,
-      "lib/identidad": 17,
-      "lib/business": 40,
-      "modules/aplicacion": 4,
-      "lib/database": 3,
-      "lib/integrations": 4
-    },
-    "components": {
-      "hooks": 161,
-      "lib/otros": 420,
-      "raiz": 95,
-      "lib/business": 60,
-      "lib/api": 3,
-      "modules/aplicacion": 13
     },
     "raiz": {
       "hooks": 6,

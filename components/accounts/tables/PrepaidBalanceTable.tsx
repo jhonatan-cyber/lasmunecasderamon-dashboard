@@ -1,8 +1,10 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { Eye, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   Table,
   TableBody,
@@ -38,30 +40,81 @@ function BalanceAmount({ amount }: { amount: number }) {
   );
 }
 
+function ActionButton({
+  label,
+  description,
+  icon,
+  onClick
+}: {
+  label: string;
+  description: string;
+  icon: ReactNode;
+  onClick: () => void;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type='button'
+          variant='ghost'
+          size='icon'
+          aria-label={label}
+          onClick={onClick}
+          className='rounded-full hover:scale-105 transition-all duration-200'
+        >
+          {icon}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{description}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 function ClientActions({
   client,
   onOpenDetails,
-  onRecharge
+  onRecharge,
+  variant = 'icons'
 }: {
   client: Client;
   onOpenDetails: (client: Client) => void;
   onRecharge: (client: Client) => void;
+  variant?: 'icons' | 'labels';
 }) {
+  if (variant === 'labels') {
+    return (
+      <div className='flex flex-wrap justify-end gap-2'>
+        <Button
+          type='button'
+          variant='outline'
+          className='min-h-11'
+          onClick={() => onOpenDetails(client)}
+        >
+          <Eye data-icon='inline-start' />
+          Ver detalle
+        </Button>
+        <Button type='button' className='min-h-11' onClick={() => onRecharge(client)}>
+          <Wallet data-icon='inline-start' />
+          Recargar saldo
+        </Button>
+      </div>
+    );
+  }
+
   return (
-    <div className='flex flex-wrap justify-end gap-2'>
-      <Button
-        type='button'
-        variant='outline'
-        className='min-h-11'
+    <div className='flex flex-wrap justify-end gap-1'>
+      <ActionButton
+        label='Ver detalle'
+        description='Ver informacion completa del cliente'
+        icon={<Eye className='h-4 w-4 text-blue-600' />}
         onClick={() => onOpenDetails(client)}
-      >
-        <Eye data-icon='inline-start' />
-        Ver detalle
-      </Button>
-      <Button type='button' className='min-h-11' onClick={() => onRecharge(client)}>
-        <Wallet data-icon='inline-start' />
-        Recargar saldo
-      </Button>
+      />
+      <ActionButton
+        label='Recargar saldo'
+        description='Cargar saldo prepago del cliente'
+        icon={<Wallet className='h-4 w-4 text-emerald-600' />}
+        onClick={() => onRecharge(client)}
+      />
     </div>
   );
 }
@@ -108,7 +161,7 @@ export function PrepaidBalanceTable({
   }
 
   return (
-    <>
+    <TooltipProvider>
       <div className='flex flex-col gap-3 md:hidden'>
         {clients.map(client => (
           <Card key={client.id} className='border-border bg-card shadow-sm'>
@@ -130,13 +183,14 @@ export function PrepaidBalanceTable({
                 client={client}
                 onOpenDetails={onOpenDetails}
                 onRecharge={onRecharge}
+                variant='labels'
               />
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <div className='hidden overflow-x-auto rounded-xl border border-border bg-card md:block'>
+      <div className='hidden overflow-x-auto md:block'>
         <Table>
           <TableHeader>
             <TableRow>
@@ -168,6 +222,6 @@ export function PrepaidBalanceTable({
           </TableBody>
         </Table>
       </div>
-    </>
+    </TooltipProvider>
   );
 }

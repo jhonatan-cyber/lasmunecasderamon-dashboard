@@ -20,6 +20,8 @@ export {
   listarAsistenciasDeUsuario,
   listarAsistenciasPorFechas,
   listarAsistenciasDeHoy,
+  listarAsistenciasDeFecha,
+  listarFechasConAsistencia,
   listarMarcasDelDia,
   registrarAsistenciaMasivaDeHoy,
   listarResumenAsistencias,

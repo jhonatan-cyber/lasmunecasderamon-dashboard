@@ -59,7 +59,6 @@ export default defineConfig({
         'contexts/**',
         'coverage/**',
         'docs/**',
-        'graphify-out/**',
         'instrumentation-client.ts',
         'instrumentation.ts',
         'logs/**',
@@ -75,8 +74,6 @@ export default defineConfig({
         '**/*.d.ts',
         '**/*.config.*',
         '.next/',
-        'anti-slop/**',
-        'odd/**',
         '**/types/**',
         // `lib/database/postgres.cjs` es un puente CommonJS: el conversor
         // v8→Istanbul de @vitest/coverage-v8 se rompe con su mapa de fuentes

@@ -36,16 +36,27 @@ const ALLOWED_ORIGINS = [
     )
 ];
 
-if (process.env.NODE_ENV === 'development' && !process.env.DEV_ALLOWED_ORIGINS) {
-  console.warn(
-    '[CORS] ⚠️  DEV_ALLOWED_ORIGINS no definida. Las IPs de red local no podrán conectar al dashboard.\n' +
-      '         Configúrala en .env.local: DEV_ALLOWED_ORIGINS=http://192.168.1.42:3000,http://192.168.1.42:8081'
-  );
+// En desarrollo el panel se abre desde distintos equipos y redes (casa u
+// oficina), así que se acepta cualquier origen de red privada. Producción no
+// depende de esto: sigue limitada a ALLOWED_ORIGINS.
+const PRIVATE_DEV_HOST =
+  /^(localhost|127\.0\.0\.1|\[::1\]|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/i;
+
+function isPrivateDevOrigin(origin: string): boolean {
+  try {
+    const { protocol, hostname } = new URL(origin);
+    return (protocol === 'http:' || protocol === 'https:') && PRIVATE_DEV_HOST.test(hostname);
+  } catch {
+    return false;
+  }
 }
 
 function isOriginAllowed(origin: string | null): boolean {
   if (!origin) return false;
-  return ALLOWED_ORIGINS.some(allowed => origin === allowed || origin.startsWith(allowed + '/'));
+  if (ALLOWED_ORIGINS.some(allowed => origin === allowed || origin.startsWith(allowed + '/'))) {
+    return true;
+  }
+  return process.env.NODE_ENV === 'development' && isPrivateDevOrigin(origin);
 }
 
 function getCorsOrigin(origin: string | null): string {

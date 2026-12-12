@@ -322,7 +322,6 @@ function reportPhase(
 }
 
 it('measures each local dashboard API route in isolation and under concurrent load', async () => {
-  loadDotenv({ path: '.env.development.local', quiet: true });
   loadDotenv({ path: '.env', quiet: true });
   const benchmarkConfig = parseDashboardApiBenchmarkConfig(process.env);
   const baseUrl = getLocalBaseUrl();

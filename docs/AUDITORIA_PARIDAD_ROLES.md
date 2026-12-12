@@ -80,12 +80,15 @@ los cuatro roles. Por tanto, no se certifica una navegación manual completa con
 sus datos reales ni una ejecución en dispositivos Android o iOS.
 
 El bloqueo del comando de arranque combinado con una variable de entorno quedó
-resuelto usando la configuración local estándar de Expo.
-`.env.development.local`, excluido de Git, configura `http://192.168.0.11:3000`
-únicamente en desarrollo. El arranque normal de Expo confirmó esa URL en su
-registro; producción conserva el backend publicado. Pasaron las 18 pruebas de
-resolución de la URL de API y ambos servidores respondieron correctamente. La
-navegación manual con cuentas reales continúa pendiente.
+resuelto usando la configuración local estándar de Expo. El `.env` de la app
+—único archivo de entorno y excluido de Git— sólo aporta el puerto
+(`EXPO_PUBLIC_API_BASE_URL=http://localhost:3000`); el host lo resuelve la app
+en runtime desde el dev server de Metro (`api/base-url.ts`), así que funciona en
+cualquier red sin fijar la IP. El arranque normal de Expo confirmó la carga del
+`.env` y la exportación de esa variable; producción conserva el backend
+publicado y los build profiles de `eas.json` lo fijan por perfil. Pasaron las
+pruebas de resolución de la URL de API y ambos servidores respondieron
+correctamente. La navegación manual con cuentas reales continúa pendiente.
 
 ## Revisión con API local y flujo de anticipos
 
