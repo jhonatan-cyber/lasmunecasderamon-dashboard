@@ -26,6 +26,24 @@ describe('dashboard invalidation after database commits', () => {
     await query(`${command} ventas`);
     expect(mock.invalidate).toHaveBeenCalledOnce();
   });
+  it('rotates only the scopes of the tables written', async () => {
+    mock.query.mockResolvedValue({ command: 'UPDATE', rows: [] });
+    await query('UPDATE usuarios SET nombre = ?', ['x']);
+    expect(mock.invalidate).toHaveBeenLastCalledWith(['personal']);
+
+    mock.query.mockResolvedValue({ command: 'UPDATE', rows: [] });
+    await query('UPDATE ventas SET estado = 0');
+    expect(mock.invalidate).toHaveBeenLastCalledWith(['operaciones']);
+
+    mock.query.mockResolvedValue({ command: 'UPDATE', rows: [] });
+    await query('UPDATE cajas SET efectivo = 0');
+    expect(mock.invalidate).toHaveBeenLastCalledWith(['caja']);
+  });
+  it('does not invalidate the dashboard for audit or diagnostic writes', async () => {
+    mock.query.mockResolvedValue({ command: 'INSERT', rows: [] });
+    await query('INSERT INTO audit_logs (id) VALUES (?)', ['x']);
+    expect(mock.invalidate).not.toHaveBeenCalled();
+  });
   it('does not invalidate on reads or failed writes', async () => {
     mock.query.mockResolvedValueOnce({ command: 'SELECT', rows: [] });
     await query('SELECT * FROM ventas');

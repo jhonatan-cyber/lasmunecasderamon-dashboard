@@ -11,11 +11,12 @@ import { formatCurrencyCLP } from '@/lib/utils/formatters';
 import { cn } from '@/lib/utils/utils';
 import { DashboardEmpty, DashboardError } from '@/components/dashboard/DashboardFeedback';
 import { PanelHeading } from '@/components/dashboard/DashboardHeading';
+import { DashboardPanel } from '@/components/dashboard/DashboardPanel';
 
 const toneStyles = {
-  success: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400',
-  warning: 'bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400',
-  critical: 'bg-rose-500/10 text-rose-600 border-rose-500/20 dark:text-rose-400'
+  success: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:text-emerald-400',
+  warning: 'bg-amber-500/10 text-amber-700 border-amber-500/20 dark:text-amber-400',
+  critical: 'bg-rose-500/10 text-rose-700 border-rose-500/20 dark:text-rose-400'
 } as const;
 
 type DashboardForecast = DashboardInsightsResponse['forecast'];
@@ -45,7 +46,7 @@ function describeForecast(forecast?: DashboardForecast) {
 }
 
 export default function ForecastInsights() {
-  const { data: composite, isLoading, error } = useDashboardComposite();
+  const { data: composite, isLoading, error, refetch } = useDashboardComposite();
   const data = composite?.insights;
   const forecastExplanation = describeForecast(data?.forecast);
 
@@ -59,7 +60,11 @@ export default function ForecastInsights() {
   }
 
   if (error || !data) {
-    return <DashboardError>No se pudieron cargar las proyecciones del dashboard.</DashboardError>;
+    return (
+      <DashboardError onRetry={() => void refetch()}>
+        No se pudieron cargar las proyecciones del dashboard.
+      </DashboardError>
+    );
   }
 
   return (
@@ -96,7 +101,7 @@ export default function ForecastInsights() {
 
           <div className='grid grid-cols-2 gap-3 border-t border-slate-200 dark:border-slate-800 pt-4'>
             <div className='flex min-w-0 flex-col'>
-              <span className='text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1'>
+              <span className='text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-300 mb-1'>
                 Turno actual
               </span>
               <span className='text-sm font-black text-slate-900 dark:text-white'>
@@ -104,7 +109,7 @@ export default function ForecastInsights() {
               </span>
             </div>
             <div className='flex min-w-0 flex-col'>
-              <span className='text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1'>
+              <span className='text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-300 mb-1'>
                 Último turno cerrado
               </span>
               <span className='text-sm font-black text-slate-900 dark:text-white'>
@@ -128,17 +133,14 @@ export default function ForecastInsights() {
             <DashboardEmpty className='border p-8'>No se detectan irregularidades</DashboardEmpty>
           ) : (
             data.forecast.anomalies.map(anomaly => (
-              <div
-                key={anomaly.id}
-                className='flex flex-col gap-2 p-4 rounded-2xl border border-slate-200/60 bg-white dark:border-slate-800/60 dark:bg-slate-950/20'
-              >
+              <DashboardPanel key={anomaly.id} contentClassName='flex flex-col gap-2 p-4'>
                 <div className='flex items-center justify-between gap-2'>
                   <span className='text-xs font-black text-slate-900 dark:text-white uppercase tracking-tight'>
                     {anomaly.title}
                   </span>
                   <div
                     className={cn(
-                      'px-2 py-0.5 rounded-full border text-[9px] font-black uppercase tracking-tighter flex items-center gap-1',
+                      'px-2 py-0.5 rounded-full border text-[10px] font-black uppercase tracking-tighter flex items-center gap-1',
                       toneStyles[anomaly.tone]
                     )}
                   >
@@ -153,7 +155,7 @@ export default function ForecastInsights() {
                 <p className='text-[11px] font-medium text-slate-500 leading-relaxed'>
                   {anomaly.description}
                 </p>
-              </div>
+              </DashboardPanel>
             ))
           )}
         </div>

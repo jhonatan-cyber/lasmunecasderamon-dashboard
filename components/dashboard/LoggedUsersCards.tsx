@@ -1,13 +1,32 @@
 'use client';
 
+import { useEffect } from 'react';
 import { MetricCard } from '@/components/shared/MetricCard';
-import { Users, UserCheck, UserX, Martini } from 'lucide-react';
-import { useLoggedUsersStats } from '@/hooks/statistics/useLoggedUsersStats';
+import { Users, UserCheck, Martini } from 'lucide-react';
+import { useDashboardComposite } from '@/hooks/statistics/useDashboardComposite';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { DashboardError } from '@/components/dashboard/DashboardFeedback';
+import logger from '@/lib/utils/logger';
 
 export default function LoggedUsersCards() {
-  const { data: stats, isLoading: loading, error: queryError } = useLoggedUsersStats();
+  // El composite ya trae el personal en local: pedirlo aparte hacia repetir la
+  // consulta y abrir una segunda ruta.
+  const {
+    data: composite,
+    isLoading: loading,
+    error: queryError,
+    refetch
+  } = useDashboardComposite();
+  const stats = composite?.loggedUsers;
 
-  const error = queryError instanceof Error ? queryError.message : null;
+  // El detalle tecnico va al logger: en pantalla se muestra un aviso homogeneo.
+  useEffect(() => {
+    if (queryError) {
+      logger.error('[LoggedUsersCards] Error al cargar las estadisticas de personal', {
+        error: queryError
+      });
+    }
+  }, [queryError]);
 
   if (loading) {
     return (
@@ -19,20 +38,11 @@ export default function LoggedUsersCards() {
     );
   }
 
-  if (error) {
+  if (queryError) {
     return (
-      <div className='grid gap-4 md:grid-cols-2 xl:grid-cols-4'>
-        {[1, 2, 3, 4].map(i => (
-          <MetricCard
-            key={i}
-            icon={<UserX />}
-            label='Error al cargar estadísticas'
-            value='--'
-            footer={<p className='pt-1 text-xs font-medium opacity-70'>{error}</p>}
-            tone='rose'
-          />
-        ))}
-      </div>
+      <DashboardError onRetry={() => void refetch()}>
+        No se pudieron cargar las estadisticas de personal en local.
+      </DashboardError>
     );
   }
 
@@ -75,45 +85,48 @@ export default function LoggedUsersCards() {
   ];
 
   return (
-    <div className='grid gap-4 md:grid-cols-2 xl:grid-cols-4'>
-      {cards.map((card, index) => {
-        const IconComponent = card.icon;
-        return (
-          <MetricCard
-            key={index}
-            icon={<IconComponent />}
-            badge={`${card.porcentaje}%`}
-            label={card.title}
-            value={card.logueadas}
-            tone={card.tone}
-            footer={
-              <div className='space-y-2 pt-1'>
-                <p className='text-xs font-medium opacity-70'>
-                  {card.logueadas} de {card.total} activos en local
-                </p>
-                {!!card.usuarios?.length && (
-                  <div className='space-y-1'>
-                    <p className='text-[10px] font-black uppercase tracking-wider opacity-60'>
-                      Usuarios ({card.usuarios.length})
-                    </p>
-                    <div className='flex max-h-24 flex-wrap gap-1.5 overflow-y-auto pr-1'>
-                      {card.usuarios.map((user, userIndex) => (
-                        <span
-                          key={`${index}-${user.id_usuario}-${userIndex}`}
-                          className='inline-flex max-w-full items-center rounded-lg border border-current/15 bg-current/5 px-2 py-1 text-xs font-medium'
-                          title={user.nick}
-                        >
-                          <span className='truncate'>{user.nick}</span>
-                        </span>
-                      ))}
+    <TooltipProvider>
+      <div className='grid gap-4 md:grid-cols-2 xl:grid-cols-4'>
+        {cards.map((card, index) => {
+          const IconComponent = card.icon;
+          return (
+            <MetricCard
+              key={index}
+              icon={<IconComponent />}
+              badge={`${card.porcentaje}%`}
+              label={card.title}
+              value={card.logueadas}
+              tone={card.tone}
+              footer={
+                <div className='space-y-2 pt-1'>
+                  <p className='text-xs font-medium opacity-70'>
+                    {card.logueadas} de {card.total} activos en local
+                  </p>
+                  {!!card.usuarios?.length && (
+                    <div className='space-y-1'>
+                      <p className='text-[10px] font-black uppercase tracking-wider opacity-60'>
+                        Usuarios ({card.usuarios.length})
+                      </p>
+                      <div className='flex max-h-24 flex-wrap gap-1.5 overflow-y-auto pr-1'>
+                        {card.usuarios.map((user, userIndex) => (
+                          <Tooltip key={`${index}-${user.id_usuario}-${userIndex}`}>
+                            <TooltipTrigger asChild>
+                              <span className='inline-flex max-w-full items-center rounded-lg border border-current/15 bg-current/5 px-2 py-1 text-xs font-medium'>
+                                <span className='truncate'>{user.nick}</span>
+                              </span>
+                            </TooltipTrigger>
+                            <TooltipContent>{user.nick}</TooltipContent>
+                          </Tooltip>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            }
-          />
-        );
-      })}
-    </div>
+                  )}
+                </div>
+              }
+            />
+          );
+        })}
+      </div>
+    </TooltipProvider>
   );
 }

@@ -53,7 +53,9 @@ vi.mock('@/modules/operacion/pedidos/repositorio', () => ({
 
 vi.mock('@/modules/reportes/dashboard/infraestructura', () => ({
   buildDashboardInsights: (args: any) => ({ args }),
-  buildCajaStatsResult: (args: any) => ({ args })
+  buildCajaStatsResult: (args: any) => ({ args }),
+  efectivoEnCaja: (cajaRow: any) =>
+    Number(cajaRow?.monto_apertura || 0) + Number(cajaRow?.efectivo || 0)
 }));
 
 import { StatsQueries } from '@/modules/reportes/dashboard/consultas';
@@ -298,7 +300,7 @@ describe('StatsQueries.getSalesByMonth', () => {
     repositoryHarness.queryMock.mockReset();
   });
 
-  it('pasa el offset correcto a la query', async () => {
+  it('pasa el desplazamiento de meses a la query', async () => {
     repositoryHarness.queryMock.mockResolvedValueOnce([
       { mes: '2026-04', cantidad_ventas: 5, total_ventas: 1000 }
     ]);
@@ -306,7 +308,12 @@ describe('StatsQueries.getSalesByMonth', () => {
     const result = await StatsQueries.getSalesByMonth(2);
     expect(result).toHaveLength(1);
     expect(result[0].mes).toBe('2026-04');
-    expect(repositoryHarness.queryMock).toHaveBeenCalledWith(expect.any(String), [24]);
+    // La ventana se acota por fecha: la query recibe el instante actual y
+    // cuantos meses atras va la ventana (no un OFFSET de filas).
+    expect(repositoryHarness.queryMock).toHaveBeenCalledWith(expect.any(String), [
+      expect.any(String),
+      2
+    ]);
   });
 });
 

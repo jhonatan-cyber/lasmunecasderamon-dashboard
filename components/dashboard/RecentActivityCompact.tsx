@@ -16,7 +16,8 @@ import {
   type RecentActivityItem,
   useDashboardComposite
 } from '@/hooks/statistics/useDashboardComposite';
-import { formatCurrencyCLP, formatRelativeTime } from '@/lib/utils/formatters';
+import { formatCurrencyCLP } from '@/lib/utils/formatters';
+import { formatRelativeTimestamp } from '@/components/dashboard/formatRelativeTimestamp';
 import { cn } from '@/lib/utils/utils';
 import { DashboardEmpty, DashboardError } from '@/components/dashboard/DashboardFeedback';
 
@@ -56,7 +57,7 @@ function ActivityLine({ activity }: { activity: RecentActivityItem }) {
           </span>
           <div className='flex items-center gap-1 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase'>
             <Clock className='h-3 w-3' />
-            {formatRelativeTime(activity.date)}
+            {formatRelativeTimestamp(activity.date)}
           </div>
         </div>
 
@@ -78,7 +79,7 @@ function ActivityLine({ activity }: { activity: RecentActivityItem }) {
 }
 
 export default function RecentActivityCompact() {
-  const { data: composite, isLoading: loading, error } = useDashboardComposite();
+  const { data: composite, isLoading: loading, error, refetch } = useDashboardComposite();
   const [isExpanded, setIsExpanded] = useState(false);
 
   const activities = composite?.recentActivity || [];
@@ -100,7 +101,11 @@ export default function RecentActivityCompact() {
   }
 
   if (error) {
-    return <DashboardError>No se pudo cargar la actividad reciente.</DashboardError>;
+    return (
+      <DashboardError onRetry={() => void refetch()}>
+        No se pudo cargar la actividad reciente.
+      </DashboardError>
+    );
   }
 
   if (activities.length === 0) {

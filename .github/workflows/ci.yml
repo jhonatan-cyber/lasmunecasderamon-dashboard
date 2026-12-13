@@ -298,7 +298,10 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: jhonatan-cyber/lasmunecasderamon-app-expo
-          ref: f76000ff80a1a47017bbcfc61c1733b776aaefc6
+          # HEAD publicado de la app (lasmunecasderamon-app-expo). La prueba de
+          # paridad resuelve la pantalla desde la propia pestaña, asi que aguanta
+          # que la app mueva las pantallas a features/<modulo>/screens.
+          ref: 28da6555522b31eb55469903cef91f5e29daa17d
           path: .ci/expo
           persist-credentials: false
 

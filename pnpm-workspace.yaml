@@ -22,7 +22,7 @@ overrides:
   baseline-browser-mapping: 2.11.0
   body-parser: 2.4.0
   cross-spawn: 7.1.2
-  dompurify: 3.4.17
+  dompurify: 3.5.1
   fast-uri: 3.1.9
   fast-xml-parser: 5.4.0
   follow-redirects: ^1.16.2
@@ -57,7 +57,14 @@ peerDependencyRules:
     react: '>=19'
     react-dom: '>=19'
 auditConfig:
+  ignoreGhsas:
+    - GHSA-2756-j7rr-9464
   ignoreCves:
     - CVE-2026-93687
     # picomatch (vía eslint-config-next, solo desarrollo) sin parche upstream.
     - CVE-2026-112366
+    # unzipper (via exceljs, que se empaqueta al cliente). La version con parche
+    # (0.12.5) arrastra @aws-sdk/client-s3 y rompe el build del navegador, y
+    # exceljs declara unzipper ^0.10.11, asi que no hay una version corregida
+    # alcanzable sin rehacer el exportador. Se ignora el aviso completo por GHSA.
+    - CVE-2026-59972

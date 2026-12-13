@@ -17,7 +17,13 @@ import { formatCurrencyCLP } from '@/lib/utils/formatters';
 import { MetricCard } from '@/components/shared/MetricCard';
 import { DashboardError } from '@/components/dashboard/DashboardFeedback';
 
-function TrendBadge({ trend }: { trend?: DashboardTrend }) {
+function TrendBadge({
+  trend,
+  scope = 'Variación de hoy contra ayer'
+}: {
+  trend?: DashboardTrend;
+  scope?: string;
+}) {
   if (!trend) return null;
 
   const isUp = trend.direction === 'up';
@@ -26,7 +32,11 @@ function TrendBadge({ trend }: { trend?: DashboardTrend }) {
 
   if (trend.direction === 'flat') {
     return (
-      <div className='flex items-center px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700'>
+      <div
+        aria-label={`${scope}: sin cambio`}
+        title={scope}
+        className='flex items-center px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700'
+      >
         <span className='text-[10px] font-black text-slate-500'>=</span>
       </div>
     );
@@ -41,7 +51,11 @@ function TrendBadge({ trend }: { trend?: DashboardTrend }) {
     : 'text-rose-600 dark:text-rose-400';
 
   return (
-    <div className={cn('flex items-center gap-0.5 px-2 py-0.5 rounded-full border', bgClass)}>
+    <div
+      aria-label={`${scope}: ${Math.abs(trend.percentChange)}%`}
+      title={scope}
+      className={cn('flex items-center gap-0.5 px-2 py-0.5 rounded-full border', bgClass)}
+    >
       <Icon className={cn('h-3 w-3', textClass)} />
       <span className={cn('text-[10px] font-black', textClass)}>
         {Math.abs(trend.percentChange)}%
@@ -67,7 +81,7 @@ function CriticalAlert({ count, label }: { count: number; label: string }) {
 }
 
 export default function CriticalMetrics() {
-  const { data: composite, isLoading: loading, error } = useDashboardComposite();
+  const { data: composite, isLoading: loading, error, refetch } = useDashboardComposite();
 
   const businessStats = composite?.cajaStats;
   const insights = composite?.insights;
@@ -75,11 +89,10 @@ export default function CriticalMetrics() {
   const sales = Number(businessStats?.total_ventas || 0);
   const services = Number(businessStats?.total_servicios || 0);
   const openingAmount = Number(businessStats?.monto_apertura || 0);
-  const movement =
-    Number(businessStats?.total_efectivo || 0) +
-    Number(businessStats?.total_tarjeta || 0) +
-    Number(businessStats?.total_transferencia || 0) -
-    openingAmount;
+  // Flujo del turno: el total de la caja menos el fondo inicial. Se toma del
+  // balance de la caja (que ya descuenta retiros y saldos prepago) en vez de
+  // sumar los totales por medio de pago, que no son el mismo ambito.
+  const movement = Number(businessStats?.balance_total || 0) - openingAmount;
 
   const pendingOrders = insights?.localStatus.orders.open || 0;
   const expiringServices = insights?.localStatus.services.expiringSoon || 0;
@@ -95,7 +108,9 @@ export default function CriticalMetrics() {
   }
 
   if (error || !businessStats || !insights) {
-    return <DashboardError>Error al cargar métricas críticas.</DashboardError>;
+    return (
+      <DashboardError onRetry={() => void refetch()}>Error al cargar métricas críticas.</DashboardError>
+    );
   }
 
   const kpis = [
@@ -109,7 +124,9 @@ export default function CriticalMetrics() {
       alert: null
     },
     {
-      label: 'Ventas Totales',
+      // El valor es de la caja abierta; la variación es de hoy contra ayer.
+      label: 'Ventas de la caja',
+      description: 'Ventas cobradas en la caja abierta',
       value: formatCurrencyCLP(sales),
       icon: TrendingUp,
       color: 'emerald' as const,
@@ -117,7 +134,8 @@ export default function CriticalMetrics() {
       alert: pendingOrders > 0 ? { count: pendingOrders, label: 'pendientes' } : null
     },
     {
-      label: 'Servicios Realizados',
+      label: 'Servicios realizados',
+      description: 'Servicios finalizados en la caja abierta',
       value: formatCurrencyCLP(services),
       icon: Receipt,
       color: 'indigo' as const,
@@ -126,7 +144,7 @@ export default function CriticalMetrics() {
     },
     {
       label: 'Flujo de Caja',
-      description: 'Sin incluir el monto de apertura',
+      description: 'Entradas del turno, sin el monto de apertura',
       value: formatCurrencyCLP(movement),
       icon: Activity,
       color: 'amber' as const,

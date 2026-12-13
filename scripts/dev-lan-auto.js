@@ -12,6 +12,17 @@ const port = portSolicitado === '' || portSolicitado === '0' ? '3000' : portSoli
 const publicHost = new URL(process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000').hostname;
 const host = '0.0.0.0';
 
+// IP de la LAN actual (la que ve el teléfono). Se calcula sola para no fijarla
+// en ningún archivo cuando el equipo cambia de red (casa u oficina).
+function ipDeLan() {
+  for (const direcciones of Object.values(os.networkInterfaces())) {
+    for (const direccion of direcciones || []) {
+      if (direccion.family === 'IPv4' && !direccion.internal) return direccion.address;
+    }
+  }
+  return null;
+}
+
 async function start() {
   if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
     throw new Error('PORT debe ser un entero entre 1 y 65535.');
@@ -36,6 +47,10 @@ async function start() {
     });
 
   console.log(`[dev] Servidor: http://${publicHost}:${port}`);
+  const lanIp = ipDeLan();
+  if (lanIp && lanIp !== publicHost) {
+    console.log(`[dev] Red local: http://${lanIp}:${port}  (para abrir desde el teléfono)`);
+  }
   const logFile = path.join(os.tmpdir(), 'lasmunecas-dashboard-dev.log');
   fs.mkdirSync(path.dirname(logFile), { recursive: true });
   const logStream = fs.createWriteStream(logFile, { flags: 'a' });

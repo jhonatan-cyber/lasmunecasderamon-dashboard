@@ -67,6 +67,21 @@ export async function getAttendanceSummary() {
   }
 }
 
+/**
+ * Fechas (YYYY-MM-DD) con al menos una marca presente dentro del rango.
+ * Alimenta los puntos de actividad del calendario de asistencia del local.
+ */
+export async function getFechasConAsistencia(desde: string, hasta: string): Promise<string[]> {
+  const rows = await query<{ fecha: string }[]>(
+    `SELECT DISTINCT TO_CHAR(fecha, 'YYYY-MM-DD') AS fecha
+     FROM asistencias
+     WHERE (estado = 1 OR fecha_pago IS NOT NULL) AND fecha >= ? AND fecha <= ?
+     ORDER BY fecha ASC`,
+    [desde, hasta]
+  );
+  return rows.map(row => row.fecha);
+}
+
 export async function getAttendanceStats() {
   try {
     const bizNow = getNowInBusinessTimezone();
@@ -424,22 +439,24 @@ export async function getAttendanceByUser(
   }
 }
 
-export async function getAttendanceHoy() {
+export async function getAttendanceHoy(fecha?: string) {
   try {
-    const fechaHoy = getNowInBusinessTimezone().substring(0, 10);
+    const fechaConsulta = fecha ?? getNowInBusinessTimezone().substring(0, 10);
     return await query(
       `
     SELECT
       A.id_asistencia, A.fecha, A.hora,
       U.id_usuario, U.nick, (CAST(U.nombre AS text) || CAST(' ' AS text) || CAST(U.apellido AS text)) as nombre_completo,
-      R.nombre as rol
+      U.foto AS usuario_foto,
+      R.nombre as rol,
+      A.estado, A.fecha_pago
     FROM asistencias A
     INNER JOIN usuarios U ON A.usuario_id = U.id_usuario
     INNER JOIN roles R ON U.rol_id = R.id_rol
-    WHERE A.fecha = ? AND A.estado = 1
+    WHERE A.fecha = ? AND (A.estado = 1 OR A.fecha_pago IS NOT NULL)
     ORDER BY A.hora DESC
   `,
-      [fechaHoy]
+      [fechaConsulta]
     );
   } catch (err) {
     logger.error('[AttendanceQueries] Error en getAttendanceHoy:', { err });

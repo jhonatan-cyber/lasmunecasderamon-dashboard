@@ -4,6 +4,7 @@ import {
   listarAsistenciasDeUsuario,
   listarAsistenciasPorFechas,
   listarAsistenciasDeHoy,
+  listarAsistenciasDeFecha,
   registrarAsistenciaMasivaDeHoy,
   listarResumenAsistencias,
   registrarAsistenciaManual,
@@ -135,6 +136,18 @@ describe('listarAsistenciasDeHoy', () => {
 
     expect(repositorio.getAttendanceHoy).toHaveBeenCalledTimes(1);
     expect(result).toEqual(mockHoy);
+  });
+});
+
+describe('listarAsistenciasDeFecha', () => {
+  it('delega al repositorio con la fecha seleccionada', async () => {
+    const mockList = [{ id_asistencia: 'mark-1', fecha: '2026-11-15', hora: '09:00' }];
+    vi.mocked(repositorio.getAttendanceHoy).mockResolvedValue(mockList as any);
+
+    const result = await listarAsistenciasDeFecha('2026-11-15');
+
+    expect(repositorio.getAttendanceHoy).toHaveBeenCalledWith('2026-11-15');
+    expect(result).toEqual(mockList);
   });
 });
 

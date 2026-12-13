@@ -242,7 +242,14 @@ export const BARRILES = {
   },
   statistics: {
     cargar: () => import('@/hooks/statistics/index'),
-    valores: ['useDashboardComposite', 'useDashboardSummary', 'useLoggedUsersStats', 'useStats'],
+    valores: [
+      'useDashboardComposite',
+      'useDashboardSummary',
+      'useLoggedUsersStats',
+      'useSalesByMonth',
+      'useSalesByWeek',
+      'useStats'
+    ],
     funciones: []
   },
   timers: {

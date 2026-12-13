@@ -1,12 +1,12 @@
 'use client';
 
-import Link from 'next/link';
 import { Medal, Music2, Sofa, Sparkles } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDashboardComposite } from '@/hooks/statistics/useDashboardComposite';
 import { formatCurrencyCLP } from '@/lib/utils/formatters';
 import { DashboardError, DashboardEmpty } from '@/components/dashboard/DashboardFeedback';
 import { PanelHeading } from '@/components/dashboard/DashboardHeading';
+import { DashboardPanel } from '@/components/dashboard/DashboardPanel';
 
 const rankingConfig = [
   {
@@ -36,7 +36,7 @@ const rankingConfig = [
 ] as const;
 
 export default function TopPerformers() {
-  const { data: composite, isLoading, error } = useDashboardComposite();
+  const { data: composite, isLoading, error, refetch } = useDashboardComposite();
   const data = composite?.insights;
 
   if (isLoading) {
@@ -53,7 +53,11 @@ export default function TopPerformers() {
   }
 
   if (error || !data) {
-    return <DashboardError>No se pudieron cargar los rankings del dashboard.</DashboardError>;
+    return (
+      <DashboardError onRetry={() => void refetch()}>
+        No se pudieron cargar los rankings del dashboard.
+      </DashboardError>
+    );
   }
 
   return (
@@ -75,10 +79,11 @@ export default function TopPerformers() {
                 <DashboardEmpty className='border p-4'>Sin datos hoy</DashboardEmpty>
               ) : (
                 items.map((item, index) => (
-                  <Link
+                  <DashboardPanel
                     key={`${section.key}-${item.name}`}
                     href={section.href}
-                    className='group flex items-center justify-between gap-3 rounded-2xl border border-slate-200/60 bg-white dark:border-slate-800/60 dark:bg-slate-950/20 p-3 transition-all hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-lg hover:shadow-slate-200/50 dark:hover:shadow-none'
+                    className='group transition-all hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-lg hover:shadow-slate-200/50 dark:hover:shadow-none'
+                    contentClassName='flex items-center justify-between gap-3 p-3'
                   >
                     <div className='flex items-center gap-3 min-w-0'>
                       <div className='flex h-8 w-8 items-center justify-center rounded-lg bg-slate-50 dark:bg-slate-800 text-[10px] font-black group-hover:bg-slate-900 group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-slate-900 transition-all'>
@@ -96,7 +101,7 @@ export default function TopPerformers() {
                     <span className='text-xs font-black text-slate-900 dark:text-white whitespace-nowrap'>
                       {formatCurrencyCLP(item.amount)}
                     </span>
-                  </Link>
+                  </DashboardPanel>
                 ))
               )}
             </div>

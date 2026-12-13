@@ -54,7 +54,7 @@ function StatusChip({
   return (
     <div
       className={cn(
-        'flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-all duration-200 hover:scale-105',
+        'flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-colors duration-200',
         variants[badgeVariant]
       )}
     >
@@ -91,9 +91,9 @@ function PendingRow({ item }: { item: DashboardPendingItem }) {
           <span className='text-xs font-black text-slate-900 dark:text-white'>
             {formatCurrencyCLP(item.amount)}
           </span>
-          <div className='flex items-center gap-1 opacity-40'>
+          <div className='flex items-center gap-1 text-slate-600 dark:text-slate-400'>
             <Clock className='h-2.5 w-2.5' />
-            <span className='text-[9px] font-black uppercase'>
+            <span className='text-[10px] font-black uppercase'>
               {formatRelativeTimestamp(item.createdAt)}
             </span>
           </div>
@@ -107,7 +107,7 @@ function PendingRow({ item }: { item: DashboardPendingItem }) {
 }
 
 export default function LocalAndPending() {
-  const { data: composite, isLoading, error } = useDashboardComposite();
+  const { data: composite, isLoading, error, refetch } = useDashboardComposite();
   const { user } = useCurrentUser();
   const { hasPermission } = useUserPermissions();
 
@@ -140,7 +140,11 @@ export default function LocalAndPending() {
   }
 
   if (error || !insights) {
-    return <DashboardError>Error al cargar estado operativo.</DashboardError>;
+    return (
+      <DashboardError onRetry={() => void refetch()}>
+        Error al cargar estado operativo.
+      </DashboardError>
+    );
   }
 
   const statusItems: StatusItem[] = [

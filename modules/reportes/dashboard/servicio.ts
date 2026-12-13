@@ -1,26 +1,12 @@
 import { StatsRepository } from '@/modules/reportes/dashboard/repositorio';
+import type { DashboardAlcance } from '@/modules/reportes/dashboard/alcance';
 
+/**
+ * Servicio del panel: expone lo que consume una ruta. Las consultas que no
+ * tienen ruta (alertas, pendientes, insights, actividad y habitaciones) se
+ * leen directo del repositorio, asi que aqui no quedan envoltorios muertos.
+ */
 export class StatsService {
-  static async getDashboardAlerts() {
-    return await StatsRepository.getDashboardAlerts();
-  }
-
-  static async getDashboardPendingItems() {
-    return await StatsRepository.getDashboardPendingItems();
-  }
-
-  static async getDashboardInsights() {
-    return await StatsRepository.getDashboardInsights();
-  }
-
-  static async getRecentActivity(limit: number = 8) {
-    return await StatsRepository.getRecentActivity(limit);
-  }
-
-  static async getHabitacionesStats(cajaId: string) {
-    return await StatsRepository.getHabitacionesStats(cajaId);
-  }
-
   static async getCajaGeneralStats() {
     return await StatsRepository.getCajaGeneralStats();
   }
@@ -37,8 +23,16 @@ export class StatsService {
     return await StatsRepository.getSalesByWeek(offset);
   }
 
-  static async getDashboardComposite() {
-    return await StatsRepository.getDashboardComposite();
+  /**
+   * Composite del panel.
+   *
+   * El alcance decide qué secciones van en la respuesta: `operacional` deja
+   * fuera el estado de caja, que es del cajero.
+   */
+  static async getDashboardComposite(alcance: DashboardAlcance = 'completo') {
+    const composite = await StatsRepository.getDashboardComposite();
+    if (alcance === 'completo') return composite;
+    return { ...composite, cajaStats: null };
   }
 
   static async getUserDashboardSummary(userId: string, role: string) {

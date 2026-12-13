@@ -42,18 +42,18 @@ interface MetricCardProps {
 
 /** Etiqueta atenuada del pie; su color sigue al `tone` de la tarjeta. */
 const footerLabelTone: Record<keyof typeof tones, string> = {
-  violet: 'text-violet-700/50',
-  rose: 'text-rose-700/50',
-  emerald: 'text-emerald-700/50',
-  amber: 'text-amber-700/50',
-  blue: 'text-blue-700/50',
-  red: 'text-red-700/50',
-  purple: 'text-purple-700/50',
-  indigo: 'text-indigo-700/50',
-  orange: 'text-orange-700/50',
-  pink: 'text-pink-700/50',
-  cyan: 'text-cyan-700/50',
-  slate: 'text-slate-700/50'
+  violet: 'text-violet-700 dark:text-violet-300',
+  rose: 'text-rose-700 dark:text-rose-300',
+  emerald: 'text-emerald-700 dark:text-emerald-300',
+  amber: 'text-amber-700 dark:text-amber-300',
+  blue: 'text-blue-700 dark:text-blue-300',
+  red: 'text-red-700 dark:text-red-300',
+  purple: 'text-purple-700 dark:text-purple-300',
+  indigo: 'text-indigo-700 dark:text-indigo-300',
+  orange: 'text-orange-700 dark:text-orange-300',
+  pink: 'text-pink-700 dark:text-pink-300',
+  cyan: 'text-cyan-700 dark:text-cyan-300',
+  slate: 'text-slate-700 dark:text-slate-300'
 };
 
 /** Summary card used across modules; callers provide data and domain-specific details. */
@@ -73,7 +73,7 @@ export function MetricCard({
   return (
     <Card
       className={cn(
-        'group overflow-hidden rounded-2xl border shadow-xs backdrop-blur-xs transition-transform duration-300 hover:scale-[1.02]',
+        'group overflow-hidden rounded-2xl border shadow-xs backdrop-blur-xs transition-colors duration-300',
         tones[tone],
         className
       )}
@@ -88,7 +88,7 @@ export function MetricCard({
           )}
         </div>
         <div className='space-y-0.5'>
-          <p className='text-[10px] font-bold uppercase tracking-widest opacity-70'>{label}</p>
+          <p className='text-[10px] font-bold uppercase tracking-widest'>{label}</p>
           {isLoading ? (
             <Skeleton className='h-7 w-24' />
           ) : (

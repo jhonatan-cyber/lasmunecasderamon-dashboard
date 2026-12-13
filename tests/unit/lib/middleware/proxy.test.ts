@@ -495,6 +495,37 @@ describe('proxy — CSRF', () => {
   });
 });
 
+describe('proxy — red local en desarrollo', () => {
+  it('acepta un origen de red privada cuando NODE_ENV=development', async () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    mockJwtVerify.mockResolvedValue({ payload: ADMIN_PAYLOAD });
+    const proxy = await loadProxy();
+    const res = await proxy(
+      createRequest({
+        pathname: '/api/sales',
+        method: 'POST',
+        headers: { origin: 'http://192.168.1.50:3000' },
+        cookies: { token: 'good' }
+      })
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get('access-control-allow-origin')).toBe('http://192.168.1.50:3000');
+  });
+
+  it('rechaza ese mismo origen de red privada fuera de desarrollo', async () => {
+    const proxy = await loadProxy();
+    const res = await proxy(
+      createRequest({
+        pathname: '/api/sales',
+        method: 'POST',
+        headers: { origin: 'http://192.168.1.50:3000' },
+        cookies: { token: 'good' }
+      })
+    );
+    expect(res.status).toBe(403);
+  });
+});
+
 describe('proxy — rutas de kiosko', () => {
   it('deja pasar /api/kiosk sin sesión de persona', async () => {
     const proxy = await loadProxy();

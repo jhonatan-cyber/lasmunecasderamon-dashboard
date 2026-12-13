@@ -2,7 +2,8 @@
 import { Button } from '@/components/ui/button';
 
 import { useEffect, useState, useMemo } from 'react';
-import { useSalesByMonth, useSalesByWeek } from '@/hooks/statistics/useSalesChart';
+import { useSalesByMonth, useSalesByWeek } from '@/hooks/statistics';
+import { construirEjeMensual, etiquetaDePeriodo } from '@/components/dashboard/eje-mensual';
 
 import {
   BarChart3,
@@ -28,7 +29,9 @@ import {
   Cell
 } from 'recharts';
 import { cn } from '@/lib/utils/utils';
-import { formatNumberCL } from '@/lib/utils/formatters';
+import { DashboardError } from '@/components/dashboard/DashboardFeedback';
+import { DashboardPanel } from '@/components/dashboard/DashboardPanel';
+import { formatCurrencyCLP } from '@/lib/utils/formatters';
 
 type ViewMode = 'month' | 'week';
 
@@ -89,7 +92,7 @@ const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
             {label}
           </span>
           {payload[0].payload.cantidad_ventas && (
-            <span className='bg-emerald-500/10 text-emerald-500 text-[8px] font-black px-2 py-0.5 rounded-full uppercase'>
+            <span className='bg-emerald-500/10 text-emerald-400 text-[10px] font-black px-2 py-0.5 rounded-full uppercase'>
               {payload[0].payload.cantidad_ventas} vtas
             </span>
           )}
@@ -97,9 +100,8 @@ const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
 
         <div className='space-y-1'>
           <div className='flex items-baseline gap-1'>
-            <span className='text-emerald-500 text-sm font-black'>$</span>
             <span className='text-white text-2xl font-black tracking-tighter'>
-              {formatNumberCL(value)}
+              {formatCurrencyCLP(value)}
             </span>
           </div>
 
@@ -127,8 +129,9 @@ export default function MiniSalesChart() {
   const [isMobile, setIsMobile] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  const monthQuery = useSalesByMonth(yearOffset);
-  const weekQuery = useSalesByWeek(weekOffset);
+  // Solo se pide el modo que se esta mirando.
+  const monthQuery = useSalesByMonth(yearOffset, viewMode === 'month');
+  const weekQuery = useSalesByWeek(weekOffset, viewMode === 'week');
 
   const monthData = monthQuery.data ?? null;
   const weekData = weekQuery.data ?? null;
@@ -144,8 +147,8 @@ export default function MiniSalesChart() {
   }, []);
 
   const refreshData = () => {
-    void monthQuery.refetch();
-    void weekQuery.refetch();
+    if (viewMode === 'month') void monthQuery.refetch();
+    else void weekQuery.refetch();
   };
 
   const chartData = useMemo<SalesChartPoint[]>(() => {
@@ -155,38 +158,9 @@ export default function MiniSalesChart() {
         : weekData?.summary?.promedioDiario || 0;
 
     if (viewMode === 'month' && monthData?.data) {
-      const monthNames = [
-        'ENE',
-        'FEB',
-        'MAR',
-        'ABR',
-        'MAY',
-        'JUN',
-        'JUL',
-        'AGO',
-        'SEP',
-        'OCT',
-        'NOV',
-        'DIC'
-      ];
-
-      const fullYearData = monthNames.map((name, index) => ({
-        label: name,
-        ventas: 0,
-        cantidad_ventas: 0,
-        promedio: monthData.summary.promedioMensual || 0,
-        mes_num: index + 1
-      }));
-
-      monthData.data.forEach(item => {
-        const monthIndex = item.mes_num - 1;
-        if (fullYearData[monthIndex]) {
-          fullYearData[monthIndex].ventas = item.total;
-          fullYearData[monthIndex].cantidad_ventas = item.cantidad_ventas;
-        }
-      });
-
-      return fullYearData;
+      // El eje se arma desde el texto del mes (YYYY-MM): dos meses con el mismo
+      // nombre de dos años distintos no pueden ocupar la misma ranura.
+      return construirEjeMensual(monthData.data, monthData.summary.promedioMensual || 0);
     }
     if (viewMode === 'week' && weekData?.data) {
       return weekData.data.map(item => ({
@@ -206,8 +180,18 @@ export default function MiniSalesChart() {
       : (weekData?.summary.promedioDiario ?? 0);
   const currentPeriod =
     viewMode === 'month'
-      ? `AÑO ${monthData?.year || new Date().getFullYear()}`
+      ? etiquetaDePeriodo(monthData?.data ?? [], monthData?.year || new Date().getFullYear())
       : `SEMANA ${weekData?.startDate ? new Date(weekData.startDate).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }) : ''} - ${weekData?.endDate ? new Date(weekData.endDate).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }) : ''}`;
+
+  const error = monthQuery.error ?? weekQuery.error;
+
+  if (error) {
+    return (
+      <DashboardError onRetry={() => void refreshData()}>
+        No se pudieron cargar los datos del grafico de ventas.
+      </DashboardError>
+    );
+  }
 
   if (!mounted || (loading && !monthData && !weekData))
     return (
@@ -223,7 +207,7 @@ export default function MiniSalesChart() {
             <p className='text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest'>
               Procesando Inteligencia
             </p>
-            <p className='text-[10px] font-bold text-slate-400 uppercase tracking-[0.3em]'>
+            <p className='text-[10px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-[0.3em]'>
               Sincronizando base de datos...
             </p>
           </div>
@@ -245,7 +229,7 @@ export default function MiniSalesChart() {
               </h3>
               <div className='flex items-center gap-2'>
                 <span className='h-1.5 w-1.5 rounded-full bg-emerald-500' />
-                <span className='text-[10px] font-black text-slate-400 uppercase tracking-widest'>
+                <span className='text-[10px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-widest'>
                   {currentPeriod}
                 </span>
               </div>
@@ -255,23 +239,22 @@ export default function MiniSalesChart() {
           {summary && (
             <div aria-live='polite' className='mt-2 flex flex-wrap items-center gap-4 sm:gap-10'>
               <div className='flex flex-col'>
-                <span className='text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1 opacity-60'>
+                <span className='text-[10px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-[0.2em] mb-1'>
                   Ingresos Brutos
                 </span>
                 <div className='flex items-baseline gap-1'>
-                  <span className='text-emerald-500 text-lg font-black'>$</span>
                   <span className='text-2xl font-black text-slate-900 sm:text-4xl dark:text-white tracking-tighter italic'>
-                    {formatNumberCL(summary.totalVentas)}
+                    {formatCurrencyCLP(summary.totalVentas)}
                   </span>
                 </div>
               </div>
               <div className='h-12 w-px bg-slate-200 dark:bg-slate-800' />
               <div className='flex flex-col'>
-                <span className='text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1 opacity-60'>
+                <span className='text-[10px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-[0.2em] mb-1'>
                   Promedio {viewMode === 'month' ? 'Mensual' : 'Diario'}
                 </span>
                 <span className='text-2xl font-black text-emerald-500 tracking-tighter sm:text-3xl'>
-                  $ {formatNumberCL(summaryAverage)}
+                  {formatCurrencyCLP(summaryAverage)}
                 </span>
               </div>
             </div>
@@ -301,12 +284,12 @@ export default function MiniSalesChart() {
                   : setWeekOffset(prev => prev + 1)
               }
               aria-label={viewMode === 'month' ? 'Siguiente año' : 'Siguiente semana'}
-              className='p-2 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors'
+              className='p-2 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors'
             >
               <ChevronLeft className='h-5 w-5' />
             </Button>
             <div className='px-4 flex flex-col items-center min-w-[80px]'>
-              <span className='text-[8px] font-black text-slate-400 uppercase tracking-widest'>
+              <span className='text-[10px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-widest'>
                 Navegar
               </span>
               <span className='text-[10px] font-black text-slate-900 dark:text-white uppercase'>
@@ -322,7 +305,7 @@ export default function MiniSalesChart() {
               }
               disabled={viewMode === 'month' ? yearOffset === 0 : weekOffset === 0}
               aria-label={viewMode === 'month' ? 'Año anterior' : 'Semana anterior'}
-              className='p-2 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors disabled:opacity-20'
+              className='p-2 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors disabled:opacity-20'
             >
               <ChevronRight className='h-5 w-5' />
             </Button>
@@ -349,6 +332,7 @@ export default function MiniSalesChart() {
             <Button
               variant='unstyled'
               onClick={() => setViewMode('month')}
+              aria-pressed={viewMode === 'month'}
               className={cn(
                 'px-4 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-500 sm:px-8 sm:py-3',
                 viewMode === 'month'
@@ -361,6 +345,7 @@ export default function MiniSalesChart() {
             <Button
               variant='unstyled'
               onClick={() => setViewMode('week')}
+              aria-pressed={viewMode === 'week'}
               className={cn(
                 'px-4 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-500 sm:px-8 sm:py-3',
                 viewMode === 'week'
@@ -374,7 +359,10 @@ export default function MiniSalesChart() {
         </div>
       </div>
 
-      <div className='relative h-[280px] w-full overflow-hidden rounded-2xl border border-slate-200/60 bg-white/40 p-3 shadow-inner backdrop-blur-xs dark:border-slate-800/60 dark:bg-slate-900/20 sm:h-[360px] sm:rounded-[3rem] sm:p-8 xl:h-[420px]'>
+      <DashboardPanel
+        className='relative h-[280px] w-full overflow-hidden bg-white/40 p-3 shadow-inner backdrop-blur-xs dark:bg-slate-900/20 sm:h-[360px] sm:rounded-[3rem] sm:p-8 xl:h-[420px]'
+        contentClassName='h-full p-0'
+      >
         <div className='absolute top-0 left-0 w-full h-1 bg-linear-to-r from-transparent via-emerald-500/20 to-transparent' />
 
         <ResponsiveContainer width='100%' height='100%'>
@@ -455,7 +443,7 @@ export default function MiniSalesChart() {
             </AreaChart>
           )}
         </ResponsiveContainer>
-      </div>
+      </DashboardPanel>
     </div>
   );
 }

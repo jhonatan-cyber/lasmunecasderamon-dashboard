@@ -31,11 +31,40 @@ export interface SolicitudServicioInput {
   producto_incluido_presentacion_id?: string | null;
 }
 
+/**
+ * Columnas de `solicitudes_servicios` que el repositorio proyecta. La lista
+ * es explicita: el asterisco dejaba pasar al mapa cualquier columna nueva.
+ */
+const SQL_COLUMNAS_SOLICITUD = [
+  'ss.id_solicitud',
+  'ss.codigo',
+  'ss.cliente_id',
+  'ss.habitacion_id',
+  'ss.precio_servicio',
+  'ss.iva',
+  'ss.precio_habitacion',
+  'ss.comision_anfitriona',
+  'ss.anfitrionas_ids',
+  'ss.num_clientes',
+  'ss.metodo_pago',
+  'ss.tiempo',
+  'ss.total',
+  'ss.solicitado_por',
+  'ss.estado',
+  'ss.motivo_rechazo',
+  'ss.procesado_por',
+  'ss.fecha_solicitud',
+  'ss.fecha_procesamiento',
+  'ss.producto_incluido_presentacion_id',
+  'ss.baucher_foto'
+].join(', ');
+
 export class ServiceRequestRepository {
   static async getAll(estado?: string) {
     try {
       let sql = `
-      SELECT ss.*, (CAST(u_sol.nombre AS text) || CAST(' ' AS text) || CAST(u_sol.apellido AS text)) as solicitado_por_nombre, u_sol.nick as solicitado_por_nick,
+      SELECT ${SQL_COLUMNAS_SOLICITUD},
+             (CAST(u_sol.nombre AS text) || CAST(' ' AS text) || CAST(u_sol.apellido AS text)) as solicitado_por_nombre, u_sol.nick as solicitado_por_nick,
              (CAST(c.nombre AS text) || CAST(' ' AS text) || CAST(c.apellido AS text)) as cliente_nombre, h.nombre as habitacion_nombre
       FROM solicitudes_servicios ss
       LEFT JOIN usuarios u_sol ON ss.solicitado_por = u_sol.id_usuario
@@ -158,10 +187,9 @@ export class ServiceRequestRepository {
   static async getPendingServiceRequests(limit: number = 5) {
     try {
       const rows = await query<Record<string, unknown>[]>(
-        `SELECT ss.*, (CAST(u_sol.nombre AS text) || CAST(' ' AS text) || CAST(u_sol.apellido AS text)) as solicitado_por_nombre, u_sol.nick as solicitado_por_nick,
+        `SELECT ss.id_solicitud, ss.codigo, ss.total, ss.fecha_solicitud,
              (CAST(c.nombre AS text) || CAST(' ' AS text) || CAST(c.apellido AS text)) as cliente_nombre, h.nombre as habitacion_nombre
       FROM solicitudes_servicios ss
-      LEFT JOIN usuarios u_sol ON ss.solicitado_por = u_sol.id_usuario
       LEFT JOIN clientes c ON ss.cliente_id = c.id_cliente
       LEFT JOIN habitaciones h ON ss.habitacion_id = h.id_habitacion
       WHERE ss.estado = 'pendiente'
@@ -169,13 +197,15 @@ export class ServiceRequestRepository {
       LIMIT ?`,
         [limit]
       );
+      // La forma es la del constructor de pendientes del panel: mismos campos,
+      // mismos tipos y los mismos valores por defecto.
       return rows.map(s => ({
         id: String(s.id_solicitud),
-        code: s.codigo || s.id_solicitud,
+        code: String(s.codigo || s.id_solicitud),
         title: s.habitacion_nombre || 'Sin habitación',
         subtitle: s.cliente_nombre || 'Sin cliente registrado',
         amount: Number(s.total || 0),
-        createdAt: s.fecha_solicitud,
+        createdAt: s.fecha_solicitud ?? '',
         href: '/orders',
         kind: 'service_request' as const
       }));
@@ -201,7 +231,8 @@ export class ServiceRequestRepository {
     try {
       const rows = await query<Record<string, unknown>[]>(
         `
-      SELECT ss.*, (CAST(u_sol.nombre AS text) || CAST(' ' AS text) || CAST(u_sol.apellido AS text)) as solicitado_por_nombre, u_sol.nick as solicitado_por_nick,
+      SELECT ${SQL_COLUMNAS_SOLICITUD},
+             (CAST(u_sol.nombre AS text) || CAST(' ' AS text) || CAST(u_sol.apellido AS text)) as solicitado_por_nombre, u_sol.nick as solicitado_por_nick,
              (CAST(c.nombre AS text) || CAST(' ' AS text) || CAST(c.apellido AS text)) as cliente_nombre, h.nombre as habitacion_nombre
       FROM solicitudes_servicios ss
       LEFT JOIN usuarios u_sol ON ss.solicitado_por = u_sol.id_usuario
@@ -242,7 +273,10 @@ export class ServiceRequestRepository {
       unidad.ejecutar(async contexto => {
         const trx = resolverTransaccion(contexto);
         const rows = await trx<Record<string, unknown>[]>(
-          'SELECT * FROM solicitudes_servicios WHERE id_solicitud = ? FOR UPDATE',
+          `SELECT id_solicitud, estado, total, anfitrionas_ids, habitacion_id, cliente_id,
+                  producto_incluido_presentacion_id, precio_habitacion, precio_servicio,
+                  iva, tiempo, metodo_pago, baucher_foto
+             FROM solicitudes_servicios WHERE id_solicitud = ? FOR UPDATE`,
           [id]
         );
         const solicitud = rows[0];
