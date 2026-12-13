@@ -116,7 +116,7 @@ beforeEach(() => {
     return [];
   });
   approval.trx.mockImplementation(async (sql: string) => {
-    if (String(sql).includes('SELECT * FROM solicitudes_servicios'))
+    if (String(sql).includes('FROM solicitudes_servicios WHERE id_solicitud'))
       return [
         {
           id_solicitud: 'request-1',
